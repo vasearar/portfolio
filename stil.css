@@ -113,7 +113,7 @@ nav a{margin:0 calc(var(--loc,0em)/2)}
 .schimb>.viu{display:inline;opacity:0}
 .foi{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;user-select:none}
 .foi div{position:absolute}
-.lamela{overflow:hidden;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.lamela{overflow:hidden}
 .trecere{position:absolute;inset:0;overflow:hidden;pointer-events:none}
 .perete{position:absolute;top:0;height:100%}
 .perete{background:linear-gradient(90deg,rgba(235,246,255,.34) 0 1px,transparent 1px),linear-gradient(180deg,rgba(190,220,242,.20),rgba(190,220,242,.05) 14%,rgba(190,220,242,.05) 58%,rgba(190,220,242,.17) 82%)}

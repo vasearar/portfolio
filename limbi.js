@@ -16,13 +16,15 @@ function rezerva() { for (const [q, gros] of [['nav a', 500], ['.buton>[data-t]'
 function linia() { return $$('nav a[data-aici]').filter(a => getComputedStyle(a, '::after').transform === 'none').map(a => ({ a, w: a.offsetWidth })); }
 const intinde = v => v.filter(({ a, w }) => a.offsetWidth !== w).map(({ a, w }) => { const n = a.offsetWidth - 30, k = (w - 30) / n; return val => a.animate([{ transform: `translateX(${n * (1 - k) / 2}px) scaleX(${k})` }, { transform: 'none' }], { pseudoElement: '::after', duration: 340, delay: val.la(a.getBoundingClientRect().left + n / 2), easing: 'cubic-bezier(.5,0,.2,1)', fill: 'backwards' }); });
 
+/* Literele se cer o singură dată; dacă n-au venit, se cer din nou la următoarea schimbare. */
+let litere = null; const cereLitere = () => litere ??= Promise.all(['500', '600'].map(g => document.fonts.load(`${g} 40px Tektur`, Object.values(TEXTE).flatMap(x => Object.values(x)).join('')))).then(rezerva, () => { litere = null; });
 /* potriveste(): mărimea motoului pentru limba nouă. O dă pagina. */
 export async function limba(l, { potriveste, animat = true } = {}) {
-  if (!TEXTE[l]) l = 'ro'; const eu = ++rand; memorie.pune('prodius-limba', l);
-  for (const b of $$('[data-limba]')) b.setAttribute('aria-pressed', b.dataset.limba === l);
-  const T = TEXTE[l], litere = Promise.all(['500', '600'].map(g => document.fonts.load(`${g} 40px Tektur`, Object.values(TEXTE).flatMap(x => Object.values(x)).join('')))).then(rezerva, () => {});
-  await Promise.race([litere, new Promise(da => setTimeout(da, 1200))]); // literele trebuie să fie aici înainte să le măsurăm
+  if (!TEXTE[l]) l = 'ro'; const eu = ++rand; memorie.pune('prodius-limba', l); for (const b of $$('[data-limba]')) b.setAttribute('aria-pressed', b.dataset.limba === l);
+  await Promise.race([cereLitere(), new Promise(da => setTimeout(da, 1200))]); // literele trebuie să fie aici înainte să le măsurăm
   await linistit(); if (eu !== rand) return; // o trecere începută se duce întâi până la capăt
-  acum.l = l; document.documentElement.lang = l; document.title = T.titlu; for (const e of $$('[data-eticheta]')) e.setAttribute('aria-label', T[e.dataset.eticheta]);
-  const linii = linia(); return schimba([...$$('[data-t]').map(e => [e, T[e.dataset.t]]), ...$$('[data-h]').map(e => [e, T[e.dataset.h]])], { animat, toata: true, intre: () => { rezerva(); potriveste(); for (const c of $$('.aparat input')) c.setAttribute('aria-valuetext', c.closest('.aparat').querySelector('.mare').textContent); return intinde(linii); } });
+  const T = TEXTE[l], linii = linia(); acum.l = l; // întâi se citește toată pagina, apoi se scrie toată: așa browserul o așază o singură dată
+  return schimba([...$$('[data-t]').map(e => [e, T[e.dataset.t]]), ...$$('[data-h]').map(e => [e, T[e.dataset.h]])], { animat, toata: true, intre: () => {
+    document.documentElement.lang = l; document.title = T.titlu; for (const e of $$('[data-eticheta]')) e.setAttribute('aria-label', T[e.dataset.eticheta]);
+    rezerva(); potriveste(); for (const c of $$('.aparat input')) c.setAttribute('aria-valuetext', c.closest('.aparat').querySelector('.mare').textContent); return intinde(linii); } });
 }

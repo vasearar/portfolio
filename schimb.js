@@ -12,19 +12,25 @@ function loc(e) { const r = e.getBoundingClientRect(), s = getComputedStyle(e), 
 const foaie = (text, L, x, y) => cutie('foaie', { left: x, top: y, width: L.lat + .6, fontSize: L.litera }, text);
 
 /* Prismele. Lamelele stau pe pixeli întregi, pe o rețea comună pentru toată pagina, ca un singur perete; de aceea trecerea e una. Fiecare e o prismă de sticlă: fața veche pleacă, cea nouă vine lipită de ea. */
-const FETE = { vechi: [0, -120], nou: [120, 0] }, MERS = 'cubic-bezier(.4,0,.2,1)', latimea = v => { const dpr = devicePixelRatio || 1; return Math.max(1, Math.round(v * dpr)) / dpr; };
+const MERS = 'cubic-bezier(.4,0,.2,1)', latimea = v => { const dpr = devicePixelRatio || 1; return Math.max(1, Math.round(v * dpr)) / dpr; };
+/* Cât se vede o față: până ajunge în dungă (86,87°, cum o vede perspectiva de mai jos). Dosul se ascunde din opacitate, nu cu „backface-visibility”:
+   pe acela browserul îl desenează abia când se întoarce spre noi, iar cât n-are desenul gata aruncă tot cadrul. */
+const DUNGA = 86.8705 / 120;
 const roata = (p, u) => `perspective(${(p * 5).toFixed(1)}px) translateZ(${(-p * .2887).toFixed(2)}px) rotateY(${u}deg) translateZ(${(p * .2887).toFixed(2)}px)`;
+/* Un efect citit o singură dată, apoi copiat pentru fiecare lamelă: sunt aproape 200, iar cititul cadrelor costa mai mult decât lamelele. */
+const tipare = new Map(), pornesc = (d, cheie, cadre, timp, delay) => { let q = tipare.get(cheie); if (!q) tipare.set(cheie, q = new KeyframeEffect(null, cadre(), { ...timp, fill: 'both' })); const f = new KeyframeEffect(q); f.target = d; f.updateTiming({ delay }); const a = new Animation(f); a.play(); return a; };
+const SLAB = 1 - .7 * DUNGA, FATA = { vechi: p => [{ transform: roata(p, 0), opacity: 1 }, { offset: DUNGA, opacity: SLAB }, { offset: DUNGA, opacity: 0 }, { transform: roata(p, -120), opacity: 0 }], nou: p => [{ transform: roata(p, 120), opacity: 0 }, { offset: 1 - DUNGA, opacity: 0 }, { offset: 1 - DUNGA, opacity: SLAB }, { transform: roata(p, 0), opacity: 1 }] };
 function prisme({ e, vechi, nou, A, B, val, pune }) {
   const pas = e.closest('.aparat:not([data-loc=mijloc])') ? Math.max(A.lat, B.lat) * B.k / 2 : val.pas, p = pas / B.k, sus = Math.max(.16 * B.litera, 14);
   for (const [fata, text, L] of [['vechi', vechi, A], ['nou', nou, B]]) for (let i = Math.floor((L.x - 8) / pas); i * pas < L.dr + 8; i++) {
-    const st = (i * pas - B.x) / B.k, vf = B.k > .98 ? Math.floor(B.y + L.dy - sus) - B.y : L.dy - sus, d = cutie('lamela', { left: st, top: vf, width: p, height: L.inalt + 2 * sus }, foaie(text, L, L.dx - st, L.dy - vf)), [a, b] = FETE[fata];
-    pune(d); val.push(d.animate([{ transform: roata(p, a), opacity: fata === 'nou' ? .3 : 1 }, { transform: roata(p, b), opacity: fata === 'nou' ? 1 : .3 }], { duration: val.d, delay: val.la((i + .5) * pas), easing: MERS, fill: 'both' })); }
+    const st = (i * pas - B.x) / B.k, vf = B.k > .98 ? Math.floor(B.y + L.dy - sus) - B.y : L.dy - sus, d = cutie('lamela', { left: st, top: vf, width: p, height: L.inalt + 2 * sus }, foaie(text, L, L.dx - st, L.dy - vf));
+    pune(d); val.push(pornesc(d, fata + p, () => FATA[fata](p), { duration: val.d, easing: MERS }, val.la((i + .5) * pas))); }
 }
 
 /* Trecerea însăși, pe toată înălțimea: peretele de prisme care se întoarce. Se vede doar cât trece, mai tare la margini decât peste ea. */
 function trecerea(val) {
   const s = document.querySelector('.scena'); if (!s) return; const t = cutie('trecere', {}); t.setAttribute('aria-hidden', 'true'); s.append(t); val.trecere = t;
-  for (let i = 0; i * val.pas < innerWidth; i++) { const d = cutie('perete', { left: i * val.pas, width: val.pas }); t.append(d); val.push(d.animate([{ transform: roata(val.pas, 60), opacity: 0 }, { opacity: 1, offset: .45 }, { transform: roata(val.pas, -60), opacity: 0 }], { duration: val.d, delay: val.la((i + .5) * val.pas), easing: 'linear', fill: 'both' })); }
+  for (let i = 0; i * val.pas < innerWidth; i++) { const d = cutie('perete', { left: i * val.pas, width: val.pas }); t.append(d); val.push(pornesc(d, 'perete' + val.pas, () => [{ transform: roata(val.pas, 60), opacity: 0 }, { opacity: 1, offset: .45 }, { transform: roata(val.pas, -60), opacity: 0 }], { duration: val.d, easing: 'linear' }, val.la((i + .5) * val.pas))); }
 }
 
 /* perechi: [element, textul nou]. intre(): ce mai trebuie așezat după ce s-au schimbat textele. toata: o trecere peste ecranul întreg; altfel doar cât ține rândul. */
