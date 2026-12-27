@@ -114,13 +114,9 @@ nav a{margin:0 calc(var(--loc,0em)/2)}
 .foi{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;user-select:none}
 .foi div{position:absolute}
 .lamela{overflow:hidden;-webkit-backface-visibility:hidden;backface-visibility:hidden}
-.fereastra{left:0;overflow:hidden}
-.plan{left:0;top:0;width:0;transform-origin:0 50%}
-.contur{color:transparent;-webkit-text-stroke:1.1px #dbedf7}
 .trecere{position:absolute;inset:0;overflow:hidden;pointer-events:none}
-.perete,.vergea{position:absolute;top:0;height:100%}
+.perete{position:absolute;top:0;height:100%}
 .perete{background:linear-gradient(90deg,rgba(235,246,255,.34) 0 1px,transparent 1px),linear-gradient(180deg,rgba(190,220,242,.20),rgba(190,220,242,.05) 14%,rgba(190,220,242,.05) 58%,rgba(190,220,242,.17) 82%)}
-.vergea{background:linear-gradient(90deg,rgba(240,248,255,.75) 0 1px,rgba(6,12,18,.42) 1px,rgba(205,228,245,.30) 16%,rgba(190,215,235,.07) 42%,transparent 62%,rgba(6,12,18,.34) 94%,rgba(240,248,255,.5) 100%) 0 0/25% 100%}
 
 /* Butonul: capsulă de sticlă albastru petrol într-un inel de argint, cu bila contorului la capăt */
 .tasta{position:absolute;right:var(--margine);bottom:var(--margine);display:grid}
