@@ -337,12 +337,16 @@ let corpG; g.scene.traverse(o => { if (o.isMesh) corpG = o.geometry; }); const p
 for (const k in piese) { piese[k].name = k; piese[k].frustumCulled = false; corp.add(piese[k]); } mLinii = piese.linii; mLinii.renderOrder = 2;
 for (const M of [MAT, MATG]) { piese.corp.material = M.corp; piese.par.material = M.par; renderer.compile(scena, cam); } pieseG = piese; // amândouă variantele se compilează acum, nu în mijlocul animației
 stareFinala(); inainte = performance.now(); cadru = requestAnimationFrame(deseneaza);
+/* Placa video poate pierde totul, de pildă la trezirea din somn. Celelalte texturi au imaginea în memorie și se încarcă singure la loc; detaliul nu,
+   așa că fata rămâne pe poza de bază până vine el din nou. Dacă nu mai vine, rămâne așa. */
+let vrut = false, context = 0; const uita = () => { context++; cuDetaliu = false; U.uDetal.value = 0; U.uDet.value = null; };
+const laRevenire = () => { uita(); ultima = ''; if (vrut) detaliu().catch(() => {}); }; canvas.addEventListener('webglcontextlost', uita); canvas.addEventListener('webglcontextrestored', laRevenire);
 /* Zona vizierei la mărime triplă. Vine după ce pagina e gata, ca să nu întârzie nimic, și se aprinde lin peste poză. */
 async function detaliu(f = `${texturi}detaliu.webp`) {
-  if (cuDetaliu || treapta > 1 || renderer.capabilities.maxTextureSize < 4608) return; const b = await createImageBitmap(await (await fetch(f)).blob(), { colorSpaceConversion: 'none' }), t = new THREE.Texture(b);
+  vrut = true; if (cuDetaliu || treapta > 1 || renderer.capabilities.maxTextureSize < 4608) return; const c = context, b = await createImageBitmap(await (await fetch(f)).blob(), { colorSpaceConversion: 'none' }), t = new THREE.Texture(b); if (c !== context) return b.close?.();
   t.format = THREE.RedFormat; t.colorSpace = THREE.NoColorSpace; t.flipY = false; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 4; t.needsUpdate = true; U.uDet.value = t;
-  piese.corp.material = MATD.corp; piese.par.material = MATD.par; const compilat = renderer.compileAsync(scena, cam); piese.corp.material = MATG.corp; piese.par.material = MATG.par; await compilat; renderer.initTexture(t); b.close?.(); cuDetaliu = true;
-  if (FIX) { U.uDetal.value = 1; return deseneazaCadru(); } await new Promise(da => { const t0 = performance.now(), pas = a => { U.uDetal.value = clamp((a - t0) / 700, 0, 1); U.uDetal.value < 1 ? requestAnimationFrame(pas) : da(); }; requestAnimationFrame(pas); });
+  piese.corp.material = MATD.corp; piese.par.material = MATD.par; const compilat = renderer.compileAsync(scena, cam); piese.corp.material = MATG.corp; piese.par.material = MATG.par; await compilat; if (c !== context) return b.close?.(); renderer.initTexture(t); b.close?.(); cuDetaliu = true;
+  if (FIX) { U.uDetal.value = 1; return deseneazaCadru(); } await new Promise(da => { const t0 = performance.now(), pas = a => { if (c !== context) return da(); U.uDetal.value = clamp((a - t0) / 700, 0, 1); U.uDetal.value < 1 ? requestAnimationFrame(pas) : da(); }; requestAnimationFrame(pas); });
 }
 return {
   detaliu, treapta: v => { if (v !== undefined) { treapta = v; inchisa = true; masoara(); } return treapta; },
@@ -353,6 +357,6 @@ return {
   fix: (u = 0, s = 0) => { yaw = tinta = -degToRad(u); sus = tintaSus = degToRad(s); zbor.pune(yaw, sus); }, zbor,
   incadrare: v => { Object.assign(loc, v); masoara(); },
   pauza: da => { if (da === oprit) return; oprit = da; cancelAnimationFrame(cadru); if (!da) { inainte = performance.now(); cadru = requestAnimationFrame(deseneaza); } },
-  distruge: () => { oprit = true; cancelAnimationFrame(cadru); removeEventListener('resize', laRedimensionare); renderer.dispose(); },
+  distruge: () => { oprit = true; cancelAnimationFrame(cadru); removeEventListener('resize', laRedimensionare); canvas.removeEventListener('webglcontextlost', uita); canvas.removeEventListener('webglcontextrestored', laRevenire); renderer.dispose(); },
 };
 }
