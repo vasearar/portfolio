@@ -28,10 +28,9 @@ ol{list-style:none;padding:0}
 
 /* Sus: numele, meniul, limbile */
 header{position:absolute;left:var(--margine);right:var(--margine);top:calc(var(--margine)*.72);display:flex;align-items:center;height:48px;gap:30px}
-.nume{display:flex;align-items:center;gap:.36em;height:48px;font-size:var(--nume);font-weight:600;line-height:1}
-.nume img{display:block;width:auto;height:1.06em}
+.nume{display:flex;align-items:center;height:48px;font-size:var(--nume);font-weight:600;line-height:1}
 .nume b{display:inline-block;font-weight:inherit;padding-bottom:.06em}
-.progres{position:absolute;left:0;bottom:0;width:calc(var(--nume)*5.5);height:2px;background:var(--alb);transform:scaleX(0);transform-origin:0 50%;transition:transform .25s linear,opacity .3s}
+.progres{position:absolute;left:0;bottom:0;width:calc(var(--nume)*3.77);height:2px;background:var(--alb);transform:scaleX(0);transform-origin:0 50%;transition:transform .25s linear,opacity .3s}
 .venit .progres{opacity:0}
 nav{display:flex;margin-left:auto;gap:4px}
 nav a{position:relative;display:grid;place-items:center;height:48px;padding:0 15px;font-size:var(--mic)}

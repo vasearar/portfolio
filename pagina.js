@@ -6,7 +6,7 @@ import * as vizor from './vizor.js';
 import { FEL } from './texte.js';
 const Q = new URLSearchParams(location.search), $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], radacina = document.documentElement;
 const drum = $('#drum'), scena = $('#scena'), canvas = $('#fata'), sari = $('#sari'), scrie = $('#scrie'), motto = $('.motto'), h1 = $('h1'), sub = $('.motto p'), bara = $('.progres'), sticla = $('#vizor'), incapere = $('.incapere'), albastru = $('.adanc'), titlu = $('.placa'), rama = $('.rama'), umbre = $('.umbre'), umbraSus = $('.umbra-sus'), rezerva = $('.rezerva'), poza = $('.rezerva img');
-const litere = $$('h1 b'), nume = $('.nume b'), semn = $('.nume img'), usoare = [...$$('nav a'), ...$$('.limbi button')];
+const litere = $$('h1 b'), nume = $('.nume b'), usoare = [...$$('nav a'), ...$$('.limbi button')];
 const redus = matchMedia('(prefers-reduced-motion: reduce)').matches, FIX = Q.has('t') || Q.has('p'), cuIntro = Q.has('t') || (!FIX && !redus && (Q.has('intro') || !memorie.ia('prodius-intro')));
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lin = (a, b, x) => clamp((x - a) / (b - a)), lerp = (a, b, k) => a + (b - a) * k, moale = x => x * x * (3 - 2 * x), ferm = x => 1 - (1 - x) ** 4;
 
@@ -73,7 +73,7 @@ const desen = t => t < 0 ? 0 : moale(lin(0, DESEN, t)), crom = t => moale(lin(2.
 function litera(e, p, plin) { e.style.clipPath = p >= 1 ? '' : `inset(-10% ${((1 - p) * 104 - 2).toFixed(2)}% -30% -2%)`; e.style.color = plin >= 1 ? '' : `rgba(${e.__rgb || '238,243,247'},${plin})`; e.style.webkitTextStroke = plin >= 1 ? '' : `1.1px rgba(219,237,247,${(p > 0 ? .9 : 0) * (1 - plin * .999)})`; }
 const moto = (p, plin) => { for (const b of litere) litera(b, p, plin); };
 function introLa(t) {
-  const p = desen(t), plin = moale(lin(2.62, 3.25, t)); moto(p, plin); litera(nume, p, plin); semn.style.clipPath = plin >= 1 ? '' : `inset(0 ${(1 - plin) * 100}% 0 0)`;
+  const p = desen(t), plin = moale(lin(2.62, 3.25, t)); moto(p, plin); litera(nume, p, plin);
   usoare.forEach((e, i) => { const k = ferm(lin(2.9 + i * .07, 3.4 + i * .07, t)); e.style.opacity = k; e.style.transform = k < 1 ? `translateY(${(1 - k) * -14}px)` : ''; });
   const s = moale(lin(3.2, 3.85, t)), b = ferm(lin(3.65, 4.25, t)); sub.style.clipPath = s >= 1 ? '' : `inset(-10% ${(1 - s) * 104}% -20% 0)`;
   scrie.style.visibility = b > 0 ? '' : 'hidden'; scrie.style.clipPath = b < 1 ? `inset(-20px ${(1 - b) * 100}% -30px -20px round 60px)` : ''; sari.style.visibility = b >= 1 ? 'hidden' : ''; sari.style.opacity = 1 - lin(0, .35, b);
