@@ -54,10 +54,22 @@ h1[data-fel=egal]{justify-content:flex-start;gap:.26em}
 .motto p{position:absolute;left:0;bottom:0;min-height:var(--tasta);display:flex;align-items:center;max-width:min(64ch,calc(100% - 25em));font-size:max(17px,calc(var(--latime)*1.42));line-height:1.36;color:#cfd8df}
 .motto p [data-t]{display:block;white-space:normal}
 
-/* Schimbarea limbii: textul vechi iese, cel nou intră, locul se mută odată cu ele */
-.rulou{position:relative;overflow:clip;overflow-clip-margin:.12em}
-.rulou .iese,.rulou .intra{display:block}
-.rulou .iese{position:absolute;left:0;top:0}
+/* Schimbarea limbii (schimb.js): textul nou stă în pagină, nevăzut, iar deasupra lui trec foile cu cel vechi și cel nou. --loc e cât mai încape până la cel mai lung cuvânt din cele trei limbi. */
+nav a{margin:0 calc(var(--loc,0em)/2)}
+.buton>[data-t]{margin:0 calc(var(--loc,0em)/2)}
+.gravat>[data-t]{margin-right:var(--loc,0em)}
+.schimb{position:relative}
+.viu{display:inline;opacity:0}
+.foi{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;user-select:none}
+.foi div{position:absolute}
+.lamela{overflow:hidden;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.fereastra{left:0;overflow:hidden}
+.plan{left:0;top:0;width:0;transform-origin:0 50%}
+.contur{color:transparent;-webkit-text-stroke:1.1px #dbedf7}
+.trecere{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.geam,.vergea{position:absolute;top:0;height:100%}
+.geam{background:linear-gradient(90deg,rgba(235,246,255,.34) 0 1px,transparent 1px),linear-gradient(180deg,rgba(190,220,242,.20),rgba(190,220,242,.05) 14%,rgba(190,220,242,.05) 58%,rgba(190,220,242,.17) 82%)}
+.vergea{background:linear-gradient(90deg,rgba(240,248,255,.75) 0 1px,rgba(6,12,18,.42) 1px,rgba(205,228,245,.30) 16%,rgba(190,215,235,.07) 42%,transparent 62%,rgba(6,12,18,.34) 94%,rgba(240,248,255,.5) 100%) 0 0/25% 100%}
 
 /* Butonul: capsulă de sticlă albastru petrol într-un inel de argint, cu bila contorului la capăt */
 .tasta{position:absolute;right:var(--margine);bottom:var(--margine);display:grid}
@@ -171,7 +183,8 @@ h1[data-fel=egal]{justify-content:flex-start;gap:.26em}
   :root{--margine:18px;--latime:min(2.05vw,1.16vh);--jos:max(12px,env(safe-area-inset-bottom))}
   header{top:8px;justify-content:space-between}
   nav{position:fixed;left:var(--margine);right:var(--margine);bottom:var(--jos);margin:0;gap:0}
-  nav a{flex:1;height:50px;padding:0;font-size:18px}
+  nav a{flex:1;height:50px;padding:0;margin:0;font-size:18px}
+  .buton>[data-t]{margin:0}
   nav a::after{left:18%;right:18%}
   .motto{bottom:calc(var(--jos) + 50px + 14px + 60px + 20px)}
   h1{display:block;margin:0}
