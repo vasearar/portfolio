@@ -13,16 +13,11 @@ export function creeazaStele(poza) {
     for (let j = 0; j < 90; j++) { const k = .35 + 1.1 * zar(); pune(x + clopot() * raza * k * 1.5, y + clopot() * raza * k, ad + clopot() * raza, 18 + 26 * zar() ** 2, .5 + .5 * zar(), 0); } }
   for (let i = 0; i < 230; i++) { const r = .08 + .92 * zar() ** .72, a = i * 2.4 + .6 * zar(); pune(r * Math.cos(a) * 12.5, r * Math.sin(a) * 8.5, TUNEL * (i + zar()) / 230, 480 + 760 * zar() ** 1.8, .82 + .18 * zar(), 2); }
 
-  // harta pentru reflexii: ce e în spatele ei se vede doar pieziș, ce e în fața ei stă pe bolta din spatele privitorului
-  const ROI = [[-.205, .118, .030, 90], [.222, .086, .032, 100], [-.268, -.012, .024, 60], [.128, .160, .020, 44], [.285, -.02, .022, 50], [.330, -.06, .03, 50], [-.36, .10, .03, 50], [.02, .26, .03, 50]];
-  for (const [cx, cy] of ROI) mari.push([cx, cy, -1, 5.5, .30, 2]);
-  const STEA = [[-.163, .116, 84, 1], [.268, .076, 76, 1], [.098, .136, 40, .85], [-.262, .052, 60, .9], [-.120, .158, 38, .8], [.292, .030, 52, .85], [-.236, -.055, 40, .7], [.158, .097, 36, .8], [-.298, .108, 46, .85], [.36, .05, 34, .9], [-.39, -.02, 34, .9], [.05, .30, 36, .9], [-.09, .24, 28, .8]];
-  for (const [x, y, px, lum] of STEA) mari.push([x, y, -1, .5 + px * .006, lum, mari.length % 2]);
-  // ce stă în spatele privitorului nu se vede direct, doar în reflexii: stele rare și trei roiuri, așezate ca pe bolta din fața ei
+  // harta pentru reflexii: ce stă în spatele privitorului nu se vede direct, doar în crom. Stele rare și câteva roiuri, răspândite pe toată bolta, fiindcă în zbor trece pe rând toată prin vizor
   const bolta = (az, el, r, l, fel) => mari.push([Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el), r, l, fel]);
   for (let i = 0; i < 46; i++) { const k = zar(); bolta((zar() - .5) * 5.2, -.35 + 1.7 * zar(), .30 + .55 * k * k, .45 + .55 * k, i % 2); }
-  for (let i = 0; i < 90; i++) { const k = zar(), a = zar() * 6.2832, y = zar() * 2 - 1, r = Math.sqrt(1 - y * y), z = r * Math.cos(a); if (z < .55 && z > -.9) mari.push([r * Math.sin(a), y, z, .28 + .5 * k * k, .45 + .5 * k, i % 2]); } // restul bolții, ca reflexiile să nu se golească pe parcurs
-  for (const [az, el, r] of [[-.95, .62, .20], [1.25, .95, .24], [.35, .30, .15], [2.1, .45, .2]]) { bolta(az, el, r * 38, .16, 2); for (let i = 0; i < 34; i++) { const k = zar(); bolta(az + clopot() * r * 1.3, el + clopot() * r, .16 + .34 * k * k, .35 + .6 * k, i % 2); } }
+  for (let i = 0; i < 90; i++) { const k = zar(), a = zar() * 6.2832, y = zar() * 2 - 1, r = Math.sqrt(1 - y * y), z = r * Math.cos(a); if (z < .55) mari.push([r * Math.sin(a), y, z, .28 + .5 * k * k, .45 + .5 * k, i % 2]); } // restul bolții, ca reflexiile să nu se golească pe parcurs
+  for (const [az, el, r] of [[-.95, .62, .20], [1.25, .95, .24], [.35, .30, .15], [2.1, .45, .2], [3.5, .55, .17], [2.75, -.45, .2]]) { bolta(az, el, r * 38, .16, 2); for (let i = 0; i < 34; i++) { const k = zar(); bolta(az + clopot() * r * 1.3, el + clopot() * r, .16 + .34 * k * k, .35 + .6 * k, i % 2); } }
 
   /* Din cele vreo 15 mii de stele se văd cam 2 mii și jumătate deodată. Procesorul le alege la fiecare cadru (o împărțire de stea), iar placa video primește numai pe ele.
      La croazieră pleacă drept puncte, cel mai ieftin; când prinde viteză, drept pătrate care se pot întinde. Aceeași stea arată la fel în amândouă. */
