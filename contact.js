@@ -1,70 +1,98 @@
-/* Formularul de contact: un singur ecran cu patru rânduri, ca agenda unui telefon vechi. Rândul luminat alunecă la câmpul în care scrii,
-   bila arată numărul lui, iar ecranul mic spune ce urmează, ce lipsește și ce s-a întâmplat cu mesajul. */
-
-/* Unde ajung mesajele. De completat cu adresa serviciului care le primește (POST, câte un câmp pentru: nume, firma, contact, mesaj).
-   Cât e goală, formularul spune singur că nu e legat și nu trimite nimic. */
-const ADRESA = '';
-
+/* Formularul de contact: un ecran cu un singur rând important, telefonul sau e-mailul. E primul, e mare și stă luminat; numele, firma și mesajul sunt mai jos, la alegere.
+   Bila de lângă el arată ce am înțeles din ce scrii (receptor, @, apoi bifa). Becul mare se aprinde când e destul ca să trimiți; cele trei mici, pentru ce ai mai adăugat.
+   Verificările sunt în verifica.js, trimiterea în trimite.js. */
 import { rulou, text } from './limbi.js';
 import { fir } from './vizor.js';
-const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], redus = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const form = $('#formular'), geam = $('.geam'), lumina = $('.lumina'), randuri = $$('.geam .rand'), bila = $('.pupitru .bila'), numar = $('.pupitru .numar'), ochi = $('.ochi [data-t]'), leduri = $$('.leduri i'), trimite = $('#trimite'), aude = $('.aude'), primit = $('.primit');
-const camp = r => r.querySelector('input,textarea'), curat = r => camp(r).value.trim();
+import { LIMITE, MAX_LINKURI, curata, domeniuExista, linkuri, verificaContact } from './verifica.js';
+import { trimite as expediaza } from './trimite.js';
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], redus = matchMedia('(prefers-reduced-motion: reduce)').matches, cuMouse = matchMedia('(hover:hover) and (pointer:fine)').matches;
+const form = $('#formular'), geam = $('.geam'), lumina = $('.lumina'), randuri = $$('.geam .rand'), bila = $('.geam .bila'), ochi = $('.ochi [data-t]'), leduri = $$('.leduri i'), buton = $('#trimite'), aude = $('.aude'), primit = $('.primit'), intreaba = $('.fc-intreaba'), capcana = $('#f-subiect');
+const camp = r => r.querySelector('input,textarea'), contact = camp(randuri[0]), curat = c => curata(c.value, LIMITE[c.name], c.name === 'mesaj');
+const INDICII = { contact: 'iContact', nume: 'gNume', firma: 'iFirma', mesaj: 'gMesaj' };
+for (const r of randuri) camp(r).maxLength = LIMITE[camp(r).name];
 
-/* Ce lipsește. Întoarce cheia textului sau nimic dacă rândul e bun. */
-const ePosta = v => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v), eTelefon = v => /^[\d\s()+./-]+$/.test(v) && v.replace(/\D/g, '').length >= 6;
-const LIPSA = { nume: v => v ? '' : 'gNume', firma: () => '', contact: v => !v ? 'gGol' : ePosta(v) || eTelefon(v) ? '' : 'gContact', mesaj: v => v ? '' : 'gMesaj' };
-const lipsa = r => LIPSA[camp(r).name](curat(r));
-const INDICII = ['gNume', 'iFirma', 'iContact', 'gMesaj'];
+/* Ce e în neregulă. Doar contactul e necesar; mesajul are voie orice, în afară de o grămadă de linkuri. */
+const moarte = new Set(); let stare = 'liber', pastrat = '', vreaSaPlece = false, apasa = false, t0 = 0;
+const domeniul = v => v.match(/@([^\s,]+)/)?.[1];
+const verdict = () => { const v = verificaContact(contact.value); return v.ok && moarte.has(domeniul(v.valoare)) ? { ...v, ok: false, cheie: 'gDomeniu' } : v; }, sigur = v => v.ok && (!v.sugestie || v.valoare === pastrat); // sigur: bun și fără nicio bănuială
+const lipsa = r => { const c = camp(r); return c === contact ? verdict().cheie : c.name === 'mesaj' && linkuri(randuri.slice(1).map(x => camp(x).value).join(' ')) > MAX_LINKURI ? 'gLinkuri' : ''; };
 
-function spune(cheie, tare = false) { // pe ecranul mic; „tare” ajunge și la cititoarele de ecran
-  if (ochi.dataset.t !== cheie) { ochi.dataset.t = cheie; rulou(ochi, text(cheie)); } if (tare) { aude.textContent = ''; requestAnimationFrame(() => { aude.textContent = text(cheie); }); }
+/* Textele cu ceva de completat în ele nu poartă data-t: la schimbarea limbii le scriem noi din nou. */
+const plin = (cheie, date) => text(cheie).replace(/\{(\w+)\}/g, (_, k) => date[k]), anunta = t => { aude.textContent = ''; requestAnimationFrame(() => { aude.textContent = t; }); };
+let peEcran = null;
+function spune(cheie, tare = false, date = null) { // pe ecranul mic; „tare” ajunge și la cititoarele de ecran
+  if (date || ochi.dataset.t !== cheie) { peEcran = date && { cheie, date }; date ? delete ochi.dataset.t : ochi.dataset.t = cheie; rulou(ochi, plin(cheie, date || {})); } if (tare) anunta(plin(cheie, date || {}));
 }
 function arataGreseala(r, cheie) {
   const g = r.querySelector('.gres'), c = camp(r); if (!g) return; r.classList.toggle('gresit', !!cheie); cheie ? c.setAttribute('aria-invalid', 'true') : c.removeAttribute('aria-invalid');
   if (!cheie) { g.replaceChildren(); return; } if (g.firstChild?.dataset?.t === cheie) return;
   const s = document.createElement('span'); s.dataset.t = cheie; s.textContent = text(cheie); g.replaceChildren(s);
 }
-const plin = r => curat(r) && !lipsa(r), aprinde = () => leduri.forEach((l, i) => l.classList.toggle('aprins', !!plin(randuri[i])));
 
-/* Rândul luminat. Se pune direct la locul nou și se mișcă doar din transform. */
-let ales = -1, misca = null;
-function alege(i) {
-  if (i === ales) return; const vechi = lumina.getBoundingClientRect(), prima = ales < 0; ales = i; randuri.forEach((r, k) => r.classList.toggle('aici', k === i));
-  const r = randuri[i]; lumina.style.top = r.offsetTop + 'px'; lumina.style.height = r.offsetHeight + 'px'; lumina.classList.add('aprinsa'); misca?.cancel();
-  if (!prima && !redus) { const nou = lumina.getBoundingClientRect(); misca = lumina.animate([{ transform: `translateY(${vechi.top - nou.top}px) scaleY(${vechi.height / nou.height})` }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.2,.85,.25,1)' }); }
-  rulou(numar, String(i + 1));
+/* „Ai vrut să scrii …@gmail.com?” Un click și e gata; dacă apăsase deja Trimite, mesajul pleacă după răspuns. */
+function sugereaza(v) { // fără v, întrebarea dispare
+  const da = v?.sugestie && v.valoare !== pastrat ? v.sugestie : ''; intreaba.hidden = !da; intreaba.dataset.adresa = da; if (!da) return false;
+  const [a, b] = text('gSugestie').split('{sugestie}'), tare = document.createElement('b'); tare.textContent = da; intreaba.firstElementChild.replaceChildren(a, tare, b); $('#fc-nu').hidden = !v.ok; return true;
 }
-new ResizeObserver(() => { if (ales >= 0) { lumina.style.top = randuri[ales].offsetTop + 'px'; lumina.style.height = randuri[ales].offsetHeight + 'px'; } }).observe(geam);
+const raspunde = v => { const tasta = document.activeElement?.closest('.fc-intreaba'); if (v) contact.value = v; pastrat = verificaContact(contact.value).valoare; sugereaza(); arataGreseala(randuri[0], verdict().cheie); simte(); if (vreaSaPlece) return form.requestSubmit(); if (tasta && cuMouse) contact.focus({ preventScroll: true }); spune('iPlin', true); cauta(); };
+$('#fc-da').onclick = () => raspunde(intreaba.dataset.adresa); $('#fc-nu').onclick = () => raspunde('');
+
+/* Domeniul se caută cât timp omul completează restul, ca la trimitere răspunsul să fie deja aici. */
+async function cauta() { const v = verdict(); if (!v.ok || v.fel !== 'email') return v.ok; const e = await domeniuExista(v.valoare); if (e === false) { moarte.add(domeniul(v.valoare)); simte(); if (verdict().cheie === 'gDomeniu' && document.activeElement !== contact) arataGreseala(randuri[0], 'gDomeniu'); } return e !== false; }
+
+/* Bila, becurile și butonul, la fiecare semn scris. */
+function simte() {
+  const v = verdict(), t = contact.value.trim(); const bun = sigur(v); bila.dataset.fel = bun ? 'bun' : !t ? '' : /[@\p{L}]/u.test(t) ? 'email' : 'telefon'; form.classList.toggle('fc-are', bun); contact.style.setProperty('--n', Math.max(1, contact.value.length));
+  randuri.forEach((r, i) => leduri[i].classList.toggle('aprins', i ? !!camp(r).value.trim() : bun)); return v;
+}
+
+/* Rândul luminat. Se pune direct la locul nou și se mișcă doar din transform. Când pleci din formular, lumina se întoarce la contact. */
+let ales = -1, misca = null; const asaza = r => { for (const [k, v] of [['left', r.offsetLeft], ['top', r.offsetTop], ['width', r.offsetWidth], ['height', r.offsetHeight]]) lumina.style[k] = v + 'px'; };
+function alege(i) {
+  if (i === ales) return; const vechi = lumina.getBoundingClientRect(), prima = ales < 0; ales = i; randuri.forEach((r, k) => r.classList.toggle('aici', k === i)); asaza(randuri[i]); misca?.cancel();
+  if (!prima && !redus) { const nou = lumina.getBoundingClientRect(); misca = lumina.animate([{ transform: `translate(${vechi.left - nou.left}px,${vechi.top - nou.top}px) scale(${vechi.width / nou.width},${vechi.height / nou.height})` }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.2,.85,.25,1)' }); }
+}
+new ResizeObserver(() => { if (ales >= 0) asaza(randuri[ales]); }).observe(geam); alege(0);
 
 randuri.forEach((r, i) => {
-  const c = camp(r);
-  r.onpointerdown = e => { if (e.target !== c && !e.target.closest('label')) { e.preventDefault(); c.focus(); } }; // tot rândul e de apăsat, nu doar textul
-  c.onfocus = () => { alege(i); spune(INDICII[i]); };
-  c.onblur = () => { if (curat(r)) arataGreseala(r, lipsa(r)); if (!form.contains(document.activeElement)) requestAnimationFrame(() => { if (!form.contains(document.activeElement) && stare === 'liber') spune(randuri.some(lipsa) ? 'iGata' : 'iPlin'); }); }; // un rând gol nu e certat cât încă scrii
-  c.oninput = () => { if (r.classList.contains('gresit') && !lipsa(r)) arataGreseala(r, ''); aprinde(); };
-  c.onkeydown = e => { // Enter și săgețile trec din rând în rând, ca într-un meniu vechi; mesajul își păstrează tastele
-    if (c.tagName === 'TEXTAREA' || e.isComposing) return; const d = e.key === 'Enter' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0, alt = randuri[i + d]; if (d && alt) { e.preventDefault(); camp(alt).focus(); }
+  const c = camp(r), max = LIMITE[c.name], cate = document.createElement('i'); cate.className = 'fc-cate'; cate.ariaHidden = 'true'; r.querySelector('.fc-cap').append(cate);
+  r.onpointerdown = e => { if (e.target !== c && !e.target.closest('label,button')) { e.preventDefault(); c.focus(); } }; // tot rândul e de apăsat, nu doar textul
+  c.onfocus = () => { t0 ||= performance.now(); alege(i); spune(c === contact && sigur(verdict()) ? 'iPlin' : INDICII[c.name]); };
+  c.onblur = () => {
+    if (!apasa) { // butonul își face singur verificarea; altfel rândurile s-ar mișca exact când apeși pe el
+      const s = curat(c); if (c.value !== s) c.value = s; if (c === contact && s) { const v = verdict(); if (v.ok && c.value !== v.valoare) c.value = v.valoare; arataGreseala(r, v.cheie); if (!sugereaza(v)) cauta(); } else arataGreseala(r, s && lipsa(r)); simte(); }
+    requestAnimationFrame(() => { if (form.contains(document.activeElement)) return; alege(0); if (stare === 'liber') spune(sigur(verdict()) ? 'iPlin' : contact.value ? 'gContact' : 'iGata'); });
+  };
+  c.oninput = () => { // cât scrii, nimic nu te ceartă; o greșeală arătată dispare în clipa în care s-a îndreptat
+    vreaSaPlece = false; const v = simte(); if (c === contact) { sugereaza(); if (sigur(v)) spune('iPlin'); else if (ochi.dataset.t === 'iPlin') spune('iContact'); }
+    if (r.classList.contains('gresit') && (!lipsa(r) || !c.value.trim() || r.querySelector('.gres').firstChild?.dataset.t === 'gGol')) arataGreseala(r, ''); const n = c.value.length; cate.textContent = n >= max * .85 ? `${n} / ${max}` : ''; if (n >= max) spune('gLung', true, { max });
+  };
+  c.onkeydown = e => { // din contact, Enter trimite; din nume și firmă trece mai departe, ca într-un meniu vechi. Mesajul își păstrează tastele
+    if (c.tagName === 'TEXTAREA' || e.isComposing) return; const d = (e.key === 'Enter' && c !== contact) || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0, alt = randuri[i + d]; if (d && alt) { e.preventDefault(); camp(alt).focus(); }
   };
 });
+buton.addEventListener('pointerdown', () => { apasa = true; }); for (const e of ['pointerup', 'pointercancel']) addEventListener(e, () => setTimeout(() => { apasa = false; }, 60));
+new MutationObserver(() => { if (peEcran) rulou(ochi, plin(peEcran.cheie, peEcran.date)); if (!intreaba.hidden) sugereaza(verdict()); }).observe(document.documentElement, { attributeFilter: ['lang'] });
 
-/* Trimiterea. Mesajul rămâne în câmpuri până când serverul confirmă. */
-let stare = 'liber'; const pune = s => { stare = s; form.dataset.stare = s; trimite.setAttribute('aria-disabled', s === 'pleaca'); };
+/* Trimiterea. Textul rămâne în câmpuri până când serverul confirmă. */
+const pune = s => { stare = s; form.dataset.stare = s; buton.setAttribute('aria-disabled', s === 'pleaca'); };
+const opreste = (r, cheie, zice) => { pune('liber'); arataGreseala(r, cheie); camp(r).focus(); spune(zice); anunta(text(cheie)); };
 form.onsubmit = async e => {
-  e.preventDefault(); if (stare === 'pleaca') return; const rele = randuri.filter(r => { const k = lipsa(r); arataGreseala(r, k); return k; }); aprinde();
-  if (rele.length) { camp(rele[0]).focus(); return spune('iLipsa', true); }
-  if (!ADRESA) return spune('iNelegat', true);
-  pune('pleaca'); spune('iPleaca', true);
-  try {
-    const r = await fetch(ADRESA, { method: 'POST', headers: { Accept: 'application/json' }, body: new FormData(form), signal: AbortSignal.timeout(15000) }); if (!r.ok) throw new Error('server ' + r.status);
-    pune('ajuns'); spune('cAjuns', true); lumina.classList.remove('aprinsa'); for (const x of randuri) x.inert = true; primit.hidden = false; primit.querySelector('strong').focus({ preventScroll: true });
-  } catch (err) { console.warn('Formularul:', err.message); pune('liber'); spune('iCazut', true); }
+  e.preventDefault(); if (stare !== 'liber') return; for (const r of randuri) { const s = curat(camp(r)); if (camp(r).value !== s) camp(r).value = s; }
+  const v = simte(), date = Object.fromEntries(randuri.map(r => [camp(r).name, camp(r).value])), lung = randuri[3]; if (v.ok) contact.value = date.contact = v.valoare;
+  if (sugereaza(v)) { vreaSaPlece = v.ok; arataGreseala(randuri[0], v.cheie); spune('gContact'); anunta(intreaba.firstElementChild.textContent); return $('#fc-da').focus({ preventScroll: true }); } vreaSaPlece = false;
+  if (!v.ok) return opreste(randuri[0], v.cheie, v.cheie === 'gGol' ? 'iLipsa' : 'gContact'); arataGreseala(randuri[0], ''); if (lipsa(lung)) return opreste(lung, 'gLinkuri', 'gLinkuri'); arataGreseala(lung, '');
+  if (capcana.value) { capcana.value = ''; return spune('iCazut', true); } // doar un robot scrie aici; dacă a fost totuși un om, a doua apăsare merge
+  pune('pleaca'); spune('iPleaca', true); if (!await cauta()) return opreste(randuri[0], 'gDomeniu', 'gContact');
+  const r = await expediaza({ ...date, sursa: 'formular', durata: performance.now() - (t0 || performance.now()) }); if (r !== 'ajuns') { pune('liber'); return spune({ nelegat: 'iNelegat', 'prea-des': 'iPreaDes' }[r] || 'iCazut', true); }
+  pune('ajuns'); spune('cAjuns', true); for (const x of randuri) x.inert = true; primit.hidden = false; primit.querySelector('strong').focus({ preventScroll: true });
 };
-$('#altul').onclick = () => { form.reset(); pune('liber'); aprinde(); primit.hidden = true; for (const x of randuri) x.inert = false; ales = -1; camp(randuri[0]).focus(); };
-aprinde();
+/* Încă un mesaj: contactul, numele și firma rămân, doar mesajul e gol. */
+$('#altul').onclick = () => { const m = camp(randuri[3]); m.value = ''; pune('liber'); simte(); primit.hidden = true; for (const x of randuri) x.inert = false; m.focus(); };
+pune('liber'); simte();
 
-/* Când ajungi aici din buton, pe calculator te așteaptă cursorul în primul rând. Pe telefon nu, ca să nu sară tastatura. */
-export const primeste = () => { if (matchMedia('(hover:hover) and (pointer:fine)').matches && !curat(randuri[0])) camp(randuri[0]).focus({ preventScroll: true }); };
+/* Când ajungi aici din buton, pe calculator te așteaptă cursorul în rândul important. Pe telefon nu, ca să nu sară tastatura. */
+export const primeste = () => { if (cuMouse && !contact.value) contact.focus({ preventScroll: true }); };
 
 /* Cusătura: prima linie de sub vizor ia culorile ultimei linii din rama lui, apoi se pierde în metalul plăcii. */
 export function lipeste() {
