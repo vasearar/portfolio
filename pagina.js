@@ -4,6 +4,8 @@
 import { limba, memorie } from './limbi.js';
 import * as vizor from './vizor.js';
 import { FEL, CEL_MULT } from './texte.js';
+import { lipeste, primeste } from './contact.js';
+import './subsol.js';
 const Q = new URLSearchParams(location.search), $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], radacina = document.documentElement;
 const drum = $('#drum'), scena = $('#scena'), canvas = $('#fata'), sari = $('#sari'), scrie = $('#scrie'), motto = $('.motto'), h1 = $('h1'), sub = $('.motto p'), bara = $('.progres'), sticla = $('#vizor'), incapere = $('.incapere'), albastru = $('.adanc'), titlu = $('.placa'), rama = $('.rama'), umbre = $('.umbre'), umbraSus = $('.umbra-sus'), rezerva = $('.rezerva'), poza = $('.rezerva img');
 const litere = $$('h1 b'), nume = $('.nume b'), usoare = [...$$('nav a'), ...$$('.limbi button')];
@@ -20,7 +22,7 @@ function potriveste() { // un singur rând, de la o margine la alta; pe telefon 
 function aseaza() {
   const w = scena.clientWidth, h = scena.clientHeight, nou = w !== W || h !== H; W = w; H = h; ingust = matchMedia('(max-aspect-ratio:1/1)').matches; potriveste();
   if (ingust) { const sus = $('header').offsetTop + 52, jos = motto.offsetTop; z0 = Math.min(1, (jos - sus) / (H * .58 * JUM / latime())); loc = { x: 0, y: 1 - (sus + jos) / H - .30 * JUM / tan() }; } else { z0 = .86; loc = { x: 0, y: .14 }; }
-  if (nou) vizor.masoara(W, H, ingust); f?.incadrare({ zoom: z0 }); arataTot();
+  if (nou) { vizor.masoara(W, H, ingust); lipeste(); } f?.incadrare({ zoom: z0 }); arataTot();
 }
 
 /* Drumul camerei. Măsurat pe model, în metri, din camera pozei: sticla e la 1,0925 de ea, cu mijlocul la 0,0707 deasupra axei, lată de 0,159 și înaltă de 0,044 la mijloc. */
@@ -42,13 +44,35 @@ function conturSticla() { // marginea sticlei, luată chiar din model (materialu
 function taietura() { const v = P0.clone(); return 'M' + contur.map(o => { v.copy(o).applyMatrix4(f.corp.matrixWorld).project(f.cam); return `${((v.x + 1) * W / 2).toFixed(1)} ${((1 - v.y) * H / 2).toFixed(1)}`; }).join('L') + 'Z'; }
 
 /* Scroll-ul mută ținta; camera o urmează lin. Dacă te oprești la mijloc, mișcarea se duce singură până la capăt. */
-let pt = 0, pl = 0, sens = 1, inauntru = false, repaus = 0, calator = null; const cursa = () => drum.offsetHeight - H;
+let pt = 0, pl = 0, sens = 1, inauntru = false, repaus = 0, calator = null; const cursa = () => drum.offsetHeight - H - (prag ? dedesubt.offsetHeight : 0);
 const oprestele = () => { calator?.(); calator = null; };
-function mergi(y, ms = 1500) { oprestele(); if (redus) return scrollTo(0, y); const y0 = scrollY, t0 = performance.now(); let viu = true; calator = () => { viu = false; }; const pas = t => { if (!viu) return; const k = clamp((t - t0) / ms), e = k < .5 ? 4 * k ** 3 : 1 - (2 - 2 * k) ** 3 / 2; scrollTo(0, lerp(y0, y, e)); k < 1 ? requestAnimationFrame(pas) : calator = null; }; requestAnimationFrame(pas); }
-addEventListener('scroll', () => { const p = clamp(scrollY / cursa() / .97); if (p !== pt) sens = p > pt ? 1 : -1; pt = p; if (tc < FINAL && pt > .002) sari.click(); clearTimeout(repaus); if (!calator) repaus = setTimeout(termina, 170); porneste(); }, { passive: true });
+function mergi(y, ms = 1500, gata) { oprestele(); if (redus) { scrollTo(0, y); return gata?.(); } const y0 = scrollY, t0 = performance.now(); let viu = true; calator = () => { viu = false; }; const pas = t => { if (!viu) return; const k = clamp((t - t0) / ms), e = k < .5 ? 4 * k ** 3 : 1 - (2 - 2 * k) ** 3 / 2; scrollTo(0, lerp(y0, y, e)); k < 1 ? requestAnimationFrame(pas) : (calator = null, clearTimeout(repaus), repaus = setTimeout(termina, 170), gata?.()); }; requestAnimationFrame(pas); }
+addEventListener('scroll', () => { pragul(); const p = tine ? 1 : clamp(scrollY / cursa() / .97); if (p !== pt) sens = p > pt ? 1 : -1; pt = p; if (tc < FINAL && pt > .002) sari.click(); clearTimeout(repaus); if (!calator) repaus = setTimeout(termina, 170); if (!jos || pl !== pt) porneste(); }, { passive: true });
 let atins = false; for (const [e, v] of [['touchstart', true], ['touchend', false], ['touchcancel', false]]) addEventListener(e, () => { atins = v; if (v) oprestele(); else { clearTimeout(repaus); repaus = setTimeout(termina, 220); } }, { passive: true });
 for (const e of ['wheel', 'keydown', 'pointerdown']) addEventListener(e, () => oprestele(), { passive: true });
-function termina() { if (atins || calator || FIX || pt <= .004 || pt >= .996) return; const sus = sens > 0 ? cursa() : 0; mergi(sus, 500 + 1100 * Math.abs(sus - scrollY) / cursa()); }
+function termina() { if (!jos && !calator && !FIX && location.hash === '#contact') history.replaceState(null, '', location.pathname + location.search); if (atins || calator || FIX || lasa() || pt <= .004 || pt >= .996) return; const sus = sens > 0 ? cursa() : 0; mergi(sus, 500 + 1100 * Math.abs(sus - scrollY) / cursa()); }
+
+/* Sub vizor vin formularul și subsolul. O mișcare lungă de scroll se oprește întâi în vizor, din orice parte vine; abia următoarea trece mai departe.
+   De sus: cât vii, scena stă lipită peste tot ce e dedesubt (clasa „prag”; înălțimea paginii nu se schimbă). De jos: vizorul nu se închide până nu se liniștește scroll-ul (tine).
+   Bara de scroll, tastele Home și End, linkurile și căutarea în pagină trec direct. */
+let prag = false, tine = false, jos = false, liber = false, gest = -1e4, prinsLa = 0, dVechi = 0, trepte = 0, cat = 0, josLa = -1e4; const dedesubt = $('#sub');
+const masoaraSub = () => radacina.style.setProperty('--sub', dedesubt.offsetHeight + 'px'), punePrag = v => { if (v !== prag && !FIX) { if (v) masoaraSub(); prag = v; radacina.classList.toggle('prag', v); } }, prins = () => tine || (prag && scrollY > cursa() * .97);
+function lasa() { if (!prins()) return false; const c = cursa(); tine = false; josLa = -1e4; punePrag(false); if (Math.abs(scrollY - c) > 1) scrollTo(0, c); return true; }
+function pragul() {
+  const c = cursa(), y = scrollY, cuMana = performance.now() - gest < 2500;
+  if (y >= c) tine = false; else if (performance.now() - josLa < 400 && cuMana && !calator && !liber) tine = true;
+  if (prag && y > c + 2 && !cuMana) punePrag(false); else if (!prag && !tine && !calator && !liber && y < c * .85) punePrag(true);
+  jos = !prag && y > c + 2; if (jos) josLa = performance.now(); cat = y <= c ? 0 : y < c + H ? (y - c) / H : 1 + (y - c - H) / (dedesubt.offsetHeight - H); // 0 = vizorul, 1 = formularul, 2 = capătul
+  if (!prins()) prinsLa = 0; else if (!prinsLa) prinsLa = performance.now();
+}
+addEventListener('wheel', e => { const d = Math.abs(e.deltaY) * (e.deltaMode ? 33 : 1); gest = performance.now(); liber = false; trepte = d >= 40 && d >= dVechi ? trepte + 1 : 0; dVechi = d;
+  if (prins()) { if (gest - prinsLa > 450 && trepte > 1) lasa(); else { clearTimeout(repaus); repaus = setTimeout(termina, 220); } } }, { passive: true }); // coada unei mișcări scade mereu; dacă nu scade, e una nouă și trece imediat
+addEventListener('touchmove', () => { gest = performance.now(); liber = false; }, { passive: true });
+addEventListener('keydown', e => { if (e.target.closest?.('input,textarea')) return; const k = e.metaKey && { ArrowUp: 'Home', ArrowDown: 'End' }[e.key] || e.key; if (k === 'Home' || k === 'End') { liber = true; punePrag(false); } else if (/^( |Page|Arrow[UD])/.test(k)) { gest = performance.now(); liber = false; } });
+dedesubt.addEventListener('focusin', () => { liber = true; punePrag(false); });
+new ResizeObserver(masoaraSub).observe(dedesubt);
+const departe = y => clamp(700 + 520 * Math.abs(y - scrollY) / H, 1200, 2800), laContact = () => { liber = true; punePrag(false); if (location.hash !== '#contact') history.replaceState(null, '', '#contact'); const josDeTot = () => mergi(cursa() + H, departe(cursa() + H), primeste); pt < .9 ? mergi(cursa(), 1500, josDeTot) : josDeTot(); }; // din hero treci prin vizor, apoi cobori
+for (const a of $$('a[href="#contact"]')) a.onclick = e => { e.preventDefault(); laContact(); };
 
 function intrarea(p) { // tot ce ține de apropiere, la un loc
   const c = drumul(p), afara = moale(lin(0, .3, p)); if (f) camera(c);
@@ -114,25 +138,28 @@ async function adu([n0, cat]) {
 
 /* Fata se uită după mouse, puțin. Atât: nu se trage și nu se întoarce mai mult, ca să nu se vadă ce n-are. */
 const PRIVIRE = 12; let mx = 0, my = 0;
-addEventListener('pointermove', e => { if (e.pointerType === 'mouse' && !redus) { mx = clamp(e.clientX / W * 2 - 1, -1, 1); my = clamp(e.clientY / H * 2 - 1, -1, 1); vizor.priveste(inauntru ? mx : 0, inauntru ? my : 0); if (inauntru) porneste(); } // cu butonul apăsat, mouse-ul poate ieși din fereastră: se oprește la margine
+addEventListener('pointermove', e => { if (e.pointerType === 'mouse' && !redus && !jos) { mx = clamp(e.clientX / W * 2 - 1, -1, 1); my = clamp(e.clientY / H * 2 - 1, -1, 1); vizor.priveste(inauntru ? mx : 0, inauntru ? my : 0); if (inauntru) porneste(); } // cu butonul apăsat, mouse-ul poate ieși din fereastră: se oprește la margine
   if (!incheiat || pl > .02) return; if (e.pointerType === 'mouse' && !redus) f.tinta(-mx * PRIVIRE, my * 5); });
 canvas.addEventListener('mousedown', e => e.preventDefault()); // tragerea pe fată nu pornește selecția textului
 radacina.addEventListener('pointerleave', () => { mx = my = 0; vizor.priveste(0, 0); if (incheiat) f.tinta(0, 0); });
 
 /* Meniul te duce în vizor, la aparatul ales. Numele te aduce înapoi la ea. */
-for (const a of $$('nav a')) a.onclick = e => { e.preventDefault(); vizor.arata(a.hash.slice(1)); history.replaceState(null, '', a.hash); if (pt < .996) mergi(cursa(), 1900); };
-$('.nume').onclick = e => { e.preventDefault(); history.replaceState(null, '', location.pathname + location.search); mergi(0, 1700); };
-addEventListener('keydown', e => { if (!inauntru) return; if (e.key === 'ArrowLeft') vizor.vecin(-1); if (e.key === 'ArrowRight') vizor.vecin(1); if (e.key === 'Escape') mergi(0, 1700); });
+for (const a of $$('nav a, a[data-duce]')) a.onclick = e => { e.preventDefault(); vizor.arata(a.hash.slice(1)); history.replaceState(null, '', a.hash); if (pt < .996 || jos) mergi(cursa(), jos ? departe(cursa()) : 1900); };
+for (const a of $$('.nume, a[data-sus]')) a.onclick = e => { e.preventDefault(); history.replaceState(null, '', location.pathname + location.search); mergi(0, jos ? departe(0) : 1700); };
+addEventListener('keydown', e => { if (!inauntru || jos) return; if (e.key === 'ArrowLeft') vizor.vecin(-1); if (e.key === 'ArrowRight') vizor.vecin(1); if (e.key === 'Escape') mergi(0, 1700); });
 const cuMoto = { moto: (p, q) => { if (tc >= FINAL && pl < .004) moto(p, q); }, potriveste };
 for (const b of $$('[data-limba]')) b.onclick = () => limba(b.dataset.limba, { ...cuMoto, animat: tc >= FINAL });
 let tastat = false; sari.onclick = () => { if (sarit || tc >= FINAL) return; sarit = true; tastat = sari.matches(':focus-visible'); cerePoza(); if (tc < 0) tc = 2.0; ritm = Math.max(1, (FINAL - tc) / .8); porneste(); }; // merge și cât se încarcă
-addEventListener('resize', () => { W = 0; aseaza(); }); document.addEventListener('visibilitychange', () => { odihna(); porneste(); });
+addEventListener('resize', () => { const u = cat, inVizor = pt >= .996, w = W, h = H; W = 0; aseaza(); if (inVizor && (w !== W || h !== H)) scrollTo(0, cursa() + H * Math.min(1, u) + Math.max(0, u - 1) * (dedesubt.offsetHeight - H)); }); // telefonul întors: rămâi unde erai
+ document.addEventListener('visibilitychange', () => { odihna(); porneste(); });
 
 /* Pornirea */
 const masoaraIncaperea = () => { const e = $('.ecrane'); incapere.__w = Math.min(innerWidth, 2.05 * parseFloat(getComputedStyle(e).getPropertyValue('width'))) || innerWidth; incapere.__h = parseFloat(getComputedStyle(e).height) || innerHeight * .5; }; masoaraIncaperea(); addEventListener('resize', masoaraIncaperea);
 if (!cuIntro) { tc = FINAL; cerePoza(); } if (FIX) { tc = tf = Q.has('t') ? +Q.get('t') : FINAL; pl = pt = +(Q.get('p') || 0); } else if (cuIntro) history.scrollRestoration = 'manual';
 if (ECRANUL()) vizor.arata(ECRANUL()); function ECRANUL() { return ['#clienti', '#atelier', '#joaca'].includes(location.hash) && location.hash.slice(1); }
 await limba(Q.get('limba') || memorie.ia('prodius-limba') || 'ro', { ...cuMoto, animat: false }); aseaza(); radacina.classList.remove('asteapta'); if (!FIX && ECRANUL()) { sarit = true; tc = FINAL; cerePoza(); scrollTo(0, cursa()); }
+if (!FIX && location.hash === '#contact') { sarit = true; tc = FINAL; cerePoza(); if (scrollY < cursa() + H * .5) scrollTo(0, cursa() + H); }
+jos = scrollY > cursa() + 2; if (scrollY < cursa() * .85) punePrag(true);
 if (scrollY > 2) { pt = pl = clamp(scrollY / cursa() / .97); } const cald = FIX || pl > 0 ? null : incalzeste(); porneste();
 const lent = setTimeout(() => { if (cuIntro && !FIX && tc < 0) { sarit = true; cerePoza(); tc = 0; ritm = 1.5; porneste(); } }, 3000); // internet lent: numele și motoul nu așteaptă modelul, iar fata apare din poză
 try {

@@ -85,3 +85,4 @@ export function masoara(W, H, ingust) { const dpr = Math.min(devicePixelRatio ||
 const cap = { x: 0, y: 0, tx: 0, ty: 0 }; export const priveste = (x, y) => { cap.tx = x; cap.ty = y; };
 export function clipa(dt) { const k = 1 - Math.exp(-dt * 5); cap.x += (cap.tx - cap.x) * k; cap.y += (cap.ty - cap.y) * k; $('.ecrane').style.transform = `rotateY(${(cap.x * 5).toFixed(3)}deg) rotateX(${(-cap.y * 3).toFixed(3)}deg)`; return Math.abs(cap.tx - cap.x) + Math.abs(cap.ty - cap.y) > .002; }
 construieste();
+export { metal };
