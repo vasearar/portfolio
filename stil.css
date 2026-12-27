@@ -32,13 +32,36 @@ header{position:absolute;left:var(--margine);right:var(--margine);top:calc(var(-
 .venit .progres{opacity:0}
 nav{display:flex;margin-left:auto;gap:4px}
 nav a{position:relative;display:grid;place-items:center;height:48px;padding:0 15px;font-size:var(--mic)}
-nav a::after{content:"";position:absolute;left:15px;right:15px;bottom:5px;height:3px;border-radius:2px;background:var(--petrol-deschis);transform:scaleX(0);transform-origin:0 50%;transition:transform .38s cubic-bezier(.16,1,.3,1)}
-nav a:hover::after,nav a:focus-visible::after,.inauntru nav a[data-aici]::after{transform:none}
+nav a::after{content:"";position:absolute;left:15px;right:15px;bottom:5px;height:3px;border-radius:2px;background:var(--petrol-deschis);transform:scaleX(0);transform-origin:100% 50%;transition:transform .38s cubic-bezier(.16,1,.3,1)}
+.inauntru nav a[data-aici]::after{transform:none;transform-origin:0 50%}
+[data-hover="0"] nav a::after{transform-origin:0 50%}
+[data-hover="0"] nav a:is(:hover,:focus-visible)::after{transform:none}
 .limbi{display:flex;font-size:14px;color:var(--stins)}
 .limbi button{position:relative;min-width:36px;height:48px;transition:color .2s}
 .limbi button:hover,.limbi [aria-pressed=true]{color:var(--alb)}
 .limbi button::after{content:"";position:absolute;left:8px;right:8px;bottom:9px;height:2px;background:var(--alb);transform:scaleX(0);transition:transform .38s cubic-bezier(.16,1,.3,1)}
 .limbi [aria-pressed=true]::after{transform:none}
+
+/* Linkurile (hover.js). Piesa stă sub text și nu împinge nimic. --sus/--lat/--jos: cât rămâne până la marginea linkului (cu minus iese în afară); --colt: rotunjirea ferestrei.
+   Măsurile de aici sunt pentru un link din mijlocul unei fraze, ca fereastra să nu calce vecinii. Unul care stă singur poate primi mai mult loc. */
+:where(.leg){position:relative;isolation:isolate;display:inline-block;--sus:-.12em;--lat:-.26em;--jos:-.16em;--colt:6px}
+:where(.leg-mare){--lat:0px;--jos:-.02em;--colt:0px}
+nav .leg{--sus:7px;--lat:4px;--jos:5px;--colt:11px}
+nav .leg:focus-visible{outline-offset:0;border-radius:15px}
+.nume.leg{--sus:0px;--lat:0px;--jos:0px;--colt:0px}
+[data-hover="2"] :is(.nume,.leg-mare){--lat:-14px}
+.piesa,.piesa i{position:absolute;display:block}
+.piesa{inset:var(--sus) var(--lat) var(--jos);z-index:-1;visibility:hidden;pointer-events:none}
+.peste>.piesa{visibility:visible}
+.piesa .fanta{inset:0;overflow:hidden;border-radius:var(--colt)}
+.piesa .geam{inset:0;border-radius:inherit;background:linear-gradient(180deg,rgba(200,226,246,.2),rgba(200,226,246,.04) 46%,transparent 47%),radial-gradient(ellipse 62% 62% at 50% 112%,#6f98b9,rgba(80,115,145,0)),linear-gradient(180deg,#0f1a24,#263b4e);box-shadow:inset 0 0 0 1px #04080c,inset 0 0 0 2px #dfe8ee,inset 0 0 0 3px #04080c}
+.leg:active>.piesa .geam{filter:brightness(1.4)}
+.piesa .raza{inset:0;transform:translateX(110%);background:linear-gradient(105deg,transparent 34%,rgba(214,234,250,.34) 46%,rgba(226,242,255,.5) 52%,transparent 60%)}
+.piesa .dunga{left:var(--colt);right:var(--colt);bottom:0;height:3px;border-radius:2px;background:#dfe8ee}
+.leg-mare.peste b{background:linear-gradient(105deg,currentColor 44%,#7d9db8 47.5%,#2f4a62 49.5%,#fff 51%,currentColor 55%) 100% 0/300% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.piesa .clema{top:0;bottom:0;width:8px;border:2px solid #dfe8ee;transform-origin:50% 100%}
+.piesa .clema:first-child{left:0;border-right:0;border-radius:4px 0 0 4px}
+.piesa .clema:last-child{right:0;border-left:0;border-radius:0 4px 4px 0}
 
 /* Motoul: un singur rând sub bărbia ei, de la o margine la alta. Ceilalți sunt mici și gri, clientul e uriaș. Mărimea o socotește pagina, după limbă. */
 .motto{position:absolute;left:var(--margine);right:var(--margine);bottom:var(--margine);pointer-events:none}
@@ -170,6 +193,7 @@ h1[data-fel=egal]{justify-content:flex-start;gap:.26em}
   nav{position:fixed;left:var(--margine);right:var(--margine);bottom:var(--jos);margin:0;gap:0}
   nav a{flex:1;height:50px;padding:0;font-size:18px}
   nav a::after{left:18%;right:18%}
+  nav .leg{--lat:calc(18% - 11px)}
   .motto{bottom:calc(var(--jos) + 50px + 14px + 60px + 20px)}
   h1{display:block;margin:0}
   h1 span+span{margin-left:-.055em}
@@ -220,6 +244,7 @@ h1[data-fel=egal]{justify-content:flex-start;gap:.26em}
   .cheie{width:36px;height:36px}
 }
 @media (max-width:380px){nav a{font-size:16px}}
+@media (max-width:480px){:root:lang(ru) nav .leg{--lat:-4px;outline-offset:6px}:root:lang(ru) nav .dunga{left:calc(18% + 2.6px);right:calc(18% + 2.6px)}} /* „Мастерская” e mai lată decât fereastra obișnuită; linia rămâne cât semnul „ești aici” */
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 
 /* Pe telefon cursorul n-are loc să fie tras; rămân bilele și lista, cu locul lui liber între ele */
