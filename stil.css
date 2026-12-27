@@ -34,8 +34,6 @@ nav{display:flex;margin-left:auto;gap:4px}
 nav a{position:relative;display:grid;place-items:center;height:48px;padding:0 15px;font-size:var(--mic)}
 nav a::after{content:"";position:absolute;left:15px;right:15px;bottom:5px;height:3px;border-radius:2px;background:var(--petrol-deschis);transform:scaleX(0);transform-origin:100% 50%;transition:transform .38s cubic-bezier(.16,1,.3,1)}
 .inauntru nav a[data-aici]::after{transform:none;transform-origin:0 50%}
-[data-hover="0"] nav a::after{transform-origin:0 50%}
-[data-hover="0"] nav a:is(:hover,:focus-visible)::after{transform:none}
 /* Limbile: un ecran mic cu codul limbii, iar sub el un sertar de argint, exact cât fanta lui. Închis, i se vede doar buza; deschis, are numele gravate și un bec la limba aleasă. */
 .selector{--fund:42px;--rand:calc(var(--mic)*2.5);--buza:18px;--iese:5px;--ascuns:14px;position:relative;flex:none;width:calc(var(--mic)*7.4);height:48px}
 .limbi{position:relative;z-index:1}
@@ -76,11 +74,8 @@ nav a::after{content:"";position:absolute;left:15px;right:15px;bottom:5px;height
 /* Linkurile (hover.js). Piesa stă sub text și nu împinge nimic. --sus/--lat/--jos: cât rămâne până la marginea linkului (cu minus iese în afară); --colt: rotunjirea ferestrei.
    Măsurile de aici sunt pentru un link din mijlocul unei fraze, ca fereastra să nu calce vecinii. Unul care stă singur poate primi mai mult loc. */
 :where(.leg){position:relative;isolation:isolate;display:inline-block;--sus:-.12em;--lat:-.26em;--jos:-.16em;--colt:6px}
-:where(.leg-mare){--lat:0px;--jos:-.02em;--colt:0px}
 nav .leg{--sus:7px;--lat:4px;--jos:5px;--colt:11px}
 nav .leg:focus-visible{outline-offset:0;border-radius:15px}
-.nume.leg{--sus:0px;--lat:0px;--jos:0px;--colt:0px}
-[data-hover="2"] :is(.nume,.leg-mare){--lat:-14px}
 .piesa,.piesa i{position:absolute;display:block}
 .piesa{inset:var(--sus) var(--lat) var(--jos);z-index:-1;visibility:hidden;pointer-events:none}
 .peste>.piesa{visibility:visible}
@@ -89,10 +84,23 @@ nav .leg:focus-visible{outline-offset:0;border-radius:15px}
 .leg:active>.piesa .sticluta{filter:brightness(1.4)}
 .piesa .raza{inset:0;transform:translateX(110%);background:linear-gradient(105deg,transparent 34%,rgba(214,234,250,.34) 46%,rgba(226,242,255,.5) 52%,transparent 60%)}
 .piesa .dunga{left:var(--colt);right:var(--colt);bottom:0;height:3px;border-radius:2px;background:#dfe8ee}
-.leg-mare.peste b{background:linear-gradient(105deg,currentColor 44%,#7d9db8 47.5%,#2f4a62 49.5%,#fff 51%,currentColor 55%) 100% 0/300% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
-.piesa .clema{top:0;bottom:0;width:8px;border:2px solid #dfe8ee;transform-origin:50% 100%}
-.piesa .clema:first-child{left:0;border-right:0;border-radius:4px 0 0 4px}
-.piesa .clema:last-child{right:0;border-left:0;border-radius:0 4px 4px 0}
+/* Semnătura numelui: ecourile stau sub litere, cromul peste ele. Toate măsurile sunt în em, deci merge la orice mărime. */
+.leg-nume{padding-right:.3em;margin-right:-.3em} /* loc pentru volum, fără să împingă nimic */
+.leg-nume:focus-visible{border-radius:10px}
+.leg-nume b{position:relative;display:inline-block;isolation:isolate;transition:translate .14s cubic-bezier(.2,.8,.3,1)}
+.semnatura{position:absolute;left:0;top:0;visibility:hidden;pointer-events:none;user-select:none}
+.peste .semnatura{visibility:visible}
+.semnatura i{position:absolute;left:0;top:0;font-style:normal;white-space:nowrap}
+.semnatura i::before{content:attr(data-l)}
+.s-ecou{--pas:1;z-index:-1;color:#31495e;transform:translate(calc(var(--n)*var(--pas)*.065em),calc(var(--n)*var(--pas)*.045em));transition:transform .14s cubic-bezier(.2,.8,.3,1)}
+.s-ecou:nth-child(1){color:#1c2e3e;-webkit-text-stroke:1px #c4dcee}
+.s-ecou:nth-child(2){color:#263b4e}
+.s-ecou:nth-child(4){color:#0a1016;-webkit-text-stroke:1px #0a1016}
+.s-crom{background:linear-gradient(180deg,#fff 22%,#e3ebf0 38%,#a9b8c3 50%,#5d7182 55%,#8fa3b2 60%,#dfe8ee 74%,#fff 84%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.s-val{color:#3b5b76;clip-path:inset(0 0 0 100%)}
+.s-sus{color:transparent;-webkit-text-stroke:1px #c4dcee;opacity:0}
+.leg-nume:active b{translate:.18em .125em} /* literele intră în firmă, conturul din spate rămâne pe loc */
+.leg-nume:active .s-ecou{--pas:.3}
 
 /* Motoul: un singur rând sub bărbia ei, de la o margine la alta. Ceilalți sunt mici și gri, clientul e uriaș. Mărimea o socotește pagina, după limbă. */
 .motto{position:absolute;left:var(--margine);right:var(--margine);bottom:var(--margine);pointer-events:none}
