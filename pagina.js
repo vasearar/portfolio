@@ -3,7 +3,7 @@
    Pentru verificări: ?intro îl reia, ?t=3 îl oprește la secunda 3, ?p=0.5 oprește intrarea în vizor la jumătate. */
 import { limba, memorie } from './limbi.js';
 import * as vizor from './vizor.js';
-import { FEL } from './texte.js';
+import { FEL, CEL_MULT } from './texte.js';
 const Q = new URLSearchParams(location.search), $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], radacina = document.documentElement;
 const drum = $('#drum'), scena = $('#scena'), canvas = $('#fata'), sari = $('#sari'), scrie = $('#scrie'), motto = $('.motto'), h1 = $('h1'), sub = $('.motto p'), bara = $('.progres'), sticla = $('#vizor'), incapere = $('.incapere'), albastru = $('.adanc'), titlu = $('.placa'), rama = $('.rama'), umbre = $('.umbre'), umbraSus = $('.umbra-sus'), rezerva = $('.rezerva'), poza = $('.rezerva img');
 const litere = $$('h1 b'), nume = $('.nume b'), usoare = [...$$('nav a'), ...$$('.limbi button')];
@@ -15,7 +15,8 @@ let W = 0, H = 0, ingust = false, f = null, loc = { x: 0, y: 0 }, z0 = 1;
 const JUM = .14924, latime = () => Math.max(JUM, .128 / 1.1 / (W / H)), tan = () => latime() / z0; // tan() = jumătate din câmpul camerei
 h1.dataset.fel = FEL; litere.forEach((b, i) => { b.__rgb = FEL === (i ? 'scade' : 'creste') ? '170,182,191' : '238,243,247'; });
 function potriveste() { // un singur rând, de la o margine la alta; pe telefon două, iar cel mare ține toată lățimea
-  h1.style.fontSize = '100px'; const m = parseFloat(getComputedStyle(motto).left), [a, b] = litere.map(x => x.offsetWidth), lat = ingust ? Math.max(a, b) : a + b + (FEL === 'egal' ? 26 : 34); h1.style.fontSize = Math.min((W - 2 * m) / lat * 100, ingust ? H * .13 : H * .235).toFixed(2) + 'px'; }
+  h1.style.fontSize = '100px'; const m = parseFloat(getComputedStyle(motto).left), [a, b] = litere.map(x => x.offsetWidth), lat = ingust ? Math.max(a, b) : a + b + (FEL === 'egal' ? 26 : 34); h1.style.fontSize = Math.min((W - 2 * m) / lat * 100, ingust ? H * .13 : Math.min(H * .235, CEL_MULT * Math.max(1, W / 1440))).toFixed(2) + 'px';
+  const mic = FEL === 'egal' ? null : litere[FEL === 'scade' ? 1 : 0].parentElement; if (mic) { mic.style.fontSize = ''; const f = parseFloat(getComputedStyle(mic).fontSize), cel = Math.min(28, f * (W - 2 * m) / litere[FEL === 'scade' ? 1 : 0].offsetWidth); if (ingust && f < cel) mic.style.fontSize = cel.toFixed(2) + 'px'; } } // pe telefon rândul mic rămâne citibil
 function aseaza() {
   const w = scena.clientWidth, h = scena.clientHeight, nou = w !== W || h !== H; W = w; H = h; ingust = matchMedia('(max-aspect-ratio:1/1)').matches; potriveste();
   if (ingust) { const sus = $('header').offsetTop + 52, jos = motto.offsetTop; z0 = Math.min(1, (jos - sus) / (H * .58 * JUM / latime())); loc = { x: 0, y: 1 - (sus + jos) / H - .30 * JUM / tan() }; } else { z0 = .86; loc = { x: 0, y: .14 }; }
