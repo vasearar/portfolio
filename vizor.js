@@ -49,16 +49,24 @@ function construieste() {
   addEventListener('pointerup', e => { if (x0 === null) return; const d = e.clientX - x0; x0 = null; if (Math.abs(d) > 50) arata((ales - Math.sign(d) + 3) % 3); });
 }
 function duCursorul(o) { o.trage?.stai(); const a = +o.cursor.value, b = o.rand; o.cursor.setAttribute('aria-valuetext', numele(o.E.randuri[b])); if (redus || Math.abs(a - b) < .001) { o.cursor.value = b; return; } let viu = true; o.trage = anima(420, k => { if (viu) o.cursor.value = a + (b - a) * (1 - (1 - k) ** 4); }); o.trage.stai = () => { viu = false; }; }
-function alege(o, k, sens = Math.sign(k - o.rand) || 1, tras = false) { // imaginea nouă trece peste cea veche, ca o placă trasă dintr-o parte
-  if (k === o.rand) return; const prima = o.rand < 0; o.rand = k; const c = coperta(k + ECRANE.indexOf(o.E)); o.straturi.append(c);
-  const curata = () => { while (o.straturi.firstChild !== c) o.straturi.firstChild.remove(); };
-  if (prima || redus) curata(); else c.animate([{ clipPath: sens > 0 ? 'inset(0 0 0 100%)' : 'inset(0 100% 0 0)', transform: `translateX(${sens * 40}px)` }, { clipPath: 'inset(0 0 0 0)', transform: 'none' }], { duration: 620, easing: 'cubic-bezier(.2,.8,.2,1)' }).finished.then(() => c.isConnected && curata(), () => {});
-  const r = o.E.randuri[k]; r.t ? o.mare.dataset.t = r.t : delete o.mare.dataset.t; prima ? o.mare.textContent = numele(r) : rulou(o.mare, numele(r)); prima ? o.a.querySelector('.numar').textContent = k + 1 : rulou(o.a.querySelector('.numar'), String(k + 1));
+/* Coperțile se desenează o singură dată, din timp, cât pagina n-are treabă; la schimbarea lucrării se pune doar o copie. */
+const gata = []; function dinTimp(fel) { fel %= 4; if (!gata[fel]) { samanta = 11; for (let i = 0; i < 114; i++) zar(); gata[fel] = coperta(fel); } return gata[fel]; }
+const copie = sursa => { const c = panza(sursa.width, sursa.height); c.getContext('2d').drawImage(sursa, 0, 0); return c; }, cand = window.requestIdleCallback || (f => setTimeout(f, 60));
+const deseneaza = i => cand(() => { copie(dinTimp(i)); if (i < 3) deseneaza(i + 1); }, { timeout: 4000 });
+/* Imaginea nouă trece peste cea veche, ca o placă trasă dintr-o parte: o fereastră alunecă la locul ei, iar imaginea din ea merge invers. Se mișcă doar „transform”, deci pagina nu redesenează nimic pe drum. */
+function alege(o, k, sens = Math.sign(k - o.rand) || 1, tras = false) {
+  if (k === o.rand) return; const prima = o.rand < 0, r = o.E.randuri[k], nr = o.a.querySelector('.numar'); o.rand = k; if (!prima) { rulou(o.mare, numele(r)); rulou(nr, String(k + 1)); } // rândurile întâi: își citesc locul cât pagina e neatinsă
+  const fel = k + ECRANE.indexOf(o.E), c = prima ? coperta(fel) : copie(dinTimp(fel)), s = document.createElement('div'); s.className = 'strat'; s.append(c); o.straturi.append(s);
+  const curata = () => { while (o.straturi.firstChild !== s) o.straturi.firstChild.remove(); };
+  if (prima || redus) curata(); else { const t = { duration: 620, easing: 'cubic-bezier(.2,.8,.2,1)' }, x = v => [{ transform: `translateX(${v})` }, { transform: 'none' }]; c.animate(x(sens > 0 ? '-100%' : '100%'), t); s.animate(x(sens > 0 ? 'calc(100% + 40px)' : 'calc(-100% - 40px)'), t).finished.then(() => s.isConnected && curata(), () => {}); }
+  r.t ? o.mare.dataset.t = r.t : delete o.mare.dataset.t; if (prima) { o.mare.textContent = numele(r); nr.textContent = k + 1; }
   if (!tras) duCursorul(o);
   o.a.querySelectorAll('[data-rand]').forEach((b, i) => b.setAttribute('aria-current', i === k));
 }
-function aseaza() { aparate.forEach((o, i) => { const d = (i - ales + 3) % 3; o.a.dataset.loc = ['mijloc', 'dreapta', 'stanga'][d]; o.a.querySelector('.adu').hidden = d === 0; o.a.querySelector('.ecran').inert = o.a.querySelector('.bord').inert = d !== 0; }); for (const a of document.querySelectorAll('nav a')) a.toggleAttribute('data-aici', a.hash === '#' + ECRANE[ales].id);
-  const zi = $('.afisaj [data-t]'), cheie = 'zi' + ECRANE[ales].id[0].toUpperCase() + ECRANE[ales].id.slice(1); if (zi.dataset.t !== cheie) { zi.dataset.t = cheie; rulou(zi, text(cheie)); } document.querySelectorAll('.becuri i').forEach((b, i) => b.classList.toggle('aprins', i === ales)); }
+function aseaza() {
+  const zi = $('.afisaj [data-t]'), cheie = 'zi' + ECRANE[ales].id[0].toUpperCase() + ECRANE[ales].id.slice(1); if (zi.dataset.t !== cheie) { zi.dataset.t = cheie; rulou(zi, text(cheie)); }
+  aparate.forEach((o, i) => { const d = (i - ales + 3) % 3; o.a.dataset.loc = ['mijloc', 'dreapta', 'stanga'][d]; o.a.querySelector('.adu').hidden = d === 0; o.a.querySelector('.ecran').inert = o.a.querySelector('.bord').inert = d !== 0; }); for (const a of document.querySelectorAll('nav a')) a.toggleAttribute('data-aici', a.hash === '#' + ECRANE[ales].id);
+  document.querySelectorAll('.becuri i').forEach((b, i) => b.classList.toggle('aprins', i === ales)); }
 export function arata(i) { if (typeof i === 'string') i = ECRANE.findIndex(e => e.id === i); if (i < 0 || i === ales) return; ales = i; aseaza(); }
 export const vecin = d => arata((ales + d + 3) % 3);
 
@@ -86,5 +94,5 @@ export function masoara(W, H, ingust) { const dpr = Math.min(devicePixelRatio ||
 /* Aparatele se înclină puțin după mouse, ca și cum ai întoarce capul. */
 const cap = { x: 0, y: 0, tx: 0, ty: 0 }; export const priveste = (x, y) => { cap.tx = x; cap.ty = y; };
 export function clipa(dt) { const k = 1 - Math.exp(-dt * 5); cap.x += (cap.tx - cap.x) * k; cap.y += (cap.ty - cap.y) * k; $('.ecrane').style.transform = `rotateY(${(cap.x * 5).toFixed(3)}deg) rotateX(${(-cap.y * 3).toFixed(3)}deg)`; return Math.abs(cap.tx - cap.x) + Math.abs(cap.ty - cap.y) > .002; }
-construieste();
+construieste(); deseneaza(0);
 export { metal };

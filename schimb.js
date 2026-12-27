@@ -33,24 +33,35 @@ function trecerea(val) {
   for (let i = 0; i * val.pas < innerWidth; i++) { const d = cutie('perete', { left: i * val.pas, width: val.pas }); t.append(d); val.push(pornesc(d, 'perete' + val.pas, () => [{ transform: roata(val.pas, 60), opacity: 0 }, { opacity: 1, offset: .45 }, { transform: roata(val.pas, -60), opacity: 0 }], { duration: val.d, easing: 'linear' }, val.la((i + .5) * val.pas))); }
 }
 
-/* perechi: [element, textul nou]. intre(): ce mai trebuie așezat după ce s-au schimbat textele. toata: o trecere peste ecranul întreg; altfel doar cât ține rândul. */
-export function schimba(perechi, { intre, animat = true, toata = false } = {}) {
-  const l = []; for (const [e, nou] of perechi) { e.__trecere?.gata(e); if (e.textContent === nou) continue; const f = { e, nou, vechi: e.textContent, vazut: animat && seVede(e) }; if (f.vazut) f.A = loc(e); l.push(f); }
-  for (const { e, nou } of l) e.textContent = nou; const alteLocuri = intre?.() || []; const v = l.filter(f => f.vazut); if (!v.length) return Promise.resolve();
-  if (redus) return Promise.all(v.map(f => f.e.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 180 }).finished)).catch(() => {});
-  for (const f of v) { const { A, e } = f, B = f.B = loc(e), intors = e.closest('.aparat'); A.dx = intors ? A.sx - B.sx : A.x - B.x; A.dy = intors ? A.sy - B.sy : A.y - B.y; }
+/* O trecere are trei pași, ca pagina să se așeze o singură dată: se citește unde e textul vechi, se scriu textele noi, se citește unde au ajuns și se pun lamelele. */
+const vechiul = (e, nou, vazut) => { const f = { e, nou, vechi: e.textContent, vazut }; if (vazut) f.A = loc(e); return f; };
+function noul(f) { const { A, e } = f, B = f.B = loc(e), intors = e.closest('.aparat'); A.dx = intors ? A.sx - B.sx : A.x - B.x; A.dy = intors ? A.sy - B.sy : A.y - B.y; }
+function incepe(v, toata, alteLocuri) {
   const x0 = toata ? 0 : Math.min(...v.map(f => Math.min(f.A.x, f.B.x))), x1 = toata ? innerWidth : Math.max(...v.map(f => Math.max(f.A.dr, f.B.dr)));
   const val = []; val.pas = latimea(toata ? clamp(innerWidth * .026, 20, 64) : clamp((x1 - x0) / 5, 10, 30)); val.intindere = toata ? 440 : 170; val.d = 340; val.la = x => clamp((x - x0) / (x1 - x0)) * val.intindere;
-  for (const f of v) { const viu = cutie('viu', {}, f.nou), foi = cutie('foi', {}); foi.setAttribute('aria-hidden', 'true'); f.e.replaceChildren(viu, foi); f.e.classList.add('schimb'); prisme({ ...f, val, pune: d => foi.append(d) }); }
+  for (const f of v) { const viu = cutie('viu', {}, f.nou), foi = cutie('foi', {}); foi.setAttribute('aria-hidden', 'true'); prisme({ ...f, val, pune: d => foi.append(d) }); f.e.replaceChildren(viu, foi); f.e.classList.add('schimb'); }
   if (toata) trecerea(val); for (const m of alteLocuri) val.push(m(val));
   const curata = e => { if (e.__trecere !== t) return; e.__trecere = null; const f = v.find(f => f.e === e); e.textContent = f.nou; e.classList.remove('schimb'); if (!e.className) e.removeAttribute('class'); };
   const t = { gata: curata, iute: () => { for (const a of val) a.updatePlaybackRate(3); }, stai: () => { for (const f of v) curata(f.e); for (const a of val) a.cancel(); val.trecere?.remove(); inMers.delete(t); } };
   for (const f of v) f.e.__trecere = t; inMers.add(t);
   t.sfarsit = Promise.all(val.map(a => a.finished)).then(t.stai, () => {}); return t.sfarsit;
 }
+const stins = v => Promise.all(v.map(f => f.e.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 180 }).finished)).catch(() => {}); // mișcare redusă
+
+/* perechi: [element, textul nou]. intre(): ce mai trebuie scris și așezat după ce s-au schimbat textele. toata: o trecere peste ecranul întreg; altfel doar cât ține rândul. */
+export function schimba(perechi, { intre, animat = true, toata = false } = {}) {
+  const l = []; for (const [e, nou] of perechi) { e.__trecere?.gata(e); if (e.textContent !== nou) l.push(vechiul(e, nou, animat && seVede(e))); }
+  for (const { e, nou } of l) e.textContent = nou; const alteLocuri = intre?.() || [], v = l.filter(f => f.vazut); if (!v.length) return Promise.resolve();
+  if (redus) return stins(v); for (const f of v) noul(f); return incepe(v, toata, alteLocuri);
+}
 
 /* Apăsări repezi: trecerea începută se duce până la capăt, dar repede, apoi pornește doar ultima cerută. */
 export const linistit = async () => { while (inMers.size) { for (const t of inMers) t.iute(); await Promise.all([...inMers].map(t => t.sfarsit)); } };
-/* Un singur rând, în vizor: numele lucrării, numărul, afișajul. */
-export async function rulou(e, nou) { e.__urmeaza = nou; if (e.__asteapta) return; if (e.__trecere) { e.__asteapta = true; e.__trecere.iute(); await e.__trecere.sfarsit; e.__asteapta = false; } schimba([[e, e.__urmeaza]]); }
+/* Un singur rând, în vizor: numele lucrării, numărul, afișajul. Rândurile cerute în aceeași clipă pornesc împreună, dar fiecare cu trecerea lui. */
+const coada = new Map();
+export async function rulou(e, nou) {
+  e.__urmeaza = nou; if (e.__asteapta || coada.has(e)) return; if (e.__trecere) { e.__asteapta = true; e.__trecere.iute(); await e.__trecere.sfarsit; e.__asteapta = false; }
+  if (!coada.size) queueMicrotask(() => { const l = [...coada.values()]; coada.clear(); for (const f of l) f.nou = f.e.__urmeaza; const v = l.filter(f => !f.e.__trecere && f.e.textContent !== f.nou); for (const f of v) f.e.textContent = f.nou; const w = v.filter(f => f.vazut); if (redus) return stins(w); for (const f of w) noul(f); for (const f of w) incepe([f], false, []); });
+  coada.set(e, vechiul(e, nou, seVede(e)));
+}
 addEventListener('resize', () => { for (const t of [...inMers]) t.stai(); });
