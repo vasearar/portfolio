@@ -71,19 +71,28 @@
     <form class="formular" id="formular" method="post" novalidate>
       <div class="geam">
         <i class="lumina" aria-hidden="true"></i>
-        <div class="rand"><label for="f-nume"><span data-t="cNume">Numele tău</span></label><input id="f-nume" name="nume" type="text" autocomplete="name" autocapitalize="words" enterkeyhint="next" maxlength="80" required aria-describedby="g-nume"><p class="gres" id="g-nume"></p></div>
-        <div class="rand"><div class="eti"><label for="f-firma"><span data-t="cFirma">Firma</span></label><small id="a-firma"><span data-t="cFirmaAjutor">Se poate și fără</span></small></div><input id="f-firma" name="firma" type="text" autocomplete="organization" enterkeyhint="next" maxlength="120" aria-describedby="a-firma"></div>
-        <div class="rand"><label for="f-contact"><span data-t="cContact">Telefon sau e-mail</span></label><input id="f-contact" name="contact" type="text" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" enterkeyhint="next" maxlength="120" required aria-describedby="g-contact"><p class="gres" id="g-contact"></p></div>
-        <div class="rand lung"><div class="eti"><label for="f-mesaj"><span data-t="cMesaj">Cu ce te pot ajuta?</span></label><small id="a-mesaj"><span data-t="cMesajAjutor">Un rând, mai multe sau niciunul. Cum îți vine.</span></small></div><textarea id="f-mesaj" name="mesaj" rows="3" maxlength="2000" required aria-describedby="a-mesaj g-mesaj"></textarea><p class="gres" id="g-mesaj"></p></div>
+        <div class="rand fc-apel">
+          <p class="fc-cap"><label for="f-contact"><span data-t="cContact">Telefon sau e-mail</span></label><small id="a-contact"><span data-t="cObligatoriu">atât îmi trebuie</span></small></p>
+          <span class="fc-scris"><input id="f-contact" name="contact" type="text" inputmode="email" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="send" maxlength="120" placeholder=" " required aria-describedby="a-contact g-contact"><i class="fc-cursor" aria-hidden="true"></i></span>
+          <p class="gres" id="g-contact"></p>
+          <div class="fc-intreaba" hidden><p></p><span><button type="button" id="fc-da"><span data-t="cDaSugestie">Da, corectează</span></button><button type="button" id="fc-nu"><span data-t="cPastreaza">E corect așa</span></button></span></div>
+        </div>
+        <div class="fc-rest" role="group" aria-labelledby="c-rest">
+          <p class="fc-linie" id="c-rest"><span data-t="cOptional">la alegere</span></p>
+          <div class="rand"><p class="fc-cap"><label for="f-nume"><span data-t="cNume">Numele tău</span></label></p><input id="f-nume" name="nume" type="text" autocomplete="name" autocapitalize="words" enterkeyhint="next" maxlength="60"></div>
+          <div class="rand"><p class="fc-cap"><label for="f-firma"><span data-t="cFirma">Firma</span></label></p><input id="f-firma" name="firma" type="text" autocomplete="organization" enterkeyhint="next" maxlength="80"></div>
+          <div class="rand lung"><p class="fc-cap"><label for="f-mesaj"><span data-t="cMesaj">Cu ce te pot ajuta?</span></label><small id="a-mesaj"><span data-t="cMesajAjutor">Un rând, mai multe sau niciunul. Cum îți vine.</span></small></p><textarea id="f-mesaj" name="mesaj" rows="2" maxlength="1500" aria-describedby="a-mesaj g-mesaj"></textarea><p class="gres" id="g-mesaj"></p></div>
+        </div>
+        <span class="bila" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6.200 3.500h3l1.500 4-2 1.600a12 12 0 0 0 6.200 6.200l1.600-2 4 1.500v3a2 2 0 0 1-2.200 2A17 17 0 0 1 4.200 5.700a2 2 0 0 1 2-2.200z"/></svg><svg viewBox="0 0 24 24"><path d="M16 8v5.200a2.600 2.600 0 0 0 5.200 0V12a9.200 9.200 0 1 0-3.700 7.400M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0z"/></svg><svg viewBox="0 0 24 24"><path d="M5 12.500l4.700 4.700L19 7.500"/></svg></span>
         <div class="primit" hidden><strong tabindex="-1"><span data-t="cAjuns">A ajuns, mulțumesc.</span></strong><p><span data-t="cRaspund">Îl citesc și îți răspund.</span></p><button type="button" id="altul"><span data-t="cAltul">Încă un mesaj</span></button></div>
       </div>
       <div class="pupitru">
-        <span class="bila" aria-hidden="true"><span class="numar">1</span><svg viewBox="0 0 24 24"><path d="M5 12.500l4.700 4.700L19 7.500"/></svg></span>
         <p class="ochi" aria-hidden="true"><span data-t="iGata">Un contact și e gata.</span><i class="leduri"><i></i><i></i><i></i><i></i></i></p>
         <button class="buton" id="trimite"><i class="miez"></i><i class="bobita" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h13M12.500 6l6 6-6 6"/></svg></i><span data-t="cTrimite">Trimite</span></button>
       </div>
       <p class="nota"><span data-t="cNota">Datele le folosesc doar ca să-ți răspund.</span></p>
       <p class="aude" role="status"></p>
+      <div class="aude" aria-hidden="true"><input id="f-subiect" name="subiect" type="text" tabindex="-1" autocomplete="off"></div>
     </form>
   </section>
 </div>
