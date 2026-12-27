@@ -11,8 +11,8 @@ function starea(a) {
   let o = stari.get(a);
   if (!o) {
     const i = document.createElement('i'), litere = FEL === 1 && a.matches('.leg-mare') && a.querySelector('b'); i.className = 'piesa'; i.setAttribute('aria-hidden', 'true');
-    i.innerHTML = FEL === 2 ? '<i class="clema"></i><i class="clema"></i>' : (litere ? '' : '<i class="fanta"><i class="geam"></i><i class="raza"></i></i>') + '<i class="dunga"></i>';
-    const [geam, raza, dunga] = ['.geam', '.raza', '.dunga'].map(s => i.querySelector(s)); stari.set(a, o = { a, i, litere, geam, raza, dunga, din: 0, spre: 100, sus: false, an: [] });
+    i.innerHTML = FEL === 2 ? '<i class="clema"></i><i class="clema"></i>' : (litere ? '' : '<i class="decupaj"><i class="sticluta"></i><i class="raza"></i></i>') + '<i class="dunga"></i>';
+    const [geam, raza, dunga] = ['.sticluta', '.raza', '.dunga'].map(s => i.querySelector(s)); stari.set(a, o = { a, i, litere, geam, raza, dunga, din: 0, spre: 100, sus: false, an: [] });
   }
   if (o.i.parentNode !== a) a.prepend(o.i); return o;
 }

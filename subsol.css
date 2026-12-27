@@ -8,6 +8,10 @@
 .sus svg{width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transition:transform .35s cubic-bezier(.2,.85,.25,1)}
 .sus:hover svg{transform:translateY(-14%)}
 .subsol .leg b{font-weight:inherit}
+/* Linkurile de aici stau singure, deci fereastra de la hover are loc. Pe metalul deschis textul se luminează cât are sticla sub el. */
+.subsol .leg{--sus:3px;--lat:-.62em;--jos:3px;--colt:9px}
+.subsol .leg:not(.sus)>[data-t]{transition:color .2s}
+.eticheta .leg.peste{color:var(--alb)}
 
 /* 1. Cerul */
 [data-footer="1"] .contact{z-index:1;padding-bottom:calc(var(--latime)*6 + var(--urca,60px));margin-bottom:0}

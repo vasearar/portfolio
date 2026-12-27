@@ -6,7 +6,8 @@
 const redus = matchMedia('(prefers-reduced-motion: reduce)').matches, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const EFECT = clamp(Math.round(+new URLSearchParams(location.search).get('schimb')) || 1, 1, 3), inMers = new Set();
 const cutie = (clasa, stil, ...copii) => { const d = document.createElement('div'); d.className = clasa; for (const k in stil) d.style[k] = typeof stil[k] === 'number' ? stil[k].toFixed(3) + 'px' : stil[k]; d.append(...copii); return d; };
-const seVede = e => e.isConnected && (e.checkVisibility ? e.checkVisibility({ checkVisibilityCSS: true, checkOpacity: true, visibilityProperty: true, opacityProperty: true }) : !!e.offsetParent);
+const peEcran = r => r.bottom > -40 && r.top < innerHeight + 40; // formularul și subsolul au și ele texte: cele de sub ecran se schimbă pe loc
+const seVede = e => e.isConnected && peEcran(e.getBoundingClientRect()) && (e.checkVisibility ? e.checkVisibility({ checkVisibilityCSS: true, checkOpacity: true, visibilityProperty: true, opacityProperty: true }) : !!e.offsetParent);
 
 /* Unde e textul acum. lat, inalt: mărimea lui; k: cât îl micșorează aparatul în care stă; dx, dy: cât era textul vechi mai încolo decât cel nou. */
 function loc(e) { const r = e.getBoundingClientRect(), s = getComputedStyle(e), lat = parseFloat(s.width) || r.width, inalt = parseFloat(s.height) || r.height; return { x: r.left, y: r.top, dr: r.right, sx: e.offsetLeft, sy: e.offsetTop, dx: 0, dy: 0, lat, inalt, k: r.width / lat || 1, litera: parseFloat(s.fontSize) }; }
@@ -44,7 +45,7 @@ function ecou({ vechi, nou, A, B, val, pune }) {
 /* Trecerea însăși, pe toată înălțimea: peretele de prisme care se întoarce sau vergeaua de sticlă. Se vede doar cât trece, mai tare la margini decât peste ea. */
 function trecerea(val) {
   const s = document.querySelector('.scena'); if (!s || EFECT === 3) return; const t = cutie('trecere', {}); t.setAttribute('aria-hidden', 'true'); s.append(t); val.trecere = t;
-  if (EFECT === 1) for (let i = 0; i * val.pas < innerWidth; i++) { const d = cutie('geam', { left: i * val.pas, width: val.pas }); t.append(d); val.push(d.animate([{ transform: roata(val.pas, 60), opacity: 0 }, { opacity: 1, offset: .45 }, { transform: roata(val.pas, -60), opacity: 0 }], { duration: val.d, delay: val.la((i + .5) * val.pas), easing: 'linear', fill: 'both' })); }
+  if (EFECT === 1) for (let i = 0; i * val.pas < innerWidth; i++) { const d = cutie('perete', { left: i * val.pas, width: val.pas }); t.append(d); val.push(d.animate([{ transform: roata(val.pas, 60), opacity: 0 }, { opacity: 1, offset: .45 }, { transform: roata(val.pas, -60), opacity: 0 }], { duration: val.d, delay: val.la((i + .5) * val.pas), easing: 'linear', fill: 'both' })); }
   else { const g = val.grosime, d = cutie('vergea', { width: g }); t.append(d); val.push(d.animate([{ transform: `translateX(${val.x0 - g / 2}px)` }, { transform: `translateX(${val.x1 - g / 2}px)` }], { duration: val.d, easing: val.mers, fill: 'both' })); }
 }
 
