@@ -111,13 +111,12 @@ async function adu([n0, cat]) {
   for (;;) { const { done, value } = await c.read(); if (done) break; buc.push(value); arata(value.length / tot * cat); } return URL.createObjectURL(new Blob(buc, { type: n0.endsWith('webp') ? 'image/webp' : 'application/octet-stream' }));
 }
 
-/* Fata se uită după mouse, puțin. Trasă, se întoarce mai mult și revine singură. */
-const PRIVIRE = 12, TRAS = 28; let tras = null, mx = 0, my = 0;
-addEventListener('pointermove', e => { if (e.pointerType === 'mouse' && !redus) { mx = e.clientX / W * 2 - 1; my = e.clientY / H * 2 - 1; vizor.priveste(inauntru ? mx : 0, inauntru ? my : 0); if (inauntru) porneste(); }
-  if (!incheiat || pl > .02) return; if (tras) f.tinta(clamp(tras.u - (e.clientX - tras.x) * .12, -TRAS, TRAS), clamp((e.clientY - tras.y) * .06, -8, 9)); else if (e.pointerType === 'mouse' && !redus) f.tinta(-mx * PRIVIRE, my * 5); });
-canvas.addEventListener('pointerdown', e => { if (!incheiat || pl > .02) return; tras = { x: e.clientX, y: e.clientY, u: f.unghi()[0] }; canvas.setPointerCapture(e.pointerId); f.leagan(false); });
-for (const n of ['pointerup', 'pointercancel']) canvas.addEventListener(n, () => { if (!tras) return; tras = null; f.leagan(!inauntru); f.tinta(0, 0); });
-radacina.addEventListener('pointerleave', () => { mx = my = 0; vizor.priveste(0, 0); if (incheiat && !tras) f.tinta(0, 0); });
+/* Fata se uită după mouse, puțin. Atât: nu se trage și nu se întoarce mai mult, ca să nu se vadă ce n-are. */
+const PRIVIRE = 12; let mx = 0, my = 0;
+addEventListener('pointermove', e => { if (e.pointerType === 'mouse' && !redus) { mx = clamp(e.clientX / W * 2 - 1, -1, 1); my = clamp(e.clientY / H * 2 - 1, -1, 1); vizor.priveste(inauntru ? mx : 0, inauntru ? my : 0); if (inauntru) porneste(); } // cu butonul apăsat, mouse-ul poate ieși din fereastră: se oprește la margine
+  if (!incheiat || pl > .02) return; if (e.pointerType === 'mouse' && !redus) f.tinta(-mx * PRIVIRE, my * 5); });
+canvas.addEventListener('mousedown', e => e.preventDefault()); // tragerea pe fată nu pornește selecția textului
+radacina.addEventListener('pointerleave', () => { mx = my = 0; vizor.priveste(0, 0); if (incheiat) f.tinta(0, 0); });
 
 /* Meniul te duce în vizor, la aparatul ales. Numele te aduce înapoi la ea. */
 for (const a of $$('nav a')) a.onclick = e => { e.preventDefault(); vizor.arata(a.hash.slice(1)); history.replaceState(null, '', a.hash); if (pt < .996) mergi(cursa(), 1900); };
