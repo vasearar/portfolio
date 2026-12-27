@@ -72,8 +72,8 @@ const metal = d => { let i = 1; while (i < METAL.length - 1 && METAL[i][0] < d) 
 function rama(W, H, dpr, ingust) { // lumina urmează marginea vizierei, pixel cu pixel, de aceea pare o piesă turnată
   const c = $('.rama'); c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); const x = c.getContext('2d'); x.scale(dpr, dpr);
   const sus = ingust ? 58 : clamp(H * .092, 62, 104), jos = ingust ? 74 : clamp(H * .085, H < 480 ? 34 : 46, 92), nas = ingust || H < 480 ? 0 : clamp(H * .085, 34, 92), lat = Math.min(W, H * 1.9) * .15;
-  const pl = Math.max(0, $('.afisaj').offsetTop + $('.afisaj').offsetHeight + 13 - sus), pa = $('.afisaj').offsetWidth / 2 + 16, pb = pa + pl * 1.5, lin5 = q => q * q * (3 - 2 * q), placa = u => pl * lin5(1 - clamp((Math.abs(u * W / 2) - pa) / (pb - pa))); // în mijloc rama coboară și ține afișajul
-  const M = [u => sus * (1 + .34 * u * u) + placa(u), u => H - jos * (1 + .30 * u * u) - nas * Math.exp(-(((u * W / 2) / lat) ** 2))];
+  const pl = Math.max(0, $('.afisaj').offsetTop + $('.afisaj').offsetHeight + (ingust ? 24 : 30) - sus), pa = $('.afisaj').offsetWidth / 2 + 16, pb = pa + pl * 1.5, lin5 = q => q * q * (3 - 2 * q), placa = u => pl * lin5(1 - clamp((Math.abs(u * W / 2) - pa) / (pb - pa))); // în mijloc rama coboară și ține afișajul, cu metal și dedesubt
+  const M = [u => sus * (1 + (ingust ? .16 : .34) * u * u) + placa(u), u => H - jos * (1 + .30 * u * u) - nas * Math.exp(-(((u * W / 2) / lat) ** 2))];
   M.forEach((f, k) => { const s = k ? 1 : -1, zona = d => { x.beginPath(); x.moveTo(-4, k ? H + 4 : -4); for (let i = 0; i <= 160; i++) x.lineTo(i / 160 * W, f(i / 80 - 1) + s * d); x.lineTo(W + 4, k ? H + 4 : -4); x.closePath(); };
     for (let d = -34; d < 0; d += 2) { zona(d); x.fillStyle = 'rgba(0,4,12,.035)'; x.fill(); } // umbra ramei pe cameră
     for (let d = 0; d < sus + jos + nas; d += d < 14 ? .5 : 1.5) { zona(d); x.fillStyle = metal(d); x.fill(); }
