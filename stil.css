@@ -230,3 +230,9 @@ h1[data-fel=egal]{justify-content:flex-start;gap:.26em}
 @media (max-width:374px){.gravat{font-size:18px;margin-right:auto}.canal{display:none}.cheie{width:44px;height:44px}.tasta .buton{font-size:16px;padding-left:58px}}
 @media (max-aspect-ratio:1/1) and (max-height:700px){.imagine em{display:none}.imagine strong{font-size:26px}}
 @media (max-aspect-ratio:1/1) and (min-width:481px){.motto p{max-width:64ch}.ecran ol{padding-bottom:30px}}
+
+/* Afișajul în placa de metal: unde are loc lângă meniu, stă pe linia numelui; pe telefon aparatul coboară puțin, să nu-l atingă rama. */
+@media (min-width:1360px) and (min-aspect-ratio:1001/1000) and (min-height:481px){.afisaj{top:calc(var(--margine)*.72 + 1px)}}
+@media (min-width:1360px) and (max-width:1439px) and (min-aspect-ratio:1001/1000){.afisaj{min-width:360px}}
+@media (max-aspect-ratio:1/1){.ecrane{top:-20px}}
+@media (max-aspect-ratio:1/1) and (max-height:700px){.ecrane{top:-9px}}
