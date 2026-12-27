@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from './lib/GLTFLoader.js';
 import { DRACOLoader } from './lib/DRACOLoader.js';
 import { creeazaStele } from './stele.js';
+import { creeazaZbor, uniformeZbor, INDOAIE } from './zbor.js';
 
 /* Fata în crom, ca modul. Pagina care o folosește îi dă un canvas și căile fișierelor; modulul nu știe nimic despre butoane sau texte.
      const f = await creeazaFata(canvas, { model, texturi, draco });
@@ -25,7 +26,7 @@ const poza = asaza(new THREE.PerspectiveCamera(2 * radToDeg(Math.atan(JUM / D0))
 const LUMINI = [[-.62, .10], [.62, .10], [0, .80], [0, .08], [-.75, -.55], [.75, -.55]], N = LUMINI.length;
 const tex = (f, gri) => new Promise((da, nu) => new THREE.TextureLoader().load(f, t => { if (gri) t.format = THREE.RedFormat; t.colorSpace = THREE.NoColorSpace; t.flipY = false; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 4; da(t); }, undefined, nu));
 const stele = creeazaStele(poza);
-const U = { ...stele.uniforme, uDet: { value: null }, uDetal: { value: 0 },
+const U = { ...stele.uniforme, ...uniformeZbor(), uDet: { value: null }, uDetal: { value: 0 },
   uLum: { value: null }, uPoza: { value: null }, uLat: { value: null },
   uPV: { value: new THREE.Matrix4().multiplyMatrices(poza.projectionMatrix, poza.matrixWorldInverse) }, uCam: { value: poza.position.clone() },
   uFin: { value: 1 }, uPut: { value: new Array(N).fill(1) }, uAmb: { value: 1 }, uFas: { value: new THREE.Vector3(0, 0, .16) },
@@ -97,17 +98,12 @@ const fsPiesa = `${comun} ${FUNDAL} flat varying vec4 vM; flat varying float vU,
    iar peste el vine diferența dintre lumina de acum și cea din poză: din față e zero, la rotire reflexiile curg în lungul șuviței. */
 const MISCA = `uniform mat4 uPV; uniform vec3 uCam; uniform float uT, uPx, uDus;
   mat2 dus(vec3 c){ float d = abs(uDus) * smoothstep(.075, .30, abs(c.x)) * sign(c.x) * (c.x * uDus > 0. ? 1. : .12), a = cos(d), b = sin(d); return mat2(a, -b, b, a); } // când capul se întoarce, părul din lateral e dus spre spate
-  vec3 curent(vec3 c, float t){ // valul pleacă de la cap și ajunge la vârfuri, iar din când în când vine o rafală; totul depinde doar de loc, deci șuvițele vecine se mișcă împreună și părul nu se rupe
-    vec3 d = (c - vec3(0., .02, -.09)) * vec3(1., 1., .6); float r = length(d), par = sign(c.x) * smoothstep(0., .08, abs(c.x)), g = max(0., sin((t - r * 1.6) * .84 - 1.2 + par * .35)), raf = .62 + .95 * g * g * g, fug = smoothstep(.12, .42, r);
-    float a = t * 2.1 - r * 11. + c.y * 3.5, b = t * 4.3 - r * 22. - c.y * 6.; // valul mare și tremurul mic de la vârfuri
-    return vec3(par * (.0045 * sin(a * .5 + .8) + .0075 * (raf - .62)), (.0145 * sin(a) + .0050 * fug * sin(b)) * raf, (.0080 * sin(a - 1.1) + .0030 * fug * sin(b + 1.7)) * raf); }
-  vec3 vant(vec3 c, float u, float f){ // la rădăcină și pe umeri stă liniștit; la uT = 0 e exact poza
-    float k = smoothstep(.09, .36, length((c - vec3(0., .02, -.09)) * vec3(1., 1., .6))) * mix(smoothstep(-.19, -.10, c.y), 1., smoothstep(.23, .33, abs(c.x))); return c + curent(c, uT) * k * smoothstep(0., 2.5, uT); }
+  ${INDOAIE}
   vec3 muta(vec3 c, mat2 R){ c.xz = R * (c.xz + vec2(0., .11)) - vec2(0., .11); return c; }`;
 /* Locul unui punct de pe șuviță, în spațiu. Îl folosesc și șuvițele, și firele desenate la „Montaj”: de aceea desenul stă chiar pe ele, și în vânt, și la orice unghi.
-   s = locul de-a latul (−1..1), q = (locul de-a lungul, faza, felul), semn = (culcată pe orizontală, partea adevărată). */
+   s = locul de-a latul (−1..1), q = (locul de-a lungul, faza + 2·greutatea firului rătăcit, felul), semn = (culcată pe orizontală, partea adevărată). */
 const SUVITA = `vec3 peSuvita(vec3 pos, vec3 tg, vec4 lipit, float s, vec3 q, vec2 semn, out vec3 T, out vec3 V, out vec3 lat, out vec3 L0){
-    T = normalize(tg); float lip = clamp(length(lipit.xyz), 0., 1.), r = lipit.w; vec3 c = vant(pos, q.x, q.y * 6.283), n0 = mix(normalize(uCam - pos), normalize(lipit.xyz + 1e-5), lip); L0 = normalize(cross(T, n0)) * (semn.x > .5 ? semn.y : 1.);
+    T = normalize(tg); float lip = clamp(length(lipit.xyz), 0., 1.), r = lipit.w; vec3 T0 = T, c = indoaie(pos, q.x, q.y, T), n0 = mix(normalize(uCam - pos), normalize(lipit.xyz + 1e-5), lip); L0 = normalize(cross(T0, n0)) * (semn.x > .5 ? semn.y : 1.);
     mat2 R = dus(c); c = muta(c, R); T.xz = R * T.xz; vec3 nl = lipit.xyz; nl.xz = R * nl.xz; vec3 w = (modelMatrix * vec4(c, 1.)).xyz; T = normalize(mat3(modelMatrix) * T); V = normalize(cameraPosition - w); if(q.z > 3.5){ lat = normalize(cross(T, V)); return w; }
     vec3 fata = normalize(mix(V, normalize(mat3(modelMatrix) * nl + 1e-5), lip) + 1e-5), l0 = L0; lat = normalize(cross(T, fata)); l0.xz = R * l0.xz; if(semn.x > .5 && dot(lat, mat3(modelMatrix) * l0) < 0.) lat = -lat; // șuvița culcată își păstrează marginile și văzută din spate
     float cap = q.z > .5 && q.z < 1.5 ? smoothstep(-.02, .10, q.x) * (1. - smoothstep(.72, 1.02, q.x)) : 1., rr = max(r * cap, uPx * .5 * step(.02, cap));
@@ -118,9 +114,9 @@ const vsPar = `attribute vec3 tang; attribute vec4 lipit, fel, color; ${MISCA} $
     float s = fel.x, r = lipit.w; vec3 T, V, lat, L0, w = peSuvita(position, tang, lipit, s, fel.yzw, color.yz, T, V, lat, L0); vT0 = normalize(tang); vL0 = L0; float lip = clamp(length(lipit.xyz), 0., 1.);
     vec3 V0 = normalize(uCam - position); float cap = fel.w > .5 && fel.w < 1.5 ? smoothstep(-.02, .10, fel.y) * (1. - smoothstep(.72, 1.02, fel.y)) : 1., r0 = max(r * cap, uPx * .5 * step(.02, cap)) * mix(mix(.35, 1., smoothstep(.04, .42, length(cross(vT0, V0)))), 1., lip);
     vP = fel.w > 3.5 ? position : position + vL0 * s * r0 + normalize(mix(V0, normalize(lipit.xyz + 1e-5), lip) + 1e-5) * r * .35 * (1. - s * s) * (1. - .8 * lip); vRef = uPV * vec4(vP, 1.); // locul lui în clipa pozei, ca în peSuvita: de acolo își ia culoarea
-    vW = w; vNr = normalize(position - vec3(0., -.03, -.10)); vN = normalize(mat3(modelMatrix) * vNr); vT = T; vL = lat; vUv = uv; vF = fel; vC = color; vR = r;
+    vW = w; vNr = normalize(position - vec3(0., -.03, -.10)); vN = normalize(mat3(modelMatrix) * vNr); vT = T; vL = lat; vUv = uv; vF = vec4(fel.xy, mod(fel.z, 2.), fel.w); vC = color; vR = r;
     gl_Position = projectionMatrix * viewMatrix * vec4(w, 1.); }`;
-const fsPar = `${comun} ${FUNDAL} varying vec3 vT, vL, vT0, vL0; varying vec4 vF; varying float vR; uniform vec3 uCam; uniform float uLuciu;
+const fsPar = `${comun} ${FUNDAL} varying vec3 vT, vL, vT0, vL0; varying vec4 vF; varying float vR; uniform vec3 uCam; uniform float uLuciu, uAntet, uDpr;
   float h1(float n){ n = fract(n * .1031); n *= n + 33.33; n *= n + n; return fract(n); }
   float zg(vec2 p){ vec2 i = floor(p), f = p - i; f = f * f * (3. - 2. * f); float n = i.x + i.y * 57.; return mix(mix(h1(n), h1(n + 1.), f.x), mix(h1(n + 57.), h1(n + 58.), f.x), f.y); }
   float linia(vec2 uv, float z, float da){ // linia părului pe frunte, ca în poză: sub ea șuvițele de pe craniu se taie, deci rămâne la fel la orice unghi
@@ -136,7 +132,7 @@ const fsPar = `${comun} ${FUNDAL} varying vec3 vT, vL, vT0, vL0; varying vec4 vF
     float um = umple(vP);
     #endif
     // Vopseaua, aceeași la orice unghi: ce era acolo în poză, citit din locul de atunci al punctului; unde poza n-ajunge, șuvița își poartă detaliul ei.
-    vec2 uv = vec2(vRef.x, -vRef.y) / vRef.w * .5 + .5; float spate = step(1.5, k), panza = step(3.5, k), scalp = step(2.5, k) * (1. - panza), foto = mix(strat(vUv, 1.) * mix(1., .16 + .84 * vC.x, spate), strat(uv, 1.), panza > .5 ? 1. : vC.w);
+    vec2 uv = vec2(vRef.x, -vRef.y) / vRef.w * .5 + .5; float spate = step(1.5, k), panza = step(3.5, k), scalp = step(2.5, k) * (1. - panza), foto = mix(strat(vUv, 1.) * mix(1., .16 + .84 * vC.x, spate), strat(uv, 1.), panza > .5 ? 1. : vC.w < -.5 ? 1. - smoothstep(.04, .40, u) : vC.w); if(vC.w < -.5) foto = .07 + foto * mix(1., .5, smoothstep(.35, 1., u)); // −1 = fir rătăcit: pleacă cu vopseaua din jurul lui, apoi își ia luciul de pe șuvița din care s-a desprins
     foto *= 1. - .65 * scalp * smoothstep(.40, .50, uv.y); // părul de la ceafă stă în umbra gâtului
     // Conturul, tot fix: marginile și vârful se despică în fire, iar unde poza arată fundal nu e păr.
     float fir = zg(vec2(s * 2.6 + f * 40., u * 2.2 + f * 17.)) * .7 + zg(vec2(s * 7. + f * 90., u * 3. + f * 31.)) * .3;
@@ -146,7 +142,7 @@ const fsPar = `${comun} ${FUNDAL} varying vec3 vT, vL, vT0, vL0; varying vec4 vF
     if(panza > .5) taie = vC.x + min(foto * 1.4, .25) - .80; float a = clamp(taie / max(fwidth(taie), 1e-3) + .5, 0., 1.) * mix(clamp((foto - .062) / max(fwidth(foto) * 1.5, .006) + .5, 0., 1.), 1., max(panza, scalp)); a *= linia(uv, vP.z, spate) * mix(1., smoothstep(.0014, .0018, vR), spate * (1. - scalp) * (1. - panza)); if(a < .03 || um < .004) discard;
     // Lumina: cât s-a schimbat față de clipa pozei. Din față e zero, la rotire reflexiile curg în lungul șuviței.
     vec3 V = normalize(cameraPosition - vW), V0 = normalize(uCam - vP); float acum = viu(normalize(vT), normalize(vL), V, normalize(vN), s), atunci = viu(normalize(vT0), normalize(vL0), V0, normalize(vNr), s), d = clamp(acum - atunci, -.45, .45) * (1. - .4 * panza) * uLuciu * 1.667;
-    foto *= panza > .5 ? vC.w * smoothstep(0., .22, taie) : 1.; float c = foto * exp(.8 * d) + max(d, 0.) * (.02 + .25 * foto) * (.6 + .4 * fir);
+    foto *= panza > .5 ? vC.w * smoothstep(0., .22, taie) : 1.; float c = foto * exp(.8 * d) + max(d, 0.) * (.02 + .25 * foto) * (.6 + .4 * fir); c *= 1. - uAntet * (1. - smoothstep(34., 112., (uRez.y - gl_FragCoord.y) / uDpr));
     #ifdef GATA
     c *= jos(uv) * uAmb; gl_FragColor = vec4(vec3(c), a);
     #else
@@ -200,7 +196,30 @@ function citestePar(buf) {
   const v = new DataView(buf), ns = v.getUint32(4, true), np = v.getUint32(8, true); let o = 12; const ia = (T, n) => { const a = new T(buf.slice(o, o + n * T.BYTES_PER_ELEMENT)); o += a.byteLength; return a; };
   const d = { ns, np, n: ia(Uint16Array, ns), fel: ia(Uint8Array, ns), faza: ia(Uint8Array, ns), P: ia(Int16Array, np * 3), r: ia(Uint16Array, np), uv: ia(Int16Array, np * 2), rp: ia(Int16Array, np), N: ia(Int8Array, np * 3), l: ia(Uint8Array, np), vede: ia(Uint8Array, np) };
   const cate = ia(Uint8Array, ns); d.fire = [...cate].map((c, k) => Array.from({ length: c }, () => ({ v: ia(Uint8Array, 1)[0] / 255, e: ia(Int8Array, d.n[k]) })));
-  const [nx, ny, pas] = ia(Uint16Array, 3); d.panza = { nx, ny, pas, z: ia(Int16Array, nx * ny), des: ia(Uint8Array, nx * ny), dir: ia(Uint8Array, nx * ny), umbra: ia(Uint8Array, nx * ny) }; return d;
+  const [nx, ny, pas] = ia(Uint16Array, 3); d.panza = { nx, ny, pas, z: ia(Int16Array, nx * ny), des: ia(Uint8Array, nx * ny), dir: ia(Uint8Array, nx * ny), umbra: ia(Uint8Array, nx * ny) };
+  return d;
+}
+/* Firele rătăcite: pleacă de pe o șuviță, îi poartă luciul, apoi se desprind de ea spre vârf. Nu sunt în fișier: se cresc aici, mereu la fel. Întâi câteva smocuri înguste, apoi fire de un pixel.
+   Doar ele se mișcă fiecare pentru sine: restul părului e pictat din poză peste mai multe șuvițe deodată și s-ar rupe. */
+function ratacite(d, cate = [64, 260]) {
+  let s = 1787; const zar = () => (s = (s * 16807) % 2147483647) / 2147483647, B = [], lung = [], fa = [0, -Math.sin(E0), Math.cos(E0)], c3 = [0, 1, 2];
+  for (let k = 0, i = 0; k < d.ns; i += d.n[k++]) { // bune sunt șuvițele lungi, din afara capului, care se văd în poză
+    const n = d.n[k], v = (i + n - 1) * 3, S = [0]; let ved = 0; for (let q = 0; q < n; q++) { ved += d.vede[i + q] / n; if (q) S.push(S[q - 1] + Math.hypot(...c3.map(c => d.P[(i + q) * 3 + c] - d.P[(i + q - 1) * 3 + c])) / 5e4); }
+    if (S[n - 1] > .10 && d.fel[k] < 3 && ved > 120 && Math.hypot(d.P[v], d.P[v + 1]) > 9500 && d.P[v + 1] > -11000) lung.push({ i, n, S, fel: d.fel[k] }); }
+  cate.forEach((nr, tip) => { const din = lung.filter(l => tip || l.fel !== 1); for (let j = 0; j < nr; j++) {
+    const { i, n, S } = din[Math.floor(zar() * din.length)], tot = S[n - 1], s0 = tot * zar() * (tip ? .55 : .3), s1 = tot * (tip ? .92 + .20 * zar() : .9 + .1 * zar()), m = Math.ceil((s1 - s0) / .005), ampl = (tip ? .005 + .022 * zar() ** 2 : .003 + .009 * zar()) * (zar() < .5 ? -1 : 1), ad = (zar() - .35) * .02, bucla = 1.2 + 2.2 * zar(), f0 = zar() * 6.283, raza = tip ? .00022 + .00020 * zar() : .0006 + .0009 * zar(), lat = (zar() - .5) * (tip ? 1.4 : .8), e = { P: [], N: [], r: [], uv: [], rp: [], l: [] };
+    const C = (q, p) => { const x = i + clamp(q, 0, n - 1); return d.P[x * 3 + p] / 5e4; }, X = c3.map(p => C(n - 1, p) - C(0, p)), L = [X[1] * fa[2] - X[2] * fa[1], X[2] * fa[0] - X[0] * fa[2], X[0] * fa[1] - X[1] * fa[0]], ll = Math.hypot(...L) || 1; let a = 0; // L = de-a curmezișul șuviței întregi, nu al fiecărei bucle
+    for (let q = 0; q < m; q++) { const w = q / (m - 1), loc = s0 + (s1 - s0) * w, in1 = Math.min(loc, tot - 1e-6); while (a < n - 2 && S[a + 1] < in1) a++; const t = (in1 - S[a]) / (S[a + 1] - S[a] || 1), A = i + a, V = (arr, c, p) => arr[A * c + p] + (arr[(A + 1) * c + p] - arr[A * c + p]) * t;
+      const cub = (t, p) => { const [x, y, z, u] = [C(a - 1, p), C(a, p), C(a + 1, p), C(a + 2, p)]; return .5 * (2 * y + (z - x) * t + (2 * x - 5 * y + 4 * z - u) * t * t + (3 * y - x - 3 * z + u) * t * t * t); }, P = c3.map(p => cub(t, p)), T = c3.map(p => cub(Math.min(1, t + .1), p) - cub(Math.max(0, t - .1), p)), tl = Math.hypot(...T) || 1, plus = loc - in1; // curbă lină, iar dincolo de vârful șuviței merge drept înainte
+      const w2 = w ** 1.6, o = ampl * w2 * (.55 + .75 * Math.sin(w * bucla * 2 + f0) - .75 * Math.sin(f0) * (1 - w)), z = ad * w2 + .0016 * Math.min(1, w * 6);
+      e.P.push(...P.map((x, p) => (x + T[p] / tl * plus + L[p] / ll * o + fa[p] * z) * 5e4)); e.N.push(V(d.N, 3, 0), V(d.N, 3, 1), V(d.N, 3, 2)); const rs = Math.max(V(d.r, 1, 0) / 5e5, 1e-4), rp = V(d.rp, 1, 0), ux = d.uv[A * 2 + 2] - d.uv[A * 2], uy = d.uv[A * 2 + 3] - d.uv[A * 2 + 1], ul = Math.hypot(ux, uy) || 1, lp = Math.abs(rp) / 8 * lat;
+      e.r.push(raza * (tip ? 1 - .5 * w : 1) * Math.min(1, .12 + w * 7) * 5e5); e.uv.push(V(d.uv, 2, 0) - uy / ul * lp, V(d.uv, 2, 1) + ux / ul * lp); e.rp.push(rp * Math.min(1, raza / rs)); e.l.push(255); }
+    const tin = [0]; for (let a = 0; a < m - 1;) { // rămân doar punctele de care are nevoie curba: abatere sub 0,25 mm
+      let b = a + 1; while (b + 1 < m && b + 1 - a < 6) { const D = c3.map(p => e.P[b * 3 + 3 + p] - e.P[a * 3 + p]), dd = D[0] ** 2 + D[1] ** 2 + D[2] ** 2; let bun = true; for (let q = a + 1; q <= b && bun; q++) { const F = c3.map(p => e.P[q * 3 + p] - e.P[a * 3 + p]), t = (F[0] * D[0] + F[1] * D[1] + F[2] * D[2]) / dd; bun = Math.hypot(...c3.map(p => F[p] - t * D[p])) < 13; } if (!bun) break; b++; } tin.push(a = b); }
+    for (const [k, c] of [['P', 3], ['N', 3], ['r', 1], ['uv', 2], ['rp', 1], ['l', 1]]) e[k] = tin.flatMap(q => e[k].slice(q * c, q * c + c));
+    B.push({ e, m: tin.length, faza: zar() * 255, smoc: 2 + Math.floor(zar() * 14), fel: 1 }); } });
+  const lipeste = (vechi, nou) => { const a = new vechi.constructor(vechi.length + nou.length); a.set(vechi); a.set(nou, vechi.length); return a; }, plat = k => B.flatMap(b => b.e[k]);
+  return { ...d, ns: d.ns + B.length, np: d.np + B.reduce((s, b) => s + b.m, 0), n: lipeste(d.n, B.map(b => b.m)), fel: lipeste(d.fel, B.map(b => b.fel)), faza: lipeste(d.faza, B.map(b => b.faza)), ...Object.fromEntries(['P', 'r', 'uv', 'rp', 'N', 'l'].map(k => [k, lipeste(d[k], plat(k))])), smoc: [...new Uint8Array(d.ns), ...B.map(b => b.smoc)] };
 }
 const eCulcat = (d, i0, n) => { const z0 = (i0 + n - 1) * 3; return Math.abs(d.P[z0] - d.P[i0 * 3]) > .8 * Math.abs(d.P[z0 + 1] - d.P[i0 * 3 + 1]) ? 1 : 0; };
 /* Direcția liniei în poză, la fiecare punct. Unde detaliul e oglindit, linia merge înapoi: direcția rămâne aceeași, ca marginile să nu se schimbe între ele. Semnul lui rp spune care parte e cea adevărată. */
@@ -229,7 +248,7 @@ function fasii(d) {
       const p = i0 + i, a = i0 + Math.max(0, i - 1), z = i0 + Math.min(n - 1, i + 1), T = [0, 1, 2].map(c => d.P[z * 3 + c] - d.P[a * 3 + c]), tl = Math.hypot(...T) || 1, [ux, uy] = dir[i], lp = Math.abs(d.rp[p]) / 64;
       for (let j = 0; j < L; j++, q++) {
         const e = L === 2 ? j * 2 - 1 : j - 1; for (let c = 0; c < 3; c++) { pos[q * 3 + c] = d.P[p * 3 + c] / 5e4; tang[q * 3 + c] = T[c] / tl; lipit[q * 4 + c] = d.N[p * 3 + c] / 127; } lipit[q * 4 + 3] = d.r[p] / 5e5;
-        fel.set([e, s[i] / lung, d.faza[k] / 255, d.fel[k]], q * 4); uv[q * 2] = (d.uv[p * 2] / 8 - uy * e * lp) / 2048; uv[q * 2 + 1] = (d.uv[p * 2 + 1] / 8 + ux * e * lp) / 1152; cul[q * 4] = d.l[p] / 255; cul[q * 4 + 1] = culcat; cul[q * 4 + 2] = sem[i]; cul[q * 4 + 3] = d.vede[p] / 255;
+        fel.set([e, s[i] / lung, d.faza[k] / 255 + 2 * d.smoc[k], d.fel[k]], q * 4); uv[q * 2] = (d.uv[p * 2] / 8 - uy * e * lp) / 2048; uv[q * 2 + 1] = (d.uv[p * 2 + 1] / 8 + ux * e * lp) / 1152; cul[q * 4] = d.l[p] / 255; cul[q * 4 + 1] = culcat; cul[q * 4 + 2] = sem[i]; cul[q * 4 + 3] = d.smoc[k] ? -1 : d.vede[p] / 255;
         if (i && j) { const A = q, B = q - 1, C = q - L, D = C - 1; idx.set([D, C, A, D, A, B], t); t += 6; }
       }
     }
@@ -257,7 +276,7 @@ const eGata = () => U.uPlin.value >= 1 && U.uLinA.value < .001 && U.uFas.value.y
 /* Fundalul: aproape negru, cu o urmă de albastru petrol în spatele ei. */
 const fundal = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ depthWrite: false, depthTest: false, uniforms: U,
   vertexShader: `void main(){ gl_Position = vec4(position.xy, 1., 1.); }`, fragmentShader: `${FUNDAL} void main(){ gl_FragColor = vec4(fundal(), 1.); }` }));
-fundal.frustumCulled = false; fundal.renderOrder = -1; scena.add(fundal); const cerul = stele.puncte(U); scena.add(cerul);
+fundal.frustumCulled = false; fundal.renderOrder = -1; scena.add(fundal); scena.add(stele.pune(U));
 
 const pivot = new THREE.Group(), corp = new THREE.Group(); pivot.position.z = -.09; corp.position.z = .09; pivot.add(corp); scena.add(pivot);
 const lin = (a, b, x) => clamp((x - a) / (b - a), 0, 1), usor = x => x * x * x * (x * (6 * x - 15) + 10);
@@ -275,7 +294,7 @@ const aparitii = {
     U.uFas.value.set(lerp(-1.35, 1.35, k), usor(lin(.1, .8, t)) * (1 - usor(lin(3.0, 3.9, t))), .20); [0, 4, 3, 2, 1, 5].forEach((i, j) => U.uPut.value[i] = lerp(.05, 1, usor(lin(1.5 + j * .36, 3.1 + j * .4, t))));
   },
 };
-let ap = null, ta = 0, ritm = 1, gataAp = null, tinta = 0, yaw = 0, sus = 0, tintaSus = 0, leaganul = true, repaus = 0, oprit = false, cadru = 0;
+const zbor = creeazaZbor(U, poza); let rula = 0, ap = null, ta = 0, ritm = 1, gataAp = null, tinta = 0, yaw = 0, sus = 0, tintaSus = 0, leaganul = true, oprit = false, cadru = 0;
 const loc = { x: 0, y: 0, zoom: 1 };
 /* Calculatorul slab: pagina măsoară cât durează un cadru și, dacă nu ține pasul, desenează fata mai mic și o mărește. Textul rămâne clar, pentru că nu e desenat aici.
    Ultima treaptă o desenează doar când se mișcă ceva: vântul și stelele stau, dar browserul nu se mai chinuie. */
@@ -297,25 +316,24 @@ const laRedimensionare = () => masoara(); addEventListener('resize', laRedimensi
 
 let inainte = performance.now();
 const pune = () => { // finisajul din poză e plin din față și se stinge pe măsură ce capul se întoarce
-  pivot.rotation.set(sus, yaw, 0); const u = Math.hypot(Math.atan2(Math.sin(yaw), Math.cos(yaw)), sus * 1.2) * 180 / Math.PI; const y = Math.atan2(Math.sin(yaw), Math.cos(yaw)); U.uDus.value = -Math.sign(y) * THREE.MathUtils.smoothstep(Math.abs(y), .80, 1.75) * (1 - THREE.MathUtils.smoothstep(Math.abs(y), 1.75, 2.9)) * 1.05; U.uFin.value = faraPoza ? 0 : 1; U.uDrept.value = 1 - THREE.MathUtils.smoothstep(u, 3, 9);
+  pivot.rotation.set(sus, yaw, rula, 'ZXY'); pivot.position.set(zbor.x, zbor.y, -.09); const u = Math.hypot(Math.atan2(Math.sin(yaw), Math.cos(yaw)), sus * 1.2) * 180 / Math.PI; const y = Math.atan2(Math.sin(yaw), Math.cos(yaw)); U.uDus.value = -Math.sign(y) * THREE.MathUtils.smoothstep(Math.abs(y), .80, 1.75) * (1 - THREE.MathUtils.smoothstep(Math.abs(y), 1.75, 2.9)) * 1.05; U.uFin.value = faraPoza ? 0 : 1; U.uDrept.value = 1 - THREE.MathUtils.smoothstep(u, 3, 9);
 };
-let ultima = '', mLinii = null, pieseG = null; const deseneazaCadru = () => { pune(); stele.misca(cerul, U.uT.value, yaw, sus); if (pieseG) { const M = eGata() ? cuDetaliu ? MATD : MATG : MAT; pieseG.corp.material = M.corp; pieseG.par.material = M.par; } if (mLinii) mLinii.visible = U.uLinA.value > .001; renderer.render(scena, cam); };
+let ultima = '', mLinii = null, pieseG = null; const deseneazaCadru = () => { pune(); stele.misca(cam, U.uT.value, yaw, sus, zbor); if (pieseG) { const M = eGata() ? cuDetaliu ? MATD : MATG : MAT; pieseG.corp.material = M.corp; pieseG.par.material = M.par; } if (mLinii) mLinii.visible = U.uLinA.value > .001; renderer.render(scena, cam); };
 function deseneaza(acum) {
   if (oprit) return; cadru = requestAnimationFrame(deseneaza);
   masoaraRitmul(acum - inainte); const dt = clamp((acum - inainte) / 1000, 0, .05); inainte = acum; if (!redus && !FIX && !economie()) U.uT.value += dt;
   if (ap && !FIX) { ta = Math.min(DUR, ta + dt * ritm); ap(ta); if (ta >= DUR) { ap = null; ritm = 1; stareFinala(); gataAp?.(); gataAp = null; } }
   if (!FIX) {
-    if (!ap && leaganul && !redus) repaus += dt; const leagan = ap || !leaganul ? 0 : Math.sin(repaus * .5) * .06, k = 1 - Math.exp(-dt * 4.2);
-    yaw += (tinta + leagan - yaw) * k; sus += (tintaSus - sus) * k;
+    if (redus || economie()) { const k = 1 - Math.exp(-dt * 4.2); zbor.pune(yaw + (tinta - yaw) * k, sus + (tintaSus - sus) * k); } else zbor.piloteaza(dt, tinta, tintaSus, !ap && leaganul); yaw = zbor.yaw; sus = zbor.sus; rula = zbor.rula;
   }
-  pune(); pivot.updateMatrixWorld(true); laCadru?.(dt); if (economie() && !ap) { const urma = [yaw, sus, cam.position.x, cam.position.y, cam.position.z, U.uAmb.value, U.uPlin.value, U.uCreste.value, U.uSpate.value, U.uDetal.value, U.uRez.value.x].map(x => x.toFixed(4)).join(); if (urma === ultima) return; ultima = urma; }
+  pune(); pivot.updateMatrixWorld(true); laCadru?.(dt); if (!FIX) zbor.pas(dt, cam, !ap && (leaganul || zbor.aproape()), redus || economie()); if (economie() && !ap) { const urma = [yaw, sus, rula, zbor.miscat(), cam.position.x, cam.position.y, cam.position.z, U.uAmb.value, U.uPlin.value, U.uCreste.value, U.uSpate.value, U.uDetal.value, U.uRez.value.x].map(x => x.toFixed(4)).join(); if (urma === ultima) return; ultima = urma; }
   deseneazaCadru(); // pagina își mută camera și sticla chiar înainte de desen, deci merg în același cadru
 }
 const gata = [['uLum', 'lumina'], ['uPoza', 'poza'], ['uLat', 'lateral']].map(async ([k, f]) => U[k].value = await tex(adrese[f] || `${texturi}${f}.webp`, f !== 'lumina'));
 const glb = new Promise((da, nu) => new GLTFLoader().setDRACOLoader(new DRACOLoader().setDecoderPath(draco)).load(adrese.fata || `${model}fata.glb`, da, undefined, nu));
 const bin = (f, citeste) => fetch(adrese[f] || `${model}${f}.bin`).then(r => r.ok ? r.arrayBuffer() : Promise.reject(new Error(f))).then(citeste);
 const [g, suvite, contur] = await Promise.all([glb, bin('par', citestePar), bin('linii', citesteLinii), ...gata]);
-let corpG; g.scene.traverse(o => { if (o.isMesh) corpG = o.geometry; }); const piese = { corp: new THREE.Mesh(corpG, MAT.corp), par: new THREE.Mesh(fasii(suvite), MAT.par), linii: new THREE.Mesh(desen(contur, suvite), MAT.linii) };
+let corpG; g.scene.traverse(o => { if (o.isMesh) corpG = o.geometry; }); const piese = { corp: new THREE.Mesh(corpG, MAT.corp), par: new THREE.Mesh(fasii(ratacite(suvite)), MAT.par), linii: new THREE.Mesh(desen(contur, suvite), MAT.linii) };
 for (const k in piese) { piese[k].name = k; piese[k].frustumCulled = false; corp.add(piese[k]); } mLinii = piese.linii; mLinii.renderOrder = 2;
 for (const M of [MAT, MATG]) { piese.corp.material = M.corp; piese.par.material = M.par; renderer.compile(scena, cam); } pieseG = piese; // amândouă variantele se compilează acum, nu în mijlocul animației
 stareFinala(); inainte = performance.now(); cadru = requestAnimationFrame(deseneaza);
@@ -329,10 +347,10 @@ async function detaliu(f = `${texturi}detaliu.webp`) {
 return {
   detaliu, treapta: v => { if (v !== undefined) { treapta = v; inchisa = true; masoara(); } return treapta; },
   U, corp, renderer, scena, cam, aparitii, DUR, stareFinala, randeaza: deseneazaCadru, masoara,
-  porneste: nume => new Promise(da => { gataAp?.(); ta = 0; ritm = 1; tinta = tintaSus = repaus = 0; if (redus) { stareFinala(); gataAp = null; return da(); } ap = aparitii[nume]; ap(0); gataAp = da; }),
+  porneste: nume => new Promise(da => { gataAp?.(); ta = 0; ritm = 1; tinta = tintaSus = 0; if (redus) { stareFinala(); gataAp = null; return da(); } ap = aparitii[nume]; ap(0); gataAp = da; }),
   sari: () => { if (ap) ritm = Math.max(1, (DUR - ta) / .7); },
   tinta: (u = 0, s = 0) => { tinta = -degToRad(u); tintaSus = degToRad(s); }, leagan: da => { leaganul = da; }, unghi: () => [-radToDeg(yaw), radToDeg(sus)],
-  fix: (u = 0, s = 0) => { yaw = tinta = -degToRad(u); sus = tintaSus = degToRad(s); },
+  fix: (u = 0, s = 0) => { yaw = tinta = -degToRad(u); sus = tintaSus = degToRad(s); zbor.pune(yaw, sus); }, zbor,
   incadrare: v => { Object.assign(loc, v); masoara(); },
   pauza: da => { if (da === oprit) return; oprit = da; cancelAnimationFrame(cadru); if (!da) { inainte = performance.now(); cadru = requestAnimationFrame(deseneaza); } },
   distruge: () => { oprit = true; cancelAnimationFrame(cadru); removeEventListener('resize', laRedimensionare); renderer.dispose(); },
