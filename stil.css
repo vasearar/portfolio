@@ -48,6 +48,7 @@ nav a::after{content:"";position:absolute;left:15px;right:15px;bottom:5px;height
 .fanta .bobita{--b:34px;left:auto;right:2px;top:calc(var(--fund) - 19px)}
 .fanta .bobita svg{width:50%;height:50%;stroke-width:3.2}
 [aria-expanded=true] .bobita svg{transform:rotate(180deg)}
+.fanta:focus-visible{outline-offset:1px;border-radius:20px}
 .fanta:active .bobita{transform:translateY(1px)}
 /* Argintul: aceeași turnătură ca la aparate. Buza are câteva șanțuri, de prins cu degetul. Cea din sertarul închis stă în buton, ca să apară odată cu el în intro. */
 .fanta::before,.tava{border-radius:0 0 12px 12px;background:
