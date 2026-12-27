@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Prodius. Ceilalți? După tine.</title>
+<meta name="description" content="Mesajul, imaginea și site-ul firmei tale le fac eu. Tu treci înainte.">
+<meta name="theme-color" content="#070708">
+<link rel="icon" href="favicon.ico" sizes="any">
+<script>try{if(/[?&]intro/.test(location.search)||!localStorage.getItem("prodius-intro")&&!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("asteapta")}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tektur:wdth,wght@75..100,400..700&display=swap">
+<link rel="stylesheet" href="stil.css">
+<script type="importmap">{"imports":{"three":"./fata/lib/three.module.js"}}</script>
+</head>
+<body>
+<!-- Un singur drum: sus e fata, la scroll camera intră în viziera ei, iar înăuntru e interfața de argint. -->
+<main class="drum" id="drum">
+  <div class="scena" id="scena">
+    <canvas id="fata" role="img" aria-label="Portretul unei femei din crom, cu vizieră neagră și căști"></canvas>
+    <div class="rezerva" aria-hidden="true"><img alt=""></div>
+
+    <!-- Ce se vede prin sticla vizierei. Se decupează exact după forma sticlei cât camera se apropie. -->
+    <section class="vizor" id="vizor" aria-label="Lucrările" inert>
+      <canvas class="adanc" aria-hidden="true"></canvas>
+      <div class="incapere">
+        <div class="ecrane"></div>
+      </div>
+    </section>
+    <canvas class="rama" aria-hidden="true"></canvas>
+    <div class="placa"><h2 class="afisaj"><span data-t="ziClienti">Ei au trecut deja.</span><i class="becuri" aria-hidden="true"><i></i><i></i><i></i></i></h2></div>
+    <div class="umbre" aria-hidden="true"></div><div class="umbra-sus" aria-hidden="true"></div>
+
+    <div class="zgomot" aria-hidden="true"></div>
+
+    <div class="motto">
+      <h1><span><b data-h="m1">Ceilalți?</b></span> <span><b data-h="m2">După tine.</b></span></h1>
+      <p><span data-t="sub">Mesajul, imaginea și site-ul le fac eu. Tu treci înainte.</span></p>
+    </div>
+
+    <header>
+      <a class="nume" href="#sus"><img src="semn.webp" width="226" height="168" alt=""><b>Prodius</b></a><i class="progres" aria-hidden="true"></i>
+      <nav>
+        <a href="#clienti"><span data-t="clienti">Clienți</span></a><a href="#atelier"><span data-t="atelier">Atelier</span></a><a href="#joaca"><span data-t="joaca">Joacă</span></a>
+      </nav>
+      <div class="limbi" role="group" aria-label="Limba">
+        <button lang="ro" data-limba="ro">RO</button><button lang="en" data-limba="en">EN</button><button lang="ru" data-limba="ru">RU</button>
+      </div>
+    </header>
+
+    <div class="tasta">
+      <button id="sari"><span data-t="sari">Sari peste intro</span></button>
+      <a id="scrie" class="buton" href="#contact"><i class="miez"></i><i class="bobita" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h13M12.500 6l6 6-6 6"/></svg></i><span data-t="scrie">Scrie-mi despre firma ta</span></a>
+    </div>
+  </div>
+</main>
+<script type="module" src="pagina.js"></script>
+</body>
+</html>
