@@ -61,7 +61,7 @@ randuri.forEach((r, i) => {
   c.onblur = () => {
     if (!apasa) { // butonul își face singur verificarea; altfel rândurile s-ar mișca exact când apeși pe el
       const s = curat(c); if (c.value !== s) c.value = s; if (c === contact && s) { const v = verdict(); if (v.ok && c.value !== v.valoare) c.value = v.valoare; arataGreseala(r, v.cheie); if (!sugereaza(v)) cauta(); } else arataGreseala(r, s && lipsa(r)); simte(); }
-    requestAnimationFrame(() => { if (form.contains(document.activeElement)) return; alege(0); if (stare === 'liber') spune(sigur(verdict()) ? 'iPlin' : contact.value ? 'gContact' : 'iGata'); });
+    requestAnimationFrame(() => { if (form.contains(document.activeElement)) return; alege(0); if (stare === 'liber') spune(sigur(verdict()) ? 'iPlin' : contact.value ? 'iLipsa' : 'iGata'); });
   };
   c.oninput = () => { // cât scrii, nimic nu te ceartă; o greșeală arătată dispare în clipa în care s-a îndreptat
     vreaSaPlece = false; const v = simte(); if (c === contact) { sugereaza(); if (sigur(v)) spune('iPlin'); else if (ochi.dataset.t === 'iPlin') spune('iContact'); }
@@ -76,14 +76,14 @@ new MutationObserver(() => { if (peEcran) rulou(ochi, plin(peEcran.cheie, peEcra
 
 /* Trimiterea. Textul rămâne în câmpuri până când serverul confirmă. */
 const pune = s => { stare = s; form.dataset.stare = s; buton.setAttribute('aria-disabled', s === 'pleaca'); };
-const opreste = (r, cheie, zice) => { pune('liber'); arataGreseala(r, cheie); camp(r).focus(); spune(zice); anunta(text(cheie)); };
+const opreste = (r, cheie) => { pune('liber'); arataGreseala(r, cheie); camp(r).focus(); spune('iLipsa'); anunta(text(cheie)); }; // ce e de îndreptat scrie sub rând; ecranul mic spune doar că mai e puțin
 form.onsubmit = async e => {
   e.preventDefault(); if (stare !== 'liber') return; for (const r of randuri) { const s = curat(camp(r)); if (camp(r).value !== s) camp(r).value = s; }
   const v = simte(), date = Object.fromEntries(randuri.map(r => [camp(r).name, camp(r).value])), lung = randuri[3]; if (v.ok) contact.value = date.contact = v.valoare;
-  if (sugereaza(v)) { vreaSaPlece = v.ok; arataGreseala(randuri[0], v.cheie); spune('gContact'); anunta(intreaba.firstElementChild.textContent); return $('#fc-da').focus({ preventScroll: true }); } vreaSaPlece = false;
-  if (!v.ok) return opreste(randuri[0], v.cheie, v.cheie === 'gGol' ? 'iLipsa' : 'gContact'); arataGreseala(randuri[0], ''); if (lipsa(lung)) return opreste(lung, 'gLinkuri', 'gLinkuri'); arataGreseala(lung, '');
+  if (sugereaza(v)) { vreaSaPlece = v.ok; arataGreseala(randuri[0], v.cheie); spune('iLipsa'); anunta(intreaba.firstElementChild.textContent); return $('#fc-da').focus({ preventScroll: true }); } vreaSaPlece = false;
+  if (!v.ok) return opreste(randuri[0], v.cheie); arataGreseala(randuri[0], ''); if (lipsa(lung)) return opreste(lung, 'gLinkuri'); arataGreseala(lung, '');
   if (capcana.value) { capcana.value = ''; return spune('iCazut', true); } // doar un robot scrie aici; dacă a fost totuși un om, a doua apăsare merge
-  pune('pleaca'); spune('iPleaca', true); if (!await cauta()) return opreste(randuri[0], 'gDomeniu', 'gContact');
+  pune('pleaca'); spune('iPleaca', true); if (!await cauta()) return opreste(randuri[0], 'gDomeniu');
   const r = await expediaza({ ...date, sursa: 'formular', durata: performance.now() - (t0 || performance.now()) }); if (r !== 'ajuns') { pune('liber'); return spune({ nelegat: 'iNelegat', 'prea-des': 'iPreaDes' }[r] || 'iCazut', true); }
   pune('ajuns'); spune('cAjuns', true); for (const x of randuri) x.inert = true; primit.hidden = false; primit.querySelector('strong').focus({ preventScroll: true });
 };
