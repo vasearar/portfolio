@@ -72,7 +72,7 @@ const metal = d => { let i = 1; while (i < METAL.length - 1 && METAL[i][0] < d) 
 function rama(W, H, dpr, ingust) { // lumina urmează marginea vizierei, pixel cu pixel, de aceea pare o piesă turnată
   const c = $('.rama'); c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); const x = c.getContext('2d'); x.scale(dpr, dpr);
   const sus = ingust ? 58 : clamp(H * .092, 62, 104), jos = ingust ? 74 : clamp(H * .085, H < 480 ? 34 : 46, 92), nas = ingust || H < 480 ? 0 : clamp(H * .085, 34, 92), lat = Math.min(W, H * 1.9) * .15;
-  const pl = Math.max(0, $('.afisaj').offsetTop + $('.afisaj').offsetHeight + (ingust ? 24 : 30) - sus), pa = $('.afisaj').offsetWidth / 2 + 16, pb = pa + pl * 1.5, lin5 = q => q * q * (3 - 2 * q), placa = u => pl * lin5(1 - clamp((Math.abs(u * W / 2) - pa) / (pb - pa))); // în mijloc rama coboară și ține afișajul, cu metal și dedesubt
+  const pl = Math.max(0, $('.afisaj').offsetTop + $('.afisaj').offsetHeight + (ingust ? 21 : 30) - sus), pa = $('.afisaj').offsetWidth / 2 + 16, pb = pa + pl * 1.5, lin5 = q => q * q * (3 - 2 * q), placa = u => pl * lin5(1 - clamp((Math.abs(u * W / 2) - pa) / (pb - pa))); // în mijloc rama coboară și ține afișajul, cu metal și dedesubt
   const M = [u => sus * (1 + (ingust ? .16 : .34) * u * u) + placa(u), u => H - jos * (1 + .30 * u * u) - nas * Math.exp(-(((u * W / 2) / lat) ** 2))];
   const n = Math.ceil(W / 3); // un punct la 3 px: altfel colțurile plăcii se văd din linii drepte
   M.forEach((f, k) => { const s = k ? 1 : -1, Y = Array.from({ length: n + 1 }, (_, i) => f(i / n * 2 - 1)), zona = d => { x.beginPath(); x.moveTo(-4, k ? H + 4 : -4); for (let i = 0; i <= n; i++) x.lineTo(i / n * W, Y[i] + s * d); x.lineTo(W + 4, k ? H + 4 : -4); x.closePath(); };
