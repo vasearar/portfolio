@@ -32,7 +32,7 @@ header{position:absolute;left:var(--margine);right:var(--margine);top:calc(var(-
 .venit .progres{opacity:0}
 nav{display:flex;margin-left:auto;gap:4px}
 nav a{position:relative;display:grid;place-items:center;height:48px;padding:0 15px;font-size:var(--mic)}
-nav a::after{content:"";position:absolute;left:15px;right:15px;bottom:5px;height:3px;border-radius:2px;background:var(--petrol-deschis);transform:scaleX(0);transform-origin:100% 50%;transition:transform .38s cubic-bezier(.16,1,.3,1)}
+nav a::after{content:"";position:absolute;left:15px;right:15px;bottom:5px;height:3px;border-radius:2px;background:var(--petrol-deschis);transform:scaleX(.0001);transform-origin:100% 50%;transition:transform .38s cubic-bezier(.16,1,.3,1)} /* .0001, nu 0: o linie de lățime zero n-are desen pregătit, iar primul cadru al mișcării ei se pierdea */
 .inauntru nav a[data-aici]::after{transform:none;transform-origin:0 50%}
 /* Limbile: un ecran mic cu codul limbii, iar sub el un sertar de argint, exact cât fanta lui. Închis, i se vede doar buza; deschis, are numele gravate și un bec la limba aleasă. */
 .selector{--fund:42px;--rand:calc(var(--mic)*2.5);--buza:18px;--iese:5px;--ascuns:14px;position:relative;flex:none;width:calc(var(--mic)*7.4);height:48px}
@@ -121,14 +121,10 @@ nav a{margin:0 calc(var(--loc,0em)/2)}
 .schimb>.viu{display:inline;opacity:0}
 .foi{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;user-select:none}
 .foi div{position:absolute}
-.lamela{overflow:hidden;-webkit-backface-visibility:hidden;backface-visibility:hidden}
-.fereastra{left:0;overflow:hidden}
-.plan{left:0;top:0;width:0;transform-origin:0 50%}
-.contur{color:transparent;-webkit-text-stroke:1.1px #dbedf7}
+.lamela{overflow:hidden}
 .trecere{position:absolute;inset:0;overflow:hidden;pointer-events:none}
-.perete,.vergea{position:absolute;top:0;height:100%}
+.perete{position:absolute;top:0;height:100%}
 .perete{background:linear-gradient(90deg,rgba(235,246,255,.34) 0 1px,transparent 1px),linear-gradient(180deg,rgba(190,220,242,.20),rgba(190,220,242,.05) 14%,rgba(190,220,242,.05) 58%,rgba(190,220,242,.17) 82%)}
-.vergea{background:linear-gradient(90deg,rgba(240,248,255,.75) 0 1px,rgba(6,12,18,.42) 1px,rgba(205,228,245,.30) 16%,rgba(190,215,235,.07) 42%,transparent 62%,rgba(6,12,18,.34) 94%,rgba(240,248,255,.5) 100%) 0 0/25% 100%}
 
 /* Butonul: capsulă de sticlă albastru petrol într-un inel de argint, cu bila contorului la capăt */
 .tasta{position:absolute;right:var(--margine);bottom:var(--margine);display:grid}
@@ -183,7 +179,8 @@ nav a{margin:0 calc(var(--loc,0em)/2)}
 .vizor{--pw:min(49vw,94svh,1040px)}
 .ecrane{position:relative;width:var(--pw);height:calc(var(--pw)*.655);top:2.6svh;transform-style:preserve-3d}
 .incapere{perspective:1500px}
-.incapere,.ecrane,.aparat,.rama{will-change:transform} /* se desenează o dată, la mărimea întreagă, apoi doar se mărește */
+.incapere,.ecrane,.rama{will-change:transform} /* se desenează o dată, la mărimea întreagă, apoi doar se mărește */
+.aparat{will-change:transform,filter} /* și filtrul: altfel, când se termină trecerea lui, browserul redesenează aparatul întreg chiar în mijlocul mișcării */
 
 /* Aparatul: carcasă de argint satinat, turnată, cu ecranul adâncit și taste ovale */
 .aparat{position:absolute;inset:0;padding:clamp(10px,1.9%,16px) clamp(10px,1.9%,16px) 0;border-radius:clamp(24px,calc(var(--pw)*.055),46px);display:flex;flex-direction:column;color:#12181d;
@@ -199,7 +196,8 @@ nav a{margin:0 calc(var(--loc,0em)/2)}
   box-shadow:0 0 0 1px #0a1118,0 0 0 3px #56636d,0 0 0 4px #f4f9fb,inset 0 0 0 1px #000;position:relative}
 .ecran::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;box-shadow:inset 0 6px 16px rgba(0,2,12,.9),inset 0 0 0 1px rgba(160,190,215,.16);background:linear-gradient(168deg,rgba(210,232,255,.13),rgba(210,232,255,.03) 30%,transparent 30.4%)}
 .imagine{position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;padding:clamp(14px,4.6%,28px);padding-bottom:calc(var(--pw)*.068)}
-.straturi,.straturi canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.straturi,.strat,.strat canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.strat{overflow:hidden}
 .imagine::after{content:"";position:absolute;inset:40% 0 0;background:linear-gradient(transparent,rgba(7,11,16,.84))}
 .imagine strong,.imagine em{position:relative;z-index:1;font-style:normal;display:block}
 .imagine strong{font-size:clamp(22px,calc(var(--pw)*.056),46px);font-weight:600;line-height:1.08;color:#fff}

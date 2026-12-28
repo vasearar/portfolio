@@ -1,9 +1,9 @@
 /* Prima pagină. Sus e fata, pe tot ecranul. La scroll camera se apropie, sticla vizierei se luminează, se văd aparatele dinăuntru, apoi intri.
    Intro-ul e doar la prima vizită: fata, numele și motoul se desenează deodată, apoi un val de crom le umple.
    Pentru verificări: ?intro îl reia, ?t=3 îl oprește la secunda 3, ?p=0.5 oprește intrarea în vizor la jumătate. */
-import { limba, memorie } from './limbi.js';
+import { limba, memorie, acum } from './limbi.js';
 import * as vizor from './vizor.js';
-import { FEL, CEL_MULT } from './texte.js';
+import { TEXTE, FEL, CEL_MULT } from './texte.js';
 import { lipeste, primeste } from './contact.js';
 import './subsol.js';
 const Q = new URLSearchParams(location.search), $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], radacina = document.documentElement;
@@ -16,9 +16,18 @@ const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lin = (a, b, x) 
 let W = 0, H = 0, ingust = false, f = null, loc = { x: 0, y: 0 }, z0 = 1;
 const JUM = .14924, latime = () => Math.max(JUM, .128 / 1.1 / (W / H)), tan = () => latime() / z0; // tan() = jumătate din câmpul camerei
 h1.dataset.fel = FEL; litere.forEach((b, i) => { b.__rgb = FEL === (i ? 'scade' : 'creste') ? '170,182,191' : '238,243,247'; });
-function potriveste() { // un singur rând, de la o margine la alta; pe telefon două, iar cel mare ține toată lățimea
-  h1.style.fontSize = '100px'; const m = parseFloat(getComputedStyle(motto).left), [a, b] = litere.map(x => x.offsetWidth), lat = ingust ? Math.max(a, b) : a + b + (FEL === 'egal' ? 26 : 34); h1.style.fontSize = Math.min((W - 2 * m) / lat * 100, ingust ? H * .13 : Math.min(H * .235, CEL_MULT * Math.max(1, W / 1440))).toFixed(2) + 'px';
-  const mic = FEL === 'egal' ? null : litere[FEL === 'scade' ? 1 : 0].parentElement; if (mic) { mic.style.fontSize = ''; const f = parseFloat(getComputedStyle(mic).fontSize), cel = Math.min(28, f * (W - 2 * m) / litere[FEL === 'scade' ? 1 : 0].offsetWidth); if (ingust && f < cel) mic.style.fontSize = cel.toFixed(2) + 'px'; } } // pe telefon rândul mic rămâne citibil
+/* Un singur rând, de la o margine la alta; pe telefon două, iar cel mare ține toată lățimea. Mărimile se află o dată pentru toate limbile, pe copii nevăzute ale titlului, ca schimbarea limbii să nu mai așeze pagina de mai multe ori. */
+const masuri = new Map(), mareLa = FEL === 'scade' ? 1 : 0; document.fonts?.addEventListener('loadingdone', () => masuri.clear());
+function masoaraTitlul() {
+  const m = parseFloat(getComputedStyle(motto).left), copii = Object.entries(TEXTE).map(([l, T]) => { const c = h1.cloneNode(true), b = [...c.querySelectorAll('b')]; c.lang = l; c.setAttribute('aria-hidden', 'true'); c.style.cssText = 'position:absolute;left:0;right:0;top:0;visibility:hidden;font-size:100px'; b.forEach((x, i) => { x.textContent = T[litere[i].dataset.h]; x.style.cssText = ''; x.parentElement.style.fontSize = ''; }); return { l, c, b }; }); motto.append(...copii.map(x => x.c));
+  for (const x of copii) { const [a, b] = x.b.map(y => y.offsetWidth), lat = ingust ? Math.max(a, b) : a + b + (FEL === 'egal' ? 26 : 34); x.mare = Math.min((W - 2 * m) / lat * 100, ingust ? H * .13 : Math.min(H * .235, CEL_MULT * Math.max(1, W / 1440))).toFixed(2) + 'px'; }
+  if (ingust && FEL !== 'egal') { for (const x of copii) x.c.style.fontSize = x.mare; for (const x of copii) { const y = x.b[mareLa], f = parseFloat(getComputedStyle(y.parentElement).fontSize), cel = Math.min(28, f * (W - 2 * m) / y.offsetWidth); if (f < cel) x.mic = cel.toFixed(2) + 'px'; } } // pe telefon rândul mic rămâne citibil
+  for (const x of copii) { masuri.set(x.l, x); x.c.remove(); }
+}
+function potriveste() {
+  const cheie = `${W} ${H} ${ingust}`; if (masuri.cheie !== cheie || !masuri.size) { masuri.clear(); masuri.cheie = cheie; masoaraTitlul(); }
+  const x = masuri.get(acum.l); h1.style.fontSize = x.mare; if (FEL !== 'egal') litere[mareLa].parentElement.style.fontSize = x.mic || '';
+}
 function aseaza() {
   const w = scena.clientWidth, h = scena.clientHeight, nou = w !== W || h !== H; W = w; H = h; ingust = matchMedia('(max-aspect-ratio:1/1)').matches; potriveste();
   if (ingust) { const sus = $('header').offsetTop + 52, jos = motto.offsetTop; z0 = Math.min(1, (jos - sus) / (H * .58 * JUM / latime())); loc = { x: 0, y: 1 - (sus + jos) / H - .30 * JUM / tan() }; } else { z0 = .86; loc = { x: 0, y: .14 }; }
