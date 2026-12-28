@@ -2,7 +2,7 @@
    Bila de lângă el arată ce am înțeles din ce scrii (receptor, @, apoi bifa). Becul mare se aprinde când e destul ca să trimiți; cele trei mici, pentru ce ai mai adăugat.
    Verificările sunt în verifica.js, trimiterea în trimite.js. */
 import { rulou, text } from './limbi.js';
-import { fir } from './vizor.js';
+import { fir, adresa } from './vizor.js';
 import { LIMITE, MAX_LINKURI, curata, domeniuExista, linkuri, verificaContact } from './verifica.js';
 import { trimite as expediaza } from './trimite.js';
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], redus = matchMedia('(prefers-reduced-motion: reduce)').matches, cuMouse = matchMedia('(hover:hover) and (pointer:fine)').matches;
@@ -94,13 +94,15 @@ pune('liber'); simte();
 /* Când ajungi aici din buton, pe calculator te așteaptă cursorul în rândul important. Pe telefon nu, ca să nu sară tastatura. */
 export const primeste = () => { if (cuMouse && !contact.value) contact.focus({ preventScroll: true }); };
 
-/* Cusătura: prima linie de sub vizor ia culorile ultimei linii din rama lui, apoi se pierde în metalul plăcii. */
+/* Cusătura: prima linie de sub vizor ia culorile ultimei linii din rama lui, apoi se pierde în metalul plăcii. Se reface la fiecare mărime a ferestrei; cea dinainte rămâne până e citită cea nouă, ca placa să nu clipească. */
+let ceruta = '', pusa = '';
 export function lipeste() {
   const r = $('.rama'), n = 200, m = 40, a = Object.assign(document.createElement('canvas'), { width: n, height: 1 }), b = Object.assign(document.createElement('canvas'), { width: n, height: m }), x = a.getContext('2d', { willReadFrequently: true }), y = b.getContext('2d');
   if (!r.width || !r.height) return; x.imageSmoothingQuality = 'high'; const banda = Math.min(8, r.height); x.drawImage(r, 0, r.height - banda, r.width, banda, 0, 0, n, 1);
   const p = x.getImageData(0, 0, n, 1).data, d = y.createImageData(n, m), R = 7;
   for (let i = 0; i < n; i++) { const s = [0, 0, 0]; let q = 0; for (let k = -R; k <= R; k++) { const j = Math.min(n - 1, Math.max(0, i + k)) * 4; q++; for (let c = 0; c < 3; c++) s[c] += p[j + c]; } for (let j = 0; j < m; j++) { const o = (j * n + i) * 4, k = j / (m - 1); for (let c = 0; c < 3; c++) d.data[o + c] = s[c] / q; d.data[o + 3] = 255 * (1 - k * k * (3 - 2 * k)); } }
-  y.putImageData(d, 0, 0); $('.sub').style.setProperty('--cusatura', `url(${b.toDataURL()})`);
+  y.putImageData(d, 0, 0); const noua = ceruta = adresa(b), poza = Object.assign(new Image(), { src: noua });
+  const lipita = () => { if (ceruta !== noua) return URL.revokeObjectURL(noua); $('.sub').style.setProperty('--cusatura', `url(${noua})`); URL.revokeObjectURL(pusa); pusa = noua; }; poza.decode().then(lipita, lipita);
 }
 /* Firul metalului, mai slab decât pe aparate: la fel cum e pe rama vizierei. */
-{ const c = Object.assign(document.createElement('canvas'), { width: fir.width, height: fir.height }), x = c.getContext('2d'); x.drawImage(fir, 0, 0); x.fillStyle = 'rgba(128,128,128,.45)'; x.fillRect(0, 0, c.width, c.height); $('.sub').style.setProperty('--fir-slab', `url(${c.toDataURL()})`); }
+{ const c = Object.assign(document.createElement('canvas'), { width: fir.width, height: fir.height }), x = c.getContext('2d'); x.drawImage(fir, 0, 0); x.fillStyle = 'rgba(128,128,128,.45)'; x.fillRect(0, 0, c.width, c.height); $('.sub').style.setProperty('--fir-slab', `url(${adresa(c)})`); }
