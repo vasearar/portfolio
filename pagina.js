@@ -124,7 +124,7 @@ function pas(dt) {
     if (!incheiat && tc >= FINAL) { memorie.pune('prodius-intro', '1'); if (tastat) scrie.focus(); if (f && (aprins >= .8 || tf >= FINAL)) { incheiat = true; introLa(FINAL); f.stareFinala(); f.U.uSpate.value = 1; f.leagan(!inauntru); } }
     pl += (pt - pl) * (1 - Math.exp(-dt * 8)); if (Math.abs(pt - pl) < .0004) pl = pt;
   }
-  arataTot(); const inca = vizor.clipa(dt); return inca || pl !== pt || (!f && tc >= 0 && tc < FINAL) || (!f && aprins >= 0 && aprins < .8);
+  arataTot(); const inca = vizor.clipa(dt); return inca || pl !== pt || (tc >= 0 && tc < FINAL) || (!f && aprins >= 0 && aprins < .8); // intro-ul se duce până la capăt și cu fata în pauză (când vii direct la formular), altfel „Sari peste intro” rămâne agățat
 }
 let inainte = 0, merge = false; const dinFata = () => f && !f.__pauza;
 function bucla(t) { const dt = (t - inainte) / 1000; inainte = t; if (dinFata()) { merge = false; return; } const inca = pas(dt); odihna(); inca && !dinFata() ? requestAnimationFrame(bucla) : merge = false; }
