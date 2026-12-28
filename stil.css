@@ -23,6 +23,7 @@ ol{list-style:none;padding:0}
   linear-gradient(0deg,#050507 0,rgba(5,5,7,.94) 13%,rgba(5,5,7,.58) 25%,rgba(5,5,7,0) 42%),
   radial-gradient(ellipse 40% 46% at 0 100%,rgba(5,5,7,.8),rgba(5,5,7,0))}
 .umbra-sus{position:absolute;left:0;right:0;top:0;height:140px;pointer-events:none;transform-origin:0 0;background:linear-gradient(180deg,rgba(5,5,7,.8),rgba(5,5,7,.5) 42%,rgba(5,5,7,0))}
+.umbra-jos{display:none;position:absolute;left:0;right:0;bottom:0;height:180px;pointer-events:none;opacity:0;background:linear-gradient(0deg,rgba(5,5,7,.9),rgba(5,5,7,.78) 32%,rgba(5,5,7,0))} /* pe telefon meniul e jos: întunericul de sub el rămâne până vine rama vizorului */
 
 /* Sus: numele, meniul, limbile */
 header{position:absolute;left:var(--margine);right:var(--margine);top:calc(var(--margine)*.72);display:flex;align-items:center;height:48px;gap:30px}
@@ -178,6 +179,7 @@ nav a{margin:0 calc(var(--loc,0em)/2)}
 .becuri i.aprins{background:#e9f6ff;box-shadow:0 0 10px 2px rgba(150,205,245,.8)}
 .vizor{--pw:min(49vw,94svh,1040px)}
 .ecrane{position:relative;width:var(--pw);height:calc(var(--pw)*.655);top:2.6svh;transform-style:preserve-3d}
+.ecrane{touch-action:pan-y pinch-zoom} /* pe telefon, glisarea în lat e a noastră (întoarce aparatele); în sus și în jos rămâne scroll-ul paginii */
 .incapere{perspective:1500px}
 .incapere,.ecrane,.rama{will-change:transform} /* se desenează o dată, la mărimea întreagă, apoi doar se mărește */
 .aparat{will-change:transform,filter} /* și filtrul: altfel, când se termină trecerea lui, browserul redesenează aparatul întreg chiar în mijlocul mișcării */
@@ -254,6 +256,7 @@ nav a{margin:0 calc(var(--loc,0em)/2)}
   .buton{--b:70px;padding-left:54px}
   .bobita{left:-4px}
   .umbre{background:linear-gradient(0deg,rgba(5,5,7,.98) 24%,rgba(5,5,7,.84) 40%,rgba(5,5,7,0) 62%),linear-gradient(180deg,rgba(5,5,7,.8),rgba(5,5,7,0) 13%)}
+  .umbra-jos{display:block}
   .vizor{--pw:min(calc(100vw - 28px),62svh)}
   .ecrane{height:min(calc(100svh - 330px),calc(var(--pw)*1.5));top:-26px}
   .afisaj{top:64px;height:38px;min-width:0;width:min(330px,calc(100vw - 70px));font-size:17px;padding:0 14px 0 16px;border-radius:12px}

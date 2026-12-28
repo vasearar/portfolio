@@ -4,6 +4,7 @@ html{overflow-anchor:none}
 /* Cât vii de sus, scena rămâne lipită peste tot ce e dedesubt, ca o mișcare lungă de scroll să se oprească în vizor (vezi pagina.js). */
 .prag .drum{z-index:1;height:calc(250svh + var(--sub,0px));background:var(--negru)}
 .prag .sub{margin-top:calc(var(--sub,0px)*-1)}
+.fara-salt{overscroll-behavior-y:none} /* sub vizor pagina are un capăt pe care nu-l vezi: pe Mac s-ar întinde ca un elastic acolo, iar la revenire te-ar împinge în formular */
 
 .metal{background:url(zgomot.webp) 0 0/var(--boabe),var(--fir-slab) 0 -100svh,var(--lumini,none),linear-gradient(180deg,#0d1014,#1b2127 34%,#222a31 62%,#171c21);background-blend-mode:normal,overlay,normal,normal}
 .contact{--lumini:var(--cusatura) 0 0/100% 340px no-repeat,radial-gradient(ellipse 62% 54% at 72% 46%,rgba(96,128,156,.26),rgba(96,128,156,0)),radial-gradient(ellipse 40% 40% at 12% 70%,rgba(140,165,186,.10),rgba(140,165,186,0));
