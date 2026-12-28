@@ -182,6 +182,7 @@ nav a{margin:0 calc(var(--loc,0em)/2)}
 .becuri i.aprins{background:#e9f6ff;box-shadow:0 0 10px 2px rgba(150,205,245,.8)}
 .vizor{--pw:min(49vw,94svh,1040px)}
 .ecrane{position:relative;width:var(--pw);height:calc(var(--pw)*.655);top:2.6svh;transform-style:preserve-3d}
+.ecrane{touch-action:pan-y pinch-zoom} /* pe telefon, glisarea în lat e a noastră (întoarce aparatele); în sus și în jos rămâne scroll-ul paginii */
 .incapere{perspective:1500px}
 .incapere,.ecrane,.aparat,.rama{will-change:transform} /* se desenează o dată, la mărimea întreagă, apoi doar se mărește */
 

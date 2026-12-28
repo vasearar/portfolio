@@ -44,6 +44,7 @@ function construieste() {
     alege(o, 0);
   });
   aseaza(); let x0 = null; loc.addEventListener('pointerdown', e => { x0 = e.target.closest('input') ? null : e.clientX; }); // cursorul se trage singur, fără să întoarcă aparatele
+  addEventListener('pointercancel', () => { x0 = null; });
   addEventListener('pointerup', e => { if (x0 === null) return; const d = e.clientX - x0; x0 = null; if (Math.abs(d) > 50) arata((ales - Math.sign(d) + 3) % 3); });
 }
 function duCursorul(o) { o.trage?.stai(); const a = +o.cursor.value, b = o.rand; o.cursor.setAttribute('aria-valuetext', numele(o.E.randuri[b])); if (redus || Math.abs(a - b) < .001) { o.cursor.value = b; return; } let viu = true; o.trage = anima(420, k => { if (viu) o.cursor.value = a + (b - a) * (1 - (1 - k) ** 4); }); o.trage.stai = () => { viu = false; }; }
