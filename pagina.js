@@ -5,6 +5,7 @@ import { limba, memorie } from './limbi.js';
 import * as vizor from './vizor.js';
 import { FEL, CEL_MULT } from './texte.js';
 import { lipeste, primeste } from './contact.js';
+import { gesturi } from './gest.js';
 import './subsol.js';
 const Q = new URLSearchParams(location.search), $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], radacina = document.documentElement;
 const drum = $('#drum'), scena = $('#scena'), canvas = $('#fata'), sari = $('#sari'), scrie = $('#scrie'), motto = $('.motto'), h1 = $('h1'), sub = $('.motto p'), bara = $('.progres'), sticla = $('#vizor'), incapere = $('.incapere'), albastru = $('.adanc'), titlu = $('.placa'), rama = $('.rama'), umbre = $('.umbre'), umbraSus = $('.umbra-sus'), rezerva = $('.rezerva'), poza = $('.rezerva img');
@@ -46,16 +47,17 @@ function taietura() { const v = P0.clone(); return 'M' + contur.map(o => { v.cop
 /* Scroll-ul mută ținta; camera o urmează lin. Dacă te oprești la mijloc, mișcarea se duce singură până la capăt. */
 let pt = 0, pl = 0, sens = 1, inauntru = false, repaus = 0, calator = null; const cursa = () => drum.offsetHeight - H - (prag ? dedesubt.offsetHeight : 0);
 const oprestele = () => { calator?.(); calator = null; };
-function mergi(y, ms = 1500, gata) { oprestele(); if (redus) { scrollTo(0, y); return gata?.(); } const y0 = scrollY, t0 = performance.now(); let viu = true; calator = () => { viu = false; }; const pas = t => { if (!viu) return; const k = clamp((t - t0) / ms), e = k < .5 ? 4 * k ** 3 : 1 - (2 - 2 * k) ** 3 / 2; scrollTo(0, lerp(y0, y, e)); k < 1 ? requestAnimationFrame(pas) : (calator = null, clearTimeout(repaus), repaus = setTimeout(termina, 170), gata?.()); }; requestAnimationFrame(pas); }
-addEventListener('scroll', () => { pragul(); const p = tine ? 1 : clamp(scrollY / cursa() / .97); if (p !== pt) sens = p > pt ? 1 : -1; pt = p; if (tc < FINAL && pt > .002) sari.click(); clearTimeout(repaus); if (!calator) repaus = setTimeout(termina, 170); if (!jos || pl !== pt) porneste(); }, { passive: true });
-let atins = false; for (const [e, v] of [['touchstart', true], ['touchend', false], ['touchcancel', false]]) addEventListener(e, () => { atins = v; if (v) oprestele(); else { clearTimeout(repaus); repaus = setTimeout(termina, 220); } }, { passive: true });
+let cerut = 0; const linisteste = (ms = 170) => { const eu = ++cerut; clearTimeout(repaus); repaus = setTimeout(() => requestAnimationFrame(() => { if (eu === cerut) termina(); }), ms); }; // un cadru în plus: după un cadru lung, mișcările care așteptau ajung înaintea lui
+function mergi(y, ms = 1500, gata) { oprestele(); if (redus) { scrollTo(0, y); return gata?.(); } const y0 = scrollY, t0 = performance.now(); let viu = true; calator = () => { viu = false; }; const pas = t => { if (!viu) return; const k = clamp((t - t0) / ms), e = k < .5 ? 4 * k ** 3 : 1 - (2 - 2 * k) ** 3 / 2; scrollTo(0, lerp(y0, y, e)); k < 1 ? requestAnimationFrame(pas) : (calator = null, linisteste(), gata?.()); }; requestAnimationFrame(pas); }
+addEventListener('scroll', () => { pragul(); const p = tine ? 1 : clamp(scrollY / cursa() / .97); if (p !== pt) sens = p > pt ? 1 : -1; pt = p; if (tc < FINAL && pt > .002) sari.click(); linisteste(prins() ? 220 : 170); if (!jos || pl !== pt) porneste(); }, { passive: true });
+let atins = false; for (const [e, v] of [['touchstart', true], ['touchend', false], ['touchcancel', false]]) addEventListener(e, () => { atins = v; if (v) oprestele(); else linisteste(220); }, { passive: true });
 for (const e of ['wheel', 'keydown', 'pointerdown']) addEventListener(e, () => oprestele(), { passive: true });
 function termina() { if (!jos && !calator && !FIX && location.hash === '#contact') history.replaceState(null, '', location.pathname + location.search); if (atins || calator || FIX || lasa() || pt <= .004 || pt >= .996) return; const sus = sens > 0 ? cursa() : 0; mergi(sus, 500 + 1100 * Math.abs(sus - scrollY) / cursa()); }
 
 /* Sub vizor vin formularul și subsolul. O mișcare lungă de scroll se oprește întâi în vizor, din orice parte vine; abia următoarea trece mai departe.
    De sus: cât vii, scena stă lipită peste tot ce e dedesubt (clasa „prag”; înălțimea paginii nu se schimbă). De jos: vizorul nu se închide până nu se liniștește scroll-ul (tine).
    Bara de scroll, tastele Home și End, linkurile și căutarea în pagină trec direct. */
-let prag = false, tine = false, jos = false, liber = false, gest = -1e4, prinsLa = 0, dVechi = 0, trepte = 0, cat = 0, josLa = -1e4; const dedesubt = $('#sub');
+let prag = false, tine = false, jos = false, liber = false, gest = -1e4, prinsLa = 0, crestatura = 0, cat = 0, josLa = -1e4; const dedesubt = $('#sub');
 const masoaraSub = () => radacina.style.setProperty('--sub', dedesubt.offsetHeight + 'px'), punePrag = v => { if (v !== prag && !FIX) { if (v) masoaraSub(); prag = v; radacina.classList.toggle('prag', v); } }, prins = () => tine || (prag && scrollY > cursa() * .97);
 function lasa() { if (!prins()) return false; const c = cursa(); tine = false; josLa = -1e4; punePrag(false); if (Math.abs(scrollY - c) > 1) scrollTo(0, c); return true; }
 function pragul() {
@@ -65,8 +67,9 @@ function pragul() {
   jos = !prag && y > c + 2; if (jos) josLa = performance.now(); cat = y <= c ? 0 : y < c + H ? (y - c) / H : 1 + (y - c - H) / (dedesubt.offsetHeight - H); // 0 = vizorul, 1 = formularul, 2 = capătul
   if (!prins()) prinsLa = 0; else if (!prinsLa) prinsLa = performance.now();
 }
-addEventListener('wheel', e => { const d = Math.abs(e.deltaY) * (e.deltaMode ? 33 : 1); gest = performance.now(); liber = false; trepte = d >= 40 && d >= dVechi ? trepte + 1 : 0; dVechi = d;
-  if (prins()) { if (gest - prinsLa > 450 && trepte > 1) lasa(); else { clearTimeout(repaus); repaus = setTimeout(termina, 220); } } }, { passive: true }); // coada unei mișcări scade mereu; dacă nu scade, e una nouă și trece imediat
+const alCui = gesturi(); addEventListener('wheel', e => { if (!e.deltaY) return; gest = performance.now(); liber = false; pragul(); // aici, nu doar la scroll: mișcarea ajunge înaintea lui, iar primul pas poate sări tot drumul
+  const t = e.timeStamp, inceput = alCui(t, e.deltaY), n = e.wheelDeltaY / 120, c = n && n % 1 === 0 ? e.deltaY / n : 0, roata = Math.abs(c) >= 40 && c === crestatura; crestatura = c; if (!prins()) return; // roata: mouse cu trepte, pași mereu egali
+  const inapoi = e.deltaY < 0 !== tine; if (inceput > prinsLa ? inapoi || t - prinsLa > 450 : roata && t - prinsLa > 450) lasa(); else linisteste(220); }, { passive: true }); // cine te-a adus în vizor se stinge aici; doar un gest început după aceea te duce mai departe, iar cel care întoarce drumul, imediat
 addEventListener('touchmove', () => { gest = performance.now(); liber = false; }, { passive: true });
 addEventListener('keydown', e => { if (e.target.closest?.('input,textarea')) return; const k = e.metaKey && { ArrowUp: 'Home', ArrowDown: 'End' }[e.key] || e.key; if (k === 'Home' || k === 'End') { liber = true; punePrag(false); } else if (/^( |Page|Arrow[UD])/.test(k)) { gest = performance.now(); liber = false; } });
 dedesubt.addEventListener('focusin', () => { liber = true; punePrag(false); });
