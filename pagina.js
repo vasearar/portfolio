@@ -99,12 +99,14 @@ let cuPoza = false, pozaVine = false; function cerePoza() { if (pozaVine || f) r
 const DESEN = 2.2, FINAL = 4.3; let tc = -1, tf = -1, ritm = 1, sarit = false, aprins = -1, incheiat = false;
 const desen = t => t < 0 ? 0 : moale(lin(0, DESEN, t)), crom = t => moale(lin(2.0, 3.7, t));
 function litera(e, p, plin) { e.style.clipPath = p >= 1 ? '' : `inset(-10% ${((1 - p) * 104 - 2).toFixed(2)}% -30% -2%)`; e.style.color = plin >= 1 ? '' : `rgba(${e.__rgb || '238,243,247'},${plin})`; e.style.webkitTextStroke = plin >= 1 ? '' : `1.1px rgba(219,237,247,${(p > 0 ? .9 : 0) * (1 - plin * .999)})`; }
+/* Cât ține intro-ul, din tastatură se ajunge doar la „Sari peste intro”: meniul încă nu se vede, iar formularul e sub ecran. Când butonul dispare, focusul trece la începutul paginii, la nume. */
+const antet = $('header'), inIntro = da => { if (antet.inert !== da) antet.inert = dedesubt.inert = da; };
 const moto = (p, plin) => { for (const b of litere) litera(b, p, plin); };
-function introLa(t) {
+function introLa(t) { inIntro(t < 3.6);
   const p = desen(t), plin = moale(lin(2.62, 3.25, t)); moto(p, plin); litera(nume, p, plin);
   usoare.forEach((e, i) => { const k = ferm(lin(2.9 + i * .07, 3.4 + i * .07, t)); e.style.opacity = k; e.style.transform = k < 1 ? `translateY(${(1 - k) * -14}px)` : ''; });
   const s = moale(lin(3.2, 3.85, t)), b = ferm(lin(3.65, 4.25, t)); sub.style.clipPath = s >= 1 ? '' : `inset(-10% ${(1 - s) * 104}% -20% 0)`;
-  scrie.style.visibility = b > 0 ? '' : 'hidden'; scrie.style.clipPath = b < 1 ? `inset(-20px ${(1 - b) * 100}% -30px -20px round 60px)` : ''; sari.style.visibility = b >= 1 ? 'hidden' : ''; sari.style.opacity = 1 - lin(0, .35, b);
+  scrie.style.visibility = b > 0 ? '' : 'hidden'; scrie.style.clipPath = b < 1 ? `inset(-20px ${(1 - b) * 100}% -30px -20px round 60px)` : ''; if (b >= 1 && document.activeElement === sari) nume.parentElement.focus({ preventScroll: true }); sari.style.visibility = b >= 1 ? 'hidden' : ''; sari.style.opacity = 1 - lin(0, .35, b);
 }
 const parul = p => { const h = lin(.18, 1, p); return ingust ? .34 * h + .66 * h ** 9 : .48 * h + .52 * h ** 7; }; // măsurat: ultima șuviță se termină odată cu ultima literă
 function fataLa(t) { // viziera, nasul și gura, căștile, gâtul, apoi părul, pe același progres cu literele
@@ -125,7 +127,7 @@ function pas(dt) {
   dt = clamp(dt || 0, 0, .05); // primul cadru poate veni cu un ceas mai vechi decât pornirea; un timp negativ ar bloca intro-ul
   if (!FIX) {
     if (tc >= 0 && tc < FINAL) tc = Math.min(FINAL, tc + dt * ritm); if (aprins >= 0) aprins += dt; else if (tf >= 0) tf = Math.min(FINAL, tf + dt * ritm);
-    if (!incheiat && tc >= FINAL) { memorie.pune('prodius-intro', '1'); if (tastat) scrie.focus(); if (f && (aprins >= .8 || tf >= FINAL)) { incheiat = true; introLa(FINAL); f.stareFinala(); f.U.uSpate.value = 1; f.leagan(!inauntru); } }
+    if (!incheiat && tc >= FINAL) { memorie.pune('prodius-intro', '1'); if (f && (aprins >= .8 || tf >= FINAL)) { incheiat = true; introLa(FINAL); f.stareFinala(); f.U.uSpate.value = 1; f.leagan(!inauntru); } }
     if (redus) { if (pl !== tintaLui()) { pl = tintaLui(); stingere(); } } else { pl += (pt - pl) * (1 - Math.exp(-dt * 8)); if (Math.abs(pt - pl) < .0004) pl = pt; }
   }
   arataTot(); const inca = vizor.clipa(dt); return inca || pl !== tintaLui() || (tc >= 0 && tc < FINAL) || (!f && aprins >= 0 && aprins < .8); // intro-ul se duce până la capăt și cu fata în pauză (când vii direct la formular), altfel „Sari peste intro” rămâne agățat
@@ -155,13 +157,13 @@ for (const a of $$('nav a, a[data-duce]')) a.onclick = e => { e.preventDefault()
 for (const a of $$('.nume, a[data-sus]')) a.onclick = e => { e.preventDefault(); history.replaceState(null, '', location.pathname + location.search); mergi(0, jos ? departe(0) : 1700); };
 addEventListener('keydown', e => { if (!inauntru || jos) return; if (e.key === 'ArrowLeft') vizor.vecin(-1); if (e.key === 'ArrowRight') vizor.vecin(1); if (e.key === 'Escape') mergi(0, 1700); });
 for (const b of $$('[data-limba]')) b.onclick = () => limba(b.dataset.limba, { potriveste, animat: tc >= FINAL });
-let tastat = false; sari.onclick = () => { if (sarit || tc >= FINAL) return; sarit = true; tastat = sari.matches(':focus-visible'); cerePoza(); if (tc < 0) tc = 2.0; ritm = Math.max(1, (FINAL - tc) / .8); porneste(); }; // merge și cât se încarcă
+sari.onclick = () => { if (sarit || tc >= FINAL) return; sarit = true; cerePoza(); if (tc < 0) tc = 2.0; ritm = Math.max(1, (FINAL - tc) / .8); porneste(); }; // merge și cât se încarcă
 addEventListener('resize', () => { const u = cat, inVizor = pt >= .996, w = W, h = H; W = 0; aseaza(); if (inVizor && (w !== W || h !== H)) scrollTo(0, cursa() + H * Math.min(1, u) + Math.max(0, u - 1) * (dedesubt.offsetHeight - H)); }); // telefonul întors: rămâi unde erai
  document.addEventListener('visibilitychange', () => { odihna(); porneste(); });
 
 /* Pornirea */
 const masoaraIncaperea = () => { const e = $('.ecrane'); incapere.__w = Math.min(innerWidth, 2.05 * parseFloat(getComputedStyle(e).getPropertyValue('width'))) || innerWidth; incapere.__h = parseFloat(getComputedStyle(e).height) || innerHeight * .5; }; masoaraIncaperea(); addEventListener('resize', masoaraIncaperea);
-if (!cuIntro) { tc = FINAL; cerePoza(); } if (FIX) { tc = tf = Q.has('t') ? +Q.get('t') : FINAL; pl = pt = +(Q.get('p') || 0); } else if (cuIntro) history.scrollRestoration = 'manual';
+if (!cuIntro) { tc = FINAL; cerePoza(); } if (FIX) { tc = tf = Q.has('t') ? +Q.get('t') : FINAL; pl = pt = +(Q.get('p') || 0); } else if (cuIntro) { history.scrollRestoration = 'manual'; inIntro(!location.hash); }
 if (ECRANUL()) vizor.arata(ECRANUL()); function ECRANUL() { return ['#clienti', '#atelier', '#joaca'].includes(location.hash) && location.hash.slice(1); }
 await limba(Q.get('limba') || memorie.ia('prodius-limba') || 'ro', { potriveste, animat: false }); aseaza(); radacina.classList.remove('asteapta'); if (!FIX && ECRANUL()) { sarit = true; tc = FINAL; cerePoza(); scrollTo(0, cursa()); }
 if (!FIX && location.hash === '#contact') { sarit = true; tc = FINAL; cerePoza(); if (scrollY < cursa() + H * .5) scrollTo(0, cursa() + H); }
