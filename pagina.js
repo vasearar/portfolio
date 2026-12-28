@@ -50,7 +50,7 @@ const oprestele = () => { calator?.(); calator = null; };
 let cerut = 0; const linisteste = (ms = 170) => { const eu = ++cerut; clearTimeout(repaus); repaus = setTimeout(() => requestAnimationFrame(() => { if (eu === cerut) termina(); }), ms); }; // un cadru în plus: după un cadru lung, mișcările care așteptau ajung înaintea lui
 function mergi(y, ms = 1500, gata) { oprestele(); if (redus) { scrollTo(0, y); return gata?.(); } const y0 = scrollY, t0 = performance.now(); let viu = true; calator = () => { viu = false; }; const pas = t => { if (!viu) return; const k = clamp((t - t0) / ms), e = k < .5 ? 4 * k ** 3 : 1 - (2 - 2 * k) ** 3 / 2; scrollTo(0, lerp(y0, y, e)); k < 1 ? requestAnimationFrame(pas) : (calator = null, linisteste(), gata?.()); }; requestAnimationFrame(pas); }
 addEventListener('scroll', () => { pragul(); const p = tine ? 1 : clamp(scrollY / cursa() / .97); if (p !== pt) sens = p > pt ? 1 : -1; pt = p; if (tc < FINAL && pt > .002) sari.click(); linisteste(prins() ? 220 : 170); if (!jos || pl !== pt) porneste(); }, { passive: true });
-let atins = false; for (const [e, v] of [['touchstart', true], ['touchend', false], ['touchcancel', false]]) addEventListener(e, () => { atins = v; if (v) oprestele(); else linisteste(220); }, { passive: true });
+let atins = false; for (const [e, v] of [['touchstart', true], ['touchend', false], ['touchcancel', false]]) addEventListener(e, () => { atins = v; if (!v) return linisteste(220); oprestele(); if (prinsLa && performance.now() - prinsLa > 450) lasa(); }, { passive: true });
 for (const e of ['wheel', 'keydown', 'pointerdown']) addEventListener(e, () => oprestele(), { passive: true });
 function termina() { if (!jos && !calator && !FIX && location.hash === '#contact') history.replaceState(null, '', location.pathname + location.search); if (atins || calator || FIX || lasa() || pt <= .004 || pt >= .996) return; const sus = sens > 0 ? cursa() : 0; mergi(sus, 500 + 1100 * Math.abs(sus - scrollY) / cursa()); }
 
@@ -65,7 +65,7 @@ function pragul() {
   if (y >= c) tine = false; else if (performance.now() - josLa < 400 && cuMana && !calator && !liber) tine = true;
   if (prag && y > c + 2 && !cuMana) punePrag(false); else if (!prag && !tine && !calator && !liber && y < c * .85) punePrag(true);
   jos = !prag && y > c + 2; if (jos) josLa = performance.now(); cat = y <= c ? 0 : y < c + H ? (y - c) / H : 1 + (y - c - H) / (dedesubt.offsetHeight - H); // 0 = vizorul, 1 = formularul, 2 = capătul
-  if (!prins()) prinsLa = 0; else if (!prinsLa) prinsLa = performance.now();
+  if (!prins()) prinsLa = 0; else if (!prinsLa) prinsLa = performance.now(); radacina.classList.toggle('fara-salt', tine || (prag && y > c * .3));
 }
 const alCui = gesturi(); addEventListener('wheel', e => { if (!e.deltaY) return; gest = performance.now(); liber = false; pragul(); // aici, nu doar la scroll: mișcarea ajunge înaintea lui, iar primul pas poate sări tot drumul
   const t = e.timeStamp, inceput = alCui(t, e.deltaY), n = e.wheelDeltaY / 120, c = n && n % 1 === 0 ? e.deltaY / n : 0, roata = Math.abs(c) >= 40 && c === crestatura; crestatura = c; if (!prins()) return; // roata: mouse cu trepte, pași mereu egali
