@@ -52,7 +52,7 @@ function mergi(y, ms = 1500, gata) { oprestele(); if (redus) { scrollTo(0, y); r
 addEventListener('scroll', () => { pragul(); const p = tine ? 1 : clamp(scrollY / cursa() / .97); if (p !== pt) sens = p > pt ? 1 : -1; pt = p; if (tc < FINAL && pt > .002) sari.click(); linisteste(prins() ? 220 : 170); if (!jos || pl !== pt) porneste(); }, { passive: true });
 let atins = false; for (const [e, v] of [['touchstart', true], ['touchend', false], ['touchcancel', false]]) addEventListener(e, () => { atins = v; if (!v) return linisteste(220); oprestele(); if (prinsLa && performance.now() - prinsLa > 450) lasa(); }, { passive: true });
 for (const e of ['wheel', 'keydown', 'pointerdown']) addEventListener(e, () => oprestele(), { passive: true });
-function termina() { if (!jos && !calator && !FIX && location.hash === '#contact') history.replaceState(null, '', location.pathname + location.search); if (atins || calator || FIX || lasa() || pt <= .004 || pt >= .996) return; const sus = sens > 0 ? cursa() : 0; mergi(sus, 500 + 1100 * Math.abs(sus - scrollY) / cursa()); }
+let pornita = false; function termina() { if (!pornita) return; if (!jos && !calator && !FIX && location.hash === '#contact') history.replaceState(null, '', location.pathname + location.search); if (atins || calator || FIX || lasa() || pt <= .004 || pt >= .996) return; const sus = sens > 0 ? cursa() : 0; mergi(sus, 500 + 1100 * Math.abs(sus - scrollY) / cursa()); }
 
 /* Sub vizor vin formularul și subsolul. O mișcare lungă de scroll se oprește întâi în vizor, din orice parte vine; abia următoarea trece mai departe.
    De sus: cât vii, scena stă lipită peste tot ce e dedesubt (clasa „prag”; înălțimea paginii nu se schimbă). De jos: vizorul nu se închide până nu se liniștește scroll-ul (tine).
@@ -161,7 +161,7 @@ if (!cuIntro) { tc = FINAL; cerePoza(); } if (FIX) { tc = tf = Q.has('t') ? +Q.g
 if (ECRANUL()) vizor.arata(ECRANUL()); function ECRANUL() { return ['#clienti', '#atelier', '#joaca'].includes(location.hash) && location.hash.slice(1); }
 await limba(Q.get('limba') || memorie.ia('prodius-limba') || 'ro', { potriveste, animat: false }); aseaza(); radacina.classList.remove('asteapta'); if (!FIX && ECRANUL()) { sarit = true; tc = FINAL; cerePoza(); scrollTo(0, cursa()); }
 if (!FIX && location.hash === '#contact') { sarit = true; tc = FINAL; cerePoza(); if (scrollY < cursa() + H * .5) scrollTo(0, cursa() + H); }
-jos = scrollY > cursa() + 2; if (scrollY < cursa() * .85) punePrag(true);
+jos = scrollY > cursa() + 2; if (scrollY < cursa() * .85) punePrag(true); pornita = true; linisteste(); // până aici browserul a dus singur pagina la #contact, iar noi încă nu știam unde e ce
 if (scrollY > 2) { pt = pl = clamp(scrollY / cursa() / .97); } const cald = FIX || pl > 0 ? null : incalzeste(); porneste();
 const lent = setTimeout(() => { if (cuIntro && !FIX && tc < 0) { sarit = true; cerePoza(); tc = 0; ritm = 1.5; porneste(); } }, 3000); // internet lent: numele și motoul nu așteaptă modelul, iar fata apare din poză
 try {
