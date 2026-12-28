@@ -116,15 +116,19 @@ function arataTot() {
   rezerva.classList.toggle('vede', cuPoza && !f && tc >= 2.1); intrarea(pl);
 }
 
+/* Mișcare redusă: camera nu zboară prin vizor. Ești ori la fata, ori înăuntru, iar imaginea nouă apare dintr-o stingere scurtă. */
+const tintaLui = () => redus ? Math.round(pt) : pt;
+function stingere() { for (const e of pl ? [sticla, rama, titlu] : [canvas, rezerva, motto, umbre]) e.animate([{ opacity: 0, offset: 0 }], 240); if (pl) canvas.animate([{ opacity: 0 }, { opacity: 0 }], 240); }
+
 /* Un singur pas pentru tot: cât desenează fata, pasul vine chiar înaintea cadrului ei, deci sticla și ce e în ea nu se despart. */
 function pas(dt) {
   dt = clamp(dt || 0, 0, .05); // primul cadru poate veni cu un ceas mai vechi decât pornirea; un timp negativ ar bloca intro-ul
   if (!FIX) {
     if (tc >= 0 && tc < FINAL) tc = Math.min(FINAL, tc + dt * ritm); if (aprins >= 0) aprins += dt; else if (tf >= 0) tf = Math.min(FINAL, tf + dt * ritm);
     if (!incheiat && tc >= FINAL) { memorie.pune('prodius-intro', '1'); if (tastat) scrie.focus(); if (f && (aprins >= .8 || tf >= FINAL)) { incheiat = true; introLa(FINAL); f.stareFinala(); f.U.uSpate.value = 1; f.leagan(!inauntru); } }
-    pl += (pt - pl) * (1 - Math.exp(-dt * 8)); if (Math.abs(pt - pl) < .0004) pl = pt;
+    if (redus) { if (pl !== tintaLui()) { pl = tintaLui(); stingere(); } } else { pl += (pt - pl) * (1 - Math.exp(-dt * 8)); if (Math.abs(pt - pl) < .0004) pl = pt; }
   }
-  arataTot(); const inca = vizor.clipa(dt); return inca || pl !== pt || (tc >= 0 && tc < FINAL) || (!f && aprins >= 0 && aprins < .8); // intro-ul se duce până la capăt și cu fata în pauză (când vii direct la formular), altfel „Sari peste intro” rămâne agățat
+  arataTot(); const inca = vizor.clipa(dt); return inca || pl !== tintaLui() || (tc >= 0 && tc < FINAL) || (!f && aprins >= 0 && aprins < .8); // intro-ul se duce până la capăt și cu fata în pauză (când vii direct la formular), altfel „Sari peste intro” rămâne agățat
 }
 let inainte = 0, merge = false; const dinFata = () => f && !f.__pauza;
 function bucla(t) { const dt = (t - inainte) / 1000; inainte = t; if (dinFata()) { merge = false; return; } const inca = pas(dt); odihna(); inca && !dinFata() ? requestAnimationFrame(bucla) : merge = false; }
@@ -162,7 +166,7 @@ if (ECRANUL()) vizor.arata(ECRANUL()); function ECRANUL() { return ['#clienti', 
 await limba(Q.get('limba') || memorie.ia('prodius-limba') || 'ro', { potriveste, animat: false }); aseaza(); radacina.classList.remove('asteapta'); if (!FIX && ECRANUL()) { sarit = true; tc = FINAL; cerePoza(); scrollTo(0, cursa()); }
 if (!FIX && location.hash === '#contact') { sarit = true; tc = FINAL; cerePoza(); if (scrollY < cursa() + H * .5) scrollTo(0, cursa() + H); }
 jos = scrollY > cursa() + 2; if (scrollY < cursa() * .85) punePrag(true); pornita = true; linisteste(); // până aici browserul a dus singur pagina la #contact, iar noi încă nu știam unde e ce
-if (scrollY > 2) { pt = pl = clamp(scrollY / cursa() / .97); } const cald = FIX || pl > 0 ? null : incalzeste(); porneste();
+if (scrollY > 2) { pt = clamp(scrollY / cursa() / .97); pl = tintaLui(); } const cald = FIX || pl > 0 ? null : incalzeste(); porneste();
 const lent = setTimeout(() => { if (cuIntro && !FIX && tc < 0) { sarit = true; cerePoza(); tc = 0; ritm = 1.5; porneste(); } }, 3000); // internet lent: numele și motoul nu așteaptă modelul, iar fata apare din poză
 try {
   { const g = document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: true }); const nume = g && g.getParameter(g.getExtension('WEBGL_debug_renderer_info')?.UNMASKED_RENDERER_WEBGL ?? g.RENDERER); if (!g || /swiftshader|llvmpipe|softpipe|software|basic render/i.test(nume)) throw new Error('Fără placă video: rămâne poza.'); g.getExtension('WEBGL_lose_context')?.loseContext(); } // altfel procesorul ar desena singur fiecare pixel
