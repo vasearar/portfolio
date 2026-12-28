@@ -57,7 +57,7 @@ let pornita = false; function termina() { if (!pornita) return; if (!jos && !cal
 /* Sub vizor vin formularul și subsolul. O mișcare lungă de scroll se oprește întâi în vizor, din orice parte vine; abia următoarea trece mai departe.
    De sus: cât vii, scena stă lipită peste tot ce e dedesubt (clasa „prag”; înălțimea paginii nu se schimbă). De jos: vizorul nu se închide până nu se liniștește scroll-ul (tine).
    Bara de scroll, tastele Home și End, linkurile și căutarea în pagină trec direct. */
-let prag = false, tine = false, jos = false, liber = false, gest = -1e4, prinsLa = 0, crestatura = 0, trepte = 0, cat = 0, josLa = -1e4; const dedesubt = $('#sub');
+let prag = false, tine = false, jos = false, liber = false, gest = -1e4, prinsLa = 0, crestatura = 0, rotita = 0, trepte = 0, rare = 0, cat = 0, josLa = -1e4; const dedesubt = $('#sub');
 const masoaraSub = () => radacina.style.setProperty('--sub', dedesubt.offsetHeight + 'px'), punePrag = v => { if (v !== prag && !FIX) { if (v) masoaraSub(); prag = v; radacina.classList.toggle('prag', v); } }, prins = () => tine || (prag && scrollY > cursa() * .97);
 function lasa() { if (!prins()) return false; const c = cursa(); tine = false; josLa = -1e4; punePrag(false); if (Math.abs(scrollY - c) > 1) scrollTo(0, c); return true; }
 function pragul() {
@@ -68,8 +68,8 @@ function pragul() {
   if (!prins()) prinsLa = 0; else if (!prinsLa) prinsLa = performance.now(); radacina.classList.toggle('fara-salt', tine || (prag && y > c * .3));
 }
 const alCui = gesturi(); addEventListener('wheel', e => { if (!e.deltaY) return; gest = performance.now(); liber = false; pragul(); // aici, nu doar la scroll: mișcarea ajunge înaintea lui, iar primul pas poate sări tot drumul
-  const t = e.timeStamp, inceput = alCui(t, e.deltaY), n = e.wheelDeltaY / 120, c = n && n % 1 === 0 ? Math.abs(e.deltaY / n) : 0; trepte = c > 40 && c === crestatura ? trepte + 1 : 0; crestatura = c; if (!prins()) return; // trepte: rotiță de mouse, cu pași mereu egali (pe un trackpad de Mac pasul iese mereu 40)
-  const inapoi = e.deltaY < 0 !== tine; if (inceput > prinsLa ? inapoi || t - prinsLa > 450 : trepte > 1 && t - prinsLa > 450) lasa(); else linisteste(220); }, { passive: true }); // cine te-a adus în vizor se stinge aici; doar un gest început după aceea te duce mai departe, iar cel care întoarce drumul, imediat
+  const t = e.timeStamp, inceput = alCui(t, e.deltaY), n = e.wheelDeltaY / 120, d = Math.abs(e.deltaY), intreg = n && n % 1 === 0 && d / Math.abs(n) > 40, c = intreg ? d / Math.abs(n) : d, egal = c >= 4 && c === crestatura; trepte = egal ? trepte + 1 : 0; rare = egal && t - rotita > 60 ? rare + 1 : 0; crestatura = c; rotita = t; const roata = rare > 1 || trepte > (intreg ? 1 : c >= 20 ? 5 : 1e9); if (!prins()) return; // roata: mouse cu trepte, pași perfect egali: întregi (pe un trackpad de Mac ies mereu 40), rari sau mari și mulți la rând; în coada unei inerții se repetă doar pașii mici
+  const inapoi = e.deltaY < 0 !== tine; if (inceput > prinsLa ? inapoi || t - prinsLa > 450 : roata && t - prinsLa > 450) lasa(); else linisteste(220); }, { passive: true }); // cine te-a adus în vizor se stinge aici; doar un gest început după aceea te duce mai departe, iar cel care întoarce drumul, imediat
 addEventListener('touchmove', () => { gest = performance.now(); liber = false; }, { passive: true });
 addEventListener('keydown', e => { if (e.target.closest?.('input,textarea')) return; const k = e.metaKey && { ArrowUp: 'Home', ArrowDown: 'End' }[e.key] || e.key; if (k === 'Home' || k === 'End') { liber = true; punePrag(false); } else if (/^( |Page|Arrow[UD])/.test(k)) { gest = performance.now(); liber = false; } });
 dedesubt.addEventListener('focusin', () => { liber = true; punePrag(false); });
