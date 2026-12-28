@@ -7,7 +7,7 @@ const panza = (w, h) => Object.assign(document.createElement('canvas'), { width:
 let samanta = 7; const zar = () => (samanta = (samanta * 16807) % 2147483647) / 2147483647;
 
 /* Imaginile desenate aici intră în CSS printr-o adresă scurtă (blob), nu cu tot conținutul lor scris în ea: altfel browserul recitește sute de mii de litere la fiecare schimbare de stil. */
-const adresa = c => URL.createObjectURL(new Blob([Uint8Array.from(atob(c.toDataURL().split(',')[1]), x => x.charCodeAt(0))], { type: 'image/png' }));
+export const adresa = c => URL.createObjectURL(new Blob([Uint8Array.from(atob(c.toDataURL().split(',')[1]), x => x.charCodeAt(0))], { type: 'image/png' }));
 /* Firul metalului periat: dungi lungi și slabe, nu grăunte. */
 export const fir = (() => { const w = 700, h = 260, c = panza(w, h), x = c.getContext('2d'), d = x.createImageData(w, h); for (let j = 0; j < h; j++) { const baza = (zar() - .5) * 26; let v = 0; for (let i = 0; i < w; i++) { v = v * .985 + (zar() - .5) * 2.4; const q = clamp(128 + baza + v * Math.sin(Math.PI * i / w) + (zar() - .5) * 5, 0, 255), k = (j * w + i) * 4; d.data[k] = d.data[k + 1] = d.data[k + 2] = q; d.data[k + 3] = 255; } } x.putImageData(d, 0, 0); document.documentElement.style.setProperty('--fir', `url(${adresa(c)})`); return c; })();
 
