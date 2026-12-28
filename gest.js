@@ -6,7 +6,7 @@ export function gesturi() {
   const nou = t => { inceput = laVarf = laFund = t; invers = v1 = varf = fund = trepte = 0; urma = [[t, 0]]; };
   const vezi = (t, d) => { // o mișcare încheiată
     const g = t - urma.at(-1)[0]; if (g > 90 && d / g < v1 * .4) return nou(t);
-    urma.push([t, d]); while (urma.length > 2 && t - urma[1][0] >= 50) urma.shift(); // viteza pe ultimele 50 ms: un singur eveniment poate veni ciuntit sau cu ceasul strâmb
+    urma.push([t, d]); while (urma.length > 2 && t - urma[1][0] >= 80) urma.shift(); // viteza pe ultimele 80 ms: un singur eveniment poate veni ciuntit sau cu ceasul strâmb
     const v = urma.reduce((a, x, i) => a + (i && x[1]), 0) / Math.max(24, t - urma[0][0]), cazut = fund < varf * .5 || (fund < varf * .85 && laFund - laVarf > 80);
     if (v <= fund) { fund = v; laFund = t; trepte = 0; } else if (v > v1 * 1.06) trepte++;
     if (cazut && trepte > 1 && v > fund * 2.2 && v > .35) { inceput = laFund; varf = fund = v; laVarf = laFund = t; trepte = 0; }
