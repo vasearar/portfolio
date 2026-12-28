@@ -8,7 +8,7 @@ import { lipeste, primeste } from './contact.js';
 import { gesturi } from './gest.js';
 import './subsol.js';
 const Q = new URLSearchParams(location.search), $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], radacina = document.documentElement;
-const drum = $('#drum'), scena = $('#scena'), canvas = $('#fata'), sari = $('#sari'), scrie = $('#scrie'), motto = $('.motto'), h1 = $('h1'), sub = $('.motto p'), bara = $('.progres'), sticla = $('#vizor'), incapere = $('.incapere'), albastru = $('.adanc'), titlu = $('.placa'), rama = $('.rama'), umbre = $('.umbre'), umbraSus = $('.umbra-sus'), rezerva = $('.rezerva'), poza = $('.rezerva img');
+const drum = $('#drum'), scena = $('#scena'), canvas = $('#fata'), sari = $('#sari'), scrie = $('#scrie'), motto = $('.motto'), h1 = $('h1'), sub = $('.motto p'), bara = $('.progres'), sticla = $('#vizor'), incapere = $('.incapere'), albastru = $('.adanc'), titlu = $('.placa'), rama = $('.rama'), umbre = $('.umbre'), umbraSus = $('.umbra-sus'), umbraJos = $('.umbra-jos'), rezerva = $('.rezerva'), poza = $('.rezerva img');
 const litere = $$('h1 b'), nume = $('.nume b'), usoare = [...$$('nav a'), ...$$('.limbi button')];
 const redus = matchMedia('(prefers-reduced-motion: reduce)').matches, FIX = Q.has('t') || Q.has('p'), cuIntro = Q.has('t') || (!FIX && !redus && (Q.has('intro') || !memorie.ia('prodius-intro')));
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lin = (a, b, x) => clamp((x - a) / (b - a)), lerp = (a, b, k) => a + (b - a) * k, moale = x => x * x * (3 - 2 * x), ferm = x => 1 - (1 - x) ** 4;
@@ -79,7 +79,7 @@ for (const a of $$('a[href="#contact"]')) a.onclick = e => { e.preventDefault();
 
 function intrarea(p) { // tot ce ține de apropiere, la un loc
   const c = drumul(p), afara = moale(lin(0, .3, p)); if (f) camera(c);
-  if (tc >= FINAL) { moto(1 - afara, 1 - lin(0, .35, afara)); sub.style.clipPath = afara > 0 ? `inset(-10% ${afara * 104}% -20% 0)` : ''; } motto.style.visibility = p > .34 ? 'hidden' : ''; umbre.style.opacity = tc < FINAL ? crom(tc) : 1 - moale(lin(.05, .5, p)); umbraSus.style.opacity = tc < FINAL ? crom(tc) : 1 - moale(lin(.88, 1, p)); umbraSus.style.transform = `scaleY(${1 + 1.1 * moale(lin(.05, .4, p))})`;
+  if (tc >= FINAL) { moto(1 - afara, 1 - lin(0, .35, afara)); sub.style.clipPath = afara > 0 ? `inset(-10% ${afara * 104}% -20% 0)` : ''; } motto.style.visibility = p > .34 ? 'hidden' : ''; umbre.style.opacity = tc < FINAL ? crom(tc) : 1 - moale(lin(.05, .5, p)); umbraSus.style.opacity = tc < FINAL ? crom(tc) : 1 - moale(lin(.88, 1, p)); if (ingust) umbraJos.style.opacity = moale(lin(.05, .4, p)) * (1 - moale(lin(.8, 1, p))); umbraSus.style.transform = `scaleY(${1 + 1.1 * moale(lin(.05, .4, p))})`;
   sticla.style.visibility = p > .004 ? 'visible' : 'hidden'; albastru.style.opacity = moale(lin(.02, .4, p)); incapere.style.opacity = moale(lin(.05, .46, p)); incapere.style.transform = `translate3d(0,${(c.y - H / 2).toFixed(2)}px,0) scale(${c.s.toFixed(5)})`;
   if (f) { sticla.style.clipPath = p > .004 && p < .965 ? `path("${taietura()}")` : ''; sticla.style.opacity = 1; } else { sticla.style.clipPath = ''; sticla.style.opacity = moale(lin(.35, .8, p)); }
   const r = moale(lin(.80, 1, p)); rama.style.visibility = r > 0 ? 'visible' : 'hidden'; rama.style.opacity = Math.min(1, r * 1.6); rama.style.transform = r < 1 ? `scale(${lerp(1.3, 1, r)})` : ''; for (const k of ['visibility', 'opacity', 'transform']) titlu.style[k] = rama.style[k];
