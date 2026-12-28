@@ -52,3 +52,16 @@ const FORMULAR = {
     gTelPrefix: 'Не узнаю начало номера. Если он из другой страны, поможет + и код страны.', gTelFals: 'Похоже на пробный номер. С настоящим я смогу вас найти.', gTemporar: 'Это временный адрес, он скоро исчезнет. Может, есть постоянный?' },
 };
 for (const l in FORMULAR) for (const k in FORMULAR[l]) TEXTE[l][k] = legat(FORMULAR[l][k]);
+/* Jucăria din subsol (j), contorul (k) și biletul de după câștig (p). {n}, {r}, {c} se completează pe loc. Pe ecranul jucăriei încap 12–13 semne; ce e mai lung se arată pe bucăți. */
+const JOC = {
+  ro: { jTitlu: 'O partidă cu site-ul', jInvita: 'Jucăm X și 0?', jRand: 'Rândul tău', jGandesc: 'Mă gândesc…', jCastig: 'Ai câștigat!', jEgal: 'Egal!', jDinNou: 'Încă o dată?', jPune: 'Pune X', jNou: 'Joc nou', jLiber: 'Rândul {r}, coloana {c}: liber', jAlTau: 'Rândul {r}, coloana {c}: X', jAlSau: 'Rândul {r}, coloana {c}: 0',
+    kCat: 'Ești al {n}-lea om aici.', kPrimul: 'Ești primul om aici.', kPa: 'Mulțumesc că ai trecut.',
+    pTitlu: 'Frumos jucat!', pText: 'M-ai învins, așa că nici la socoteală n-o să mă țin prea tare. Dacă vrei, vorbim.', pNume: 'Numele, dacă vrei', pContact: 'Telefon sau e-mail', pTrimite: 'Trimite', pNu: 'Poate altă dată', pGata: 'A ajuns. Țin minte cine a câștigat.', pBilet: 'Biletul tău' },
+  en: { jTitlu: 'A game with the site', jInvita: 'Tic-tac-toe?', jRand: 'Your move', jGandesc: 'Thinking…', jCastig: 'You won!', jEgal: 'A draw!', jDinNou: 'One more?', jPune: 'Place X', jNou: 'New game', jLiber: 'Row {r}, column {c}: empty', jAlTau: 'Row {r}, column {c}: X', jAlSau: 'Row {r}, column {c}: O',
+    kCat: 'You’re visitor no. {n}.', kPrimul: 'You’re visitor no. 1.', kPa: 'Thanks for stopping by.',
+    pTitlu: 'Nicely played!', pText: 'You beat me, so I doubt I’ll put up much of a fight over the numbers either. I’d be glad to talk.', pNume: 'Your name, if you like', pContact: 'Phone or e-mail', pTrimite: 'Send', pNu: 'Maybe another time', pGata: 'Got it. I’ll remember who won.', pBilet: 'Your ticket' },
+  ru: { jTitlu: 'Партия с сайтом', jInvita: 'Сыграем?', jRand: 'Ваш ход', jGandesc: 'Думаю…', jCastig: 'Вы выиграли!', jEgal: 'Ничья!', jDinNou: 'Ещё раз?', jPune: 'Поставить крестик', jNou: 'Новая игра', jLiber: 'Ряд {r}, столбец {c}: пусто', jAlTau: 'Ряд {r}, столбец {c}: крестик', jAlSau: 'Ряд {r}, столбец {c}: нолик',
+    kCat: 'Вы {n}-й гость на этом сайте.', kPrimul: 'Вы первый гость на этом сайте.', kPa: 'Спасибо, что заглянули.',
+    pTitlu: 'Красивая игра!', pText: 'Вы меня обыграли, так что и при подсчёте я вряд ли буду упорствовать. Если захотите, поговорим.', pNume: 'Имя, если хотите', pContact: 'Телефон или e-mail', pTrimite: 'Отправить', pNu: 'Может, в другой раз', pGata: 'Дошло. Я запомню, кто выиграл.', pBilet: 'Ваш билет' },
+};
+for (const l in JOC) for (const k in JOC[l]) TEXTE[l][k] = legat(JOC[l][k]);
