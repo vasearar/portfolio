@@ -167,7 +167,7 @@ for (const a of $$('.nume, a[data-sus]')) a.onclick = e => { e.preventDefault();
 addEventListener('keydown', e => { if (!inauntru || jos) return; if (e.key === 'ArrowLeft') vizor.vecin(-1); if (e.key === 'ArrowRight') vizor.vecin(1); if (e.key === 'Escape') mergi(0, 1700); });
 for (const b of $$('[data-limba]')) b.onclick = () => limba(b.dataset.limba, { potriveste, animat: tc >= FINAL });
 sari.onclick = () => { if (sarit || tc >= FINAL) return; sarit = true; cerePoza(); if (tc < 0) tc = 2.0; ritm = Math.max(1, (FINAL - tc) / .8); porneste(); }; // merge și cât se încarcă
-addEventListener('resize', () => { const u = cat, inVizor = pt >= .996, w = W, h = H; W = 0; aseaza(); if (inVizor && (w !== W || h !== H)) scrollTo(0, cursa() + H * Math.min(1, u) + Math.max(0, u - 1) * (dedesubt.offsetHeight - H)); }); // telefonul întors: rămâi unde erai
+addEventListener('resize', () => { const u = cat, inVizor = pt >= .996, w = W, h = H; W = 0; aseaza(); if (!inVizor || (w === W && h === H)) return; const laLoc = () => scrollTo(0, cursa() + H * Math.min(1, u) + Math.max(0, u - 1) * (dedesubt.offsetHeight - H)); laLoc(); requestAnimationFrame(() => requestAnimationFrame(() => calator || laLoc())); }); // telefonul întors: rămâi unde erai; un cadru-două ecranul e încă micșorat și browserul nu te lasă până jos de tot, deci încă o dată
  document.addEventListener('visibilitychange', () => { odihna(); porneste(); });
 
 /* Pornirea */
@@ -176,7 +176,7 @@ if (!cuIntro) { tc = FINAL; cerePoza(); } if (FIX) { tc = tf = Q.has('t') ? +Q.g
 if (ECRANUL()) vizor.arata(ECRANUL()); function ECRANUL() { return ['#clienti', '#atelier', '#joaca'].includes(location.hash) && location.hash.slice(1); }
 await limba(Q.get('limba') || memorie.ia('prodius-limba') || 'ro', { potriveste, animat: false }); aseaza(); radacina.classList.remove('asteapta'); if (!FIX && ECRANUL()) { sarit = true; tc = FINAL; cerePoza(); scrollTo(0, cursa()); }
 if (!FIX && location.hash === '#contact') { sarit = true; tc = FINAL; cerePoza(); if (scrollY < cursa() + H * .5) scrollTo(0, cursa() + H); }
-jos = scrollY > cursa() + 2; if (scrollY < cursa() * .85) punePrag(true); pornita = true; linisteste(); // până aici browserul a dus singur pagina la #contact, iar noi încă nu știam unde e ce
+pragul(); pornita = true; linisteste(); // până aici browserul a dus singur pagina la #contact, iar noi încă nu știam unde e ce; dacă nu mai vine niciun scroll, locul se află acum
 if (scrollY > 2) { pt = clamp(scrollY / cursa() / .97); pl = tintaLui(); } const cald = FIX || pl > 0 ? null : incalzeste(); porneste();
 const lent = setTimeout(() => { if (cuIntro && !FIX && tc < 0) { sarit = true; cerePoza(); tc = 0; ritm = 1.5; porneste(); } }, 3000); // internet lent: numele și motoul nu așteaptă modelul, iar fata apare din poză
 try {
