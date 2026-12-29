@@ -61,7 +61,8 @@ export function jucarie(e) {
   /* Zonele de apăsat ies din aceleași numere ca desenul: hotarul e mijlocul liniei desenate, iar căsuțele de la margine merg până la marginea ecranului. */
   { const { x, y, pas } = TABLA, st = x - 1.5, sus = y - 4, linie = (de, k) => de + k * pas - .5, s = casute[0].parentNode.style; s.left = st / LAT * 100 + '%'; s.top = sus / INALT * 100 + '%'; s.gridTemplate = `${linie(y, 1) - sus}fr ${pas}fr ${INALT - linie(y, 2)}fr/${linie(x, 1) - st}fr ${pas}fr ${LAT - linie(x, 2)}fr`; }
   function masura() {
-    const loc = lcd.parentNode.offsetWidth, d = Math.min(3, devicePixelRatio || 1), nk = Math.max(2, Math.floor(loc * 1.02 * d / LAT)); if (!loc || (nk === k && panza.__d === d)) return; k = nk; panza.__d = d; panza.width = LAT * k; panza.height = INALT * k; lcd.style.width = LAT * k / d + 'px'; lcd.style.height = INALT * k / d + 'px';
+    const loc = lcd.parentNode.offsetWidth, pas = d => Math.max(2, Math.floor(loc * 1.02 * d / LAT)); let d = Math.min(3, devicePixelRatio || 1), nk = pas(d); if (d < 2 && LAT * nk / d < loc * .9) { d = 2; nk = pas(d); } // pe ecranele simple un pas întreg poate lăsa o margine goală lată: atunci merge și jumătatea de pas
+    if (!loc || (nk === k && panza.__d === d)) return; k = nk; panza.__d = d; panza.width = LAT * k; panza.height = INALT * k; lcd.style.width = LAT * k / d + 'px'; lcd.style.height = INALT * k / d + 'px';
     masca = Object.assign(document.createElement('canvas'), { width: panza.width, height: panza.height }); veche = Object.assign(document.createElement('canvas'), { width: panza.width, height: panza.height }); fundal.width = panza.width; fundal.height = panza.height;
     const f = fundal.getContext('2d'); f.fillStyle = 'rgba(20,34,46,.045)'; const g = Math.max(1, Math.round(k * .12)); for (let a = 0; a < LAT; a++) for (let b = 0; b < INALT; b++) f.fillRect(a * k, b * k, k - g, k - g); tipar = ''; deseneaza(); // punctele stinse se ghicesc
   }

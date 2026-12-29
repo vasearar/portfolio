@@ -26,16 +26,16 @@ export function bilet(e, jocNou) {
   /* Deschis e o fereastră: restul paginii nu primește nici tastele, nici mouse-ul. */
   let deschis = false, inapoi = null, ultimul = null; const restul = () => document.querySelectorAll('#drum,#contact,.sb-cine,.ct,.sb-jos,.jc-tabla,.jc-taste,.bl-colt');
   /* Biletul întreg pe ecran. Când tastatura telefonului e deschisă, contează doar câmpul în care scrii. */
-  let ridicat = 0, pana = 0; const coboara = () => { ridicat = 0; b.style.translate = ''; };
+  let ridicat = 0, pana = 0, tastatura = false; const coboara = () => { ridicat = 0; b.style.translate = ''; };
   function incape() {
     if (!deschis) return; pana = performance.now() + 1200;
     const v = visualViewport, inalt = v ? v.height * v.scale : innerHeight, camp = document.activeElement, sus = v?.offsetTop || 0; let lipsa;
-    if (inalt < innerHeight * .8 && camp?.matches('.bl input')) { const r = camp.parentElement.getBoundingClientRect(), jos = camp === contact && gres.firstChild ? Math.max(r.bottom, gres.getBoundingClientRect().bottom) : r.bottom; lipsa = Math.min(r.top - sus - 10, Math.max(jos - sus - v.height + 14, Math.min(0, r.top - sus - 10)));
+    if (tastatura = inalt < innerHeight * .8 && !!camp?.matches('.bl input')) { const r = camp.parentElement.getBoundingClientRect(), jos = camp === contact && gres.firstChild ? Math.max(r.bottom, gres.getBoundingClientRect().bottom) : r.bottom; lipsa = Math.min(r.top - sus - 10, Math.max(jos - sus - v.height + 14, Math.min(0, r.top - sus - 10)));
       const loc = Math.max(0, document.documentElement.scrollHeight - innerHeight - scrollY); if (lipsa > loc) { ridicat += lipsa - loc; b.style.translate = `0 ${-ridicat}px`; lipsa = loc; } } // pagina s-a terminat: urcă biletul
     else { coboara(); const y0 = e.getBoundingClientRect().top + b.offsetTop; lipsa = y0 < 16 ? y0 - 16 : Math.max(0, Math.min(y0 - 16, y0 + b.offsetHeight - innerHeight + 16)); }
     if (Math.abs(lipsa) > 4) scrollBy({ top: lipsa, behavior: redus ? 'auto' : 'smooth' });
   }
-  visualViewport?.addEventListener('resize', () => { if (deschis && (ridicat || document.activeElement?.matches('.bl input'))) incape(); });
+  visualViewport?.addEventListener('resize', () => { if (deschis && (tastatura || document.activeElement?.matches('.bl input'))) incape(); });
   /* Închis, biletul stă micșorat în spatele oului, oricât de lung ar fi: colțurile lui rămân într-un cerc de .74 din jumătatea oului, deci nu ies nici când jucăria e luată în mână. */
   function ascunde() { const c = e.querySelector('.jc-corp'), u = c.offsetWidth / 2.08, w = b.offsetWidth, h = b.offsetHeight; b.style.setProperty('--ascuns', `translate(${(c.offsetLeft + c.offsetWidth / 2 - b.offsetLeft - w / 2).toFixed(1)}px,${(c.offsetTop + c.offsetHeight / 2 - b.offsetTop - h / 2).toFixed(1)}px) scale(${Math.min(1, 1.48 * u / Math.hypot(w, h)).toFixed(4)})`); }
   function deschide() {
