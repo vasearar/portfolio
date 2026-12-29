@@ -35,8 +35,8 @@ export function bilet(e, jocNou) {
     if (Math.abs(lipsa) > 4) scrollBy({ top: lipsa, behavior: redus ? 'auto' : 'smooth' });
   }
   visualViewport?.addEventListener('resize', () => { if (deschis && (ridicat || document.activeElement?.matches('.bl input'))) incape(); });
-  /* Închis, biletul stă micșorat fix în spatele corpului, oricât de lung ar fi: nu iese nimic pe lângă jucărie (.585 și .86 − .28·raport: cel mai mare dreptunghi care încape în corp). */
-  function ascunde() { const c = e.querySelector('.jc-corp'), t = c.offsetWidth, w = b.offsetWidth, h = b.offsetHeight; b.style.setProperty('--ascuns', `translate(${(c.offsetLeft + t / 2 - b.offsetLeft - w / 2).toFixed(1)}px,${(c.offsetTop + c.offsetHeight * .585 - b.offsetTop - h / 2).toFixed(1)}px) scale(${Math.min(1, (.86 - .28 * h / w) * t / w).toFixed(4)})`); }
+  /* Închis, biletul stă micșorat în spatele oului, oricât de lung ar fi: colțurile lui rămân într-un cerc de .74 din jumătatea oului, deci nu ies nici când jucăria e luată în mână. */
+  function ascunde() { const c = e.querySelector('.jc-corp'), u = c.offsetWidth / 2.08, w = b.offsetWidth, h = b.offsetHeight; b.style.setProperty('--ascuns', `translate(${(c.offsetLeft + c.offsetWidth / 2 - b.offsetLeft - w / 2).toFixed(1)}px,${(c.offsetTop + c.offsetHeight / 2 - b.offsetTop - h / 2).toFixed(1)}px) scale(${Math.min(1, 1.48 * u / Math.hypot(w, h)).toFixed(4)})`); }
   function deschide() {
     if (deschis) return; deschis = true; inapoi = document.activeElement; if (ultimul) $('.bl-partida').innerHTML = partida(...ultimul); for (const r of restul()) r.inert = true; b.inert = false; b.style.transition = 'none'; ascunde(); b.offsetWidth; b.style.transition = ''; e.classList.add('bl-deschis');
     incape();
