@@ -1,6 +1,6 @@
 /* Sub vizor: placa de metal, formularul de contact. Subsolul are foaia lui, subsol.css. */
 html{overflow-anchor:none}
-.sub{position:relative}
+.sub{position:relative;isolation:isolate} /* straturile din formular și din subsol rămân ale lor: altfel bila, jucăria și rândul de jos ies peste scena lipită deasupra, la scroll rapid */
 /* Cât vii de sus, scena rămâne lipită peste tot ce e dedesubt, ca o mișcare lungă de scroll să se oprească în vizor (vezi pagina.js). */
 .prag .drum{z-index:1;height:calc(250svh + var(--sub,0px));background:var(--negru)}
 .prag .sub{margin-top:calc(var(--sub,0px)*-1)}

@@ -7,7 +7,9 @@
 <meta name="description" content="Fac site-uri, mesaj și imagine pentru firme.">
 <meta name="theme-color" content="#070708">
 <link rel="icon" href="favicon.ico" sizes="any">
-<script>try{if(/[?&]intro/.test(location.search)||!localStorage.getItem("prodius-intro")&&!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("asteapta")}catch(e){}</script>
+<script>/* Intro-ul: la fiecare deschidere de sus a paginii. Nu când vii direct la o secțiune sau reîncarci pagina din mijlocul ei. pagina.js citește clasa asta. */
+(function(q,h){function c(s,k){try{return window[s].getItem(k)}catch(e){}}var n=(performance.getEntriesByType("navigation")[0]||{}).type;
+if(!matchMedia("(prefers-reduced-motion: reduce)").matches&&!/[?&][tp]=/.test(q)&&(/[?&]intro/.test(q)||!h&&c("localStorage","prodius-intro")!=="fara"&&(n==="navigate"||!c("sessionStorage","prodius-loc"))))document.documentElement.classList.add("asteapta")})(location.search,location.hash)</script>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tektur:wdth,wght@75..100,400..700&display=swap">
 <link rel="stylesheet" href="stil.css">

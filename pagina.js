@@ -1,6 +1,6 @@
 /* Prima pagină. Sus e fata, pe tot ecranul. La scroll camera se apropie, sticla vizierei se luminează, se văd aparatele dinăuntru, apoi intri.
-   Intro-ul e doar la prima vizită: fata, numele și motoul se desenează deodată, apoi un val de crom le umple.
-   Pentru verificări: ?intro îl reia, ?t=3 îl oprește la secunda 3, ?p=0.5 oprește intrarea în vizor la jumătate. */
+   Intro-ul e la fiecare deschidere a paginii (index.html hotărăște, prin clasa „asteapta”); scroll-ul sau „Sari peste intro” îl grăbesc. Fata, numele și motoul se desenează deodată, apoi un val de crom le umple.
+   Pentru verificări: ?intro îl pornește oricum, prodius-intro = fara în localStorage îl oprește, ?t=3 îl oprește la secunda 3, ?p=0.5 oprește intrarea în vizor la jumătate. */
 import { limba, memorie, acum } from './limbi.js';
 import * as vizor from './vizor.js';
 import { TEXTE, FEL, CEL_MULT } from './texte.js';
@@ -10,7 +10,7 @@ import './subsol.js';
 const Q = new URLSearchParams(location.search), $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], radacina = document.documentElement;
 const drum = $('#drum'), scena = $('#scena'), canvas = $('#fata'), sari = $('#sari'), scrie = $('#scrie'), motto = $('.motto'), h1 = $('h1'), sub = $('.motto p'), bara = $('.progres'), sticla = $('#vizor'), incapere = $('.incapere'), albastru = $('.adanc'), titlu = $('.placa'), rama = $('.rama'), umbre = $('.umbre'), umbraSus = $('.umbra-sus'), umbraJos = $('.umbra-jos'), rezerva = $('.rezerva'), poza = $('.rezerva img');
 const litere = $$('h1 b'), nume = $('.nume b'), usoare = [...$$('nav a'), ...$$('.limbi button')];
-const redus = matchMedia('(prefers-reduced-motion: reduce)').matches, FIX = Q.has('t') || Q.has('p'), cuIntro = Q.has('t') || (!FIX && !redus && (Q.has('intro') || !memorie.ia('prodius-intro')));
+const redus = matchMedia('(prefers-reduced-motion: reduce)').matches, FIX = Q.has('t') || Q.has('p'), cuIntro = Q.has('t') || (!FIX && radacina.classList.contains('asteapta'));
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lin = (a, b, x) => clamp((x - a) / (b - a)), lerp = (a, b, k) => a + (b - a) * k, moale = x => x * x * (3 - 2 * x), ferm = x => 1 - (1 - x) ** 4;
 
 /* Mărimi. Fata stă în mijloc și ocupă tot ecranul; textul stă pe întunericul din jurul ei. */
@@ -136,7 +136,7 @@ function pas(dt) {
   dt = clamp(dt || 0, 0, .05); // primul cadru poate veni cu un ceas mai vechi decât pornirea; un timp negativ ar bloca intro-ul
   if (!FIX) {
     if (tc >= 0 && tc < FINAL) tc = Math.min(FINAL, tc + dt * ritm); if (aprins >= 0) aprins += dt; else if (tf >= 0) tf = Math.min(FINAL, tf + dt * ritm);
-    if (!incheiat && tc >= FINAL) { memorie.pune('prodius-intro', '1'); if (f && (aprins >= .8 || tf >= FINAL)) { incheiat = true; introLa(FINAL); f.stareFinala(); f.U.uSpate.value = 1; f.leagan(!inauntru); } }
+    if (!incheiat && tc >= FINAL) { history.scrollRestoration = 'auto'; if (f && (aprins >= .8 || tf >= FINAL)) { incheiat = true; introLa(FINAL); f.stareFinala(); f.U.uSpate.value = 1; f.leagan(!inauntru); } }
     if (redus) { if (pl !== tintaLui()) { pl = tintaLui(); stingere(); } } else { pl += (pt - pl) * (1 - Math.exp(-dt * 8)); if (Math.abs(pt - pl) < .0004) pl = pt; }
   }
   arataTot(); const inca = vizor.clipa(dt); return inca || pl !== tintaLui() || (tc >= 0 && tc < FINAL) || (!f && aprins >= 0 && aprins < .8); // intro-ul se duce până la capăt și cu fata în pauză (când vii direct la formular), altfel „Sari peste intro” rămâne agățat
@@ -171,6 +171,7 @@ addEventListener('resize', () => { const u = cat, inVizor = pt >= .996, w = W, h
  document.addEventListener('visibilitychange', () => { odihna(); porneste(); });
 
 /* Pornirea */
+addEventListener('pagehide', () => { try { sessionStorage.setItem('prodius-loc', scrollY > 2 ? '1' : ''); } catch { /* fereastră privată */ } }); // la reîncărcare din mijlocul paginii rămâi acolo, fără intro
 const masoaraIncaperea = () => { const e = $('.ecrane'); incapere.__w = Math.min(innerWidth, 2.05 * parseFloat(getComputedStyle(e).getPropertyValue('width'))) || innerWidth; incapere.__h = parseFloat(getComputedStyle(e).height) || innerHeight * .5; }; masoaraIncaperea(); addEventListener('resize', masoaraIncaperea);
 if (!cuIntro) { tc = FINAL; cerePoza(); } if (FIX) { tc = tf = Q.has('t') ? +Q.get('t') : FINAL; pl = pt = +(Q.get('p') || 0); } else if (cuIntro) { history.scrollRestoration = 'manual'; inIntro(!location.hash); }
 if (ECRANUL()) vizor.arata(ECRANUL()); function ECRANUL() { return ['#clienti', '#atelier', '#joaca'].includes(location.hash) && location.hash.slice(1); }
