@@ -70,7 +70,7 @@
 /* geamul: o dungă slabă de lumină, tăiată oblic */
 .jc-ecran::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(112deg,rgba(236,246,252,.20),rgba(236,246,252,.07) 34%,rgba(236,246,252,0) 34.3%)}
 /* Lumina din spatele ecranului: se aprinde când joci, ca la ceasurile din anii ’90 */
-.jc-lumina{position:absolute;inset:0;background:radial-gradient(ellipse 80% 85% at 50% 52%,#c4ecfb,#8ccbe6 62%,#67abcb);opacity:0;transition:opacity 1.4s}
+.jc-lumina{position:absolute;inset:0;background:radial-gradient(ellipse 80% 85% at 50% 52%,#c4ecfb,#8ccbe6 62%,#67abcb);opacity:0;will-change:opacity;transition:opacity 1.4s} /* strat al ei tot timpul: altfel se topește în ecran la jumătatea îndreptării și pierde un cadru */
 .jc-aprins .jc-lumina{opacity:.72;transition-duration:.18s}
 .jc-tabla{position:absolute;right:0;bottom:0;display:grid;pointer-events:auto} /* locul și împărțirea vin din jucarie.js, din numerele tablei desenate */
 .jc-tabla button{cursor:pointer;touch-action:manipulation}
