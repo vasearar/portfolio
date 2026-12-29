@@ -4,7 +4,7 @@
    Se joacă din cele trei butoane sau apăsând direct pe căsuțe. Regulile și felul în care joacă site-ul sunt în joc.js. */
 import { text } from './limbi.js';
 import { EU, SITE, NIVELE, linia, libere, alege } from './joc.js';
-import { LAT, INALT, foaie, scrie, bucati, tabla, fiinta } from './lcd.js';
+import { LAT, INALT, TABLA, foaie, scrie, bucati, tabla, fiinta } from './lcd.js';
 import { bilet } from './bilet.js';
 const redus = matchMedia('(prefers-reduced-motion: reduce)').matches, clamp = (x, a, b) => Math.min(b, Math.max(a, x)), CADRU = 165, zar = n => Math.floor(Math.random() * n);
 const eticheta = (k, tag) => `${tag} data-eticheta="${k}" aria-label="${text(k)}"`;
@@ -12,10 +12,10 @@ const SEMN = { inapoi: '<path d="M14.500 6l-6 6 6 6"/>', pune: '<circle cx="12" 
 const tasta = (fel, k) => `<button type="button" class="jc-tasta" data-fel="${fel}" ${eticheta(k, '')}><i></i><svg viewBox="0 0 24 24" aria-hidden="true">${SEMN[fel]}</svg></button>`;
 
 export function jucarie(e) {
-  e.innerHTML = `<div class="jc-corp"><div class="jc-ou"><div class="jc-lant"><img src="jucarie/lant.webp" width="508" height="1199" alt="" loading="lazy" decoding="async" draggable="false"></div>
+  e.innerHTML = `<div class="jc-corp"><div class="jc-loc"><div class="jc-ou"><div class="jc-lant"><img src="jucarie/lant.webp" width="508" height="1199" alt="" loading="lazy" decoding="async" draggable="false"></div>
       <img class="jc-umbra" src="jucarie/umbra.webp" width="290" height="320" alt="" loading="lazy" decoding="async"><img class="jc-poza" src="jucarie/ou.webp" srcset="jucarie/ou-mic.webp 720w, jucarie/ou.webp 1248w" sizes="(max-aspect-ratio:1/1) 380px, 40vw" width="1248" height="1404" alt="" loading="lazy" decoding="async" draggable="false">
       <div class="jc-ecran"><i class="jc-lumina"></i><div class="jc-lcd"><canvas aria-hidden="true"></canvas><div class="jc-tabla" role="group" ${eticheta('jTitlu', '')}>${'<button type="button" tabindex="-1"></button>'.repeat(9)}</div></div></div>
-      <div class="jc-taste">${tasta('inapoi', 'inainte')}${tasta('pune', 'jPune')}${tasta('urmator', 'dupa')}</div></div>
+      <div class="jc-taste">${tasta('inapoi', 'inainte')}${tasta('pune', 'jPune')}${tasta('urmator', 'dupa')}</div></div></div>
       <p class="jc-aude" role="status"></p></div>`;
   const panza = e.querySelector('canvas'), lcd = panza.parentNode, corp = e.querySelector('.jc-corp'), ou = e.querySelector('.jc-ou'), x = panza.getContext('2d'), casute = [...e.querySelectorAll('.jc-tabla button')], taste = Object.fromEntries([...e.querySelectorAll('.jc-tasta')].map(b => [b.dataset.fel, b])), aude = e.querySelector('.jc-aude'), bl = bilet(e, () => nou());
 
@@ -58,6 +58,8 @@ export function jucarie(e) {
 
   /* Desenul: punctele, umbra lor pe fundul ecranului și urma cadrului dinainte, că un LCD se stinge încet. */
   let k = 0, masca = null, veche = null, tipar = ''; const fundal = Object.assign(document.createElement('canvas'), { width: 1, height: 1 });
+  /* Zonele de apăsat ies din aceleași numere ca desenul: hotarul e mijlocul liniei desenate, iar căsuțele de la margine merg până la marginea ecranului. */
+  { const { x, y, pas } = TABLA, st = x - 1.5, sus = y - 4, linie = (de, k) => de + k * pas - .5, s = casute[0].parentNode.style; s.left = st / LAT * 100 + '%'; s.top = sus / INALT * 100 + '%'; s.gridTemplate = `${linie(y, 1) - sus}fr ${pas}fr ${INALT - linie(y, 2)}fr/${linie(x, 1) - st}fr ${pas}fr ${LAT - linie(x, 2)}fr`; }
   function masura() {
     const loc = lcd.parentNode.offsetWidth, d = Math.min(3, devicePixelRatio || 1), nk = Math.max(2, Math.floor(loc * 1.02 * d / LAT)); if (!loc || (nk === k && panza.__d === d)) return; k = nk; panza.__d = d; panza.width = LAT * k; panza.height = INALT * k; lcd.style.width = LAT * k / d + 'px'; lcd.style.height = INALT * k / d + 'px';
     masca = Object.assign(document.createElement('canvas'), { width: panza.width, height: panza.height }); veche = Object.assign(document.createElement('canvas'), { width: panza.width, height: panza.height }); fundal.width = panza.width; fundal.height = panza.height;
@@ -78,12 +80,12 @@ export function jucarie(e) {
   new IntersectionObserver(([v]) => { vizibil = v.isIntersecting; if (vizibil) { masura(); porneste(); } }, { rootMargin: '40px' }).observe(e); document.addEventListener('visibilitychange', porneste);
   new ResizeObserver(masura).observe(lcd.parentNode); new MutationObserver(() => { eticheteaza(); deseneaza(); }).observe(document.documentElement, { attributeFilter: ['lang'] });
 
-  /* În mână sau pe masă. Se îndreaptă în jurul locului apăsat (prins, măsurat de la mijlocul oului), ca a doua apăsare să nimerească același buton; pe ecrane înguste cât îi permite marginea. */
+  /* În mână sau pe masă. Se îndreaptă în jurul locului apăsat (prins, măsurat de la mijlocul oului), ca a doua apăsare să nimerească același buton; pe telefon marginea nu-i lasă loc, așa că acolo se îndreaptă doar când atingi tabla, iar cu butoanele joci pe masă. */
   let prins = null; const INCL = 15.5 * Math.PI / 180;
-  corp.addEventListener('pointerdown', v => { if (e.classList.contains('jc-mana')) return; const r = corp.getBoundingClientRect(); prins = [v.clientX - r.left - r.width / 2, v.clientY - r.top - r.height / 2]; }, true);
+  corp.addEventListener('pointerdown', v => { if (e.classList.contains('jc-mana')) return; const r = corp.getBoundingClientRect(); prins = [v.clientX - r.left - r.width / 2, v.clientY - r.top - r.height / 2, !!v.target.closest('.jc-tasta')]; }, true);
   function mana() {
     const sus = !redus && e.classList.contains('jc-aprins') && stare !== 'invita' && !e.classList.contains('bl-deschis'); if (sus === e.classList.contains('jc-mana')) return;
-    if (sus) { const [a, b] = prins || [0, 0], c = Math.cos(INCL), s = Math.sin(INCL), u = corp.offsetWidth / 2.08, stanga = corp.getBoundingClientRect().left + corp.offsetWidth / 2 - u - 6; ou.style.setProperty('--dx', clamp(a - (a * c + b * s), -Math.max(0, stanga), u * .25).toFixed(1) + 'px'); ou.style.setProperty('--dy', clamp(b - (b * c - a * s), -u * .15, u * .15).toFixed(1) + 'px'); }
+    if (sus) { const [a, b, tasta] = prins || [0, 0], c = Math.cos(INCL), s = Math.sin(INCL), u = corp.offsetWidth / 2.08, stanga = corp.getBoundingClientRect().left + corp.offsetWidth / 2 - u - 6, x = a - (a * c + b * s), y = b - (b * c - a * s), dx = clamp(x, -Math.max(0, stanga), u * .25), dy = clamp(y, -u * .15, u * .15); if (tasta && Math.hypot(x - dx, y - dy) > 12) return; ou.style.setProperty('--dx', dx.toFixed(1) + 'px'); ou.style.setProperty('--dy', dy.toFixed(1) + 'px'); }
     prins = null; e.classList.toggle('jc-mana', sus); e.classList.toggle('jc-pus', !sus);
   }
   new MutationObserver(() => { if (e.classList.contains('bl-deschis')) mana(); }).observe(e, { attributeFilter: ['class'] }); // iese biletul: jucăria se așază la loc
