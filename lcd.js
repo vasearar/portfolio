@@ -1,5 +1,5 @@
-/* Ecranul jucăriei: 72 × 44 de puncte, stinse sau aprinse, atât. Aici sunt literele, semnele și ființa, desenate punct cu punct. */
-export const LAT = 72, INALT = 44, TABLA = { x: 39, y: 11, pas: 11 }; // tabla: trei căsuțe de 10 puncte, cu câte o linie între ele
+/* Ecranul jucăriei: 66 × 64 de puncte, stinse sau aprinse, atât. Aici sunt literele, semnele și ființa, desenate punct cu punct. */
+export const LAT = 66, INALT = 64, TABLA = { x: 26, y: 20, pas: 13 }; // tabla: trei căsuțe de 12 puncte, cu câte o linie între ele
 
 /* Literele: 6 puncte înălțime, colțuri tăiate, ca Tektur. Semnele de deasupra și virgulele de dedesubt se adaugă separat. */
 const G = {};
@@ -14,7 +14,7 @@ pune('ЬЭЮЯ,\'', '#...|###.|#..#.|.###|..|#', '#...|...#|#.#.#|#..#|..|#', '#
 const LA_FEL = { А: 'A', В: 'B', Е: 'E', К: 'K', М: 'M', Н: 'H', О: 'O', Р: 'P', С: 'C', Т: 'T', Х: 'X' }, SUS = { Ă: ['A', '#..#', '.##.'], Â: ['A', '.##.', '#..#'], Î: ['I', '.#.', '#.#'], Ё: ['E', '#..#', '....'], Й: ['И', '#..#', '.##.'] }, JOS = { Ș: 'S', Ț: 'T', Ş: 'S', Ţ: 'T' };
 const litera = c => { const b = SUS[c]?.[0] || JOS[c] || LA_FEL[c] || c; return G[b]; };
 const lat = c => c === ' ' ? 2 : litera(c)?.[0].length || 0, latime = s => [...s].reduce((a, c) => a + lat(c) + 1, -1);
-export function scrie(L, text, y = 3, mijloc = LAT / 2) {
+export function scrie(L, text, y = 6, mijloc = LAT / 2) {
   let x = Math.round(mijloc - latime(text) / 2); for (const c of text) { const g = litera(c); if (g) { forma(L, g, x, y); const s = SUS[c]; if (s) forma(L, [s[1], s[2]], x + Math.floor((lat(c) - s[1].length) / 2), y - 3); if (JOS[c]) { L.p(x + 1, y + 7); } } x += lat(c) + 1; }
 }
 /* Un text mai lung decât ecranul se arată pe bucăți, rupt la spațiu sau la cratimă. */
@@ -25,12 +25,12 @@ export function foaie() { const d = new Uint8Array(LAT * INALT); return { d, p(x
 export function forma(L, randuri, x, y, invers = false) { randuri.forEach((r, j) => { for (let i = 0; i < r.length; i++) if (r[i] !== '.') L.p(x + i, y + j, (r[i] === '#') !== invers ? 1 : 0); }); } // „.” lasă ce e dedesubt, „o” stinge
 
 /* Tabla și semnele */
-const X = ['##....##', '###..###', '.######.', '..####..', '..####..', '.######.', '###..###', '##....##'], O = ['..####..', '.######.', '###..###', '##....##', '##....##', '###..###', '.######.', '..####..'];
+const X = ['##......##', '###....###', '.###..###.', '..######..', '...####...', '...####...', '..######..', '.###..###.', '###....###', '##......##'], O = ['..######..', '.########.', '###....###', '##......##', '##......##', '##......##', '##......##', '###....###', '.########.', '..######..'];
 export const locul = i => [TABLA.x + i % 3 * TABLA.pas, TABLA.y + Math.floor(i / 3) * TABLA.pas];
 export function tabla(L, t, { cursor = -1, castig = null, plin = false } = {}) {
-  for (let k = 0; k < 32; k++) for (const q of [10, 21]) { L.p(TABLA.x + q, TABLA.y + k); L.p(TABLA.x + k, TABLA.y + q); }
-  t.forEach((v, i) => { const [x, y] = locul(i), negru = plin && castig?.includes(i); if (negru) for (let a = 0; a < 10; a++) for (let b = 0; b < 10; b++) { L.p(x + a, y + b); if (i % 3 < 2 && castig.includes(i + 1)) L.p(x + 10, y + b, 0); if (castig.includes(i + 3)) L.p(x + b, y + 10, 0); } if (v) forma(L, v === 1 ? X : O, x + 1, y + 1, negru); });
-  if (cursor >= 0) { const [x, y] = locul(cursor); for (const [a, b] of [[0, 0], [1, 0], [2, 0], [0, 1], [0, 2]]) for (const [u, w] of [[a, b], [9 - a, b], [a, 9 - b], [9 - a, 9 - b]]) L.p(x + u, y + w); }
+  const c = TABLA.pas - 1; for (let k = 0; k < 3 * c + 2; k++) for (const q of [c, 2 * c + 1]) { L.p(TABLA.x + q, TABLA.y + k); L.p(TABLA.x + k, TABLA.y + q); }
+  t.forEach((v, i) => { const [x, y] = locul(i), negru = plin && castig?.includes(i); if (negru) for (let a = 0; a < c; a++) for (let b = 0; b < c; b++) { L.p(x + a, y + b); if (i % 3 < 2 && castig.includes(i + 1)) L.p(x + c, y + b, 0); if (castig.includes(i + 3)) L.p(x + b, y + c, 0); } if (v) forma(L, v === 1 ? X : O, x + 1, y + 1, negru); });
+  if (cursor >= 0) { const [x, y] = locul(cursor), z = c - 1; for (const [a, b] of [[0, 0], [1, 0], [2, 0], [3, 0], [0, 1], [0, 2], [0, 3]]) for (const [u, w] of [[a, b], [z - a, b], [a, z - b], [z - a, z - b]]) L.p(x + u, y + w); }
 }
 
 /* Ființa: cineva mic, cu viziera și căștile ei, prea mari pentru el. Părul spune ce simte; când pierde, își ridică viziera și i se văd ochii.
@@ -56,7 +56,7 @@ const CORP = {
 };
 const GURA = { drept: [[9, 10], [10, 10], [11, 10]], zambet: [[8, 9], [9, 10], [10, 10], [11, 10], [12, 9]], o: [[10, 9], [9, 10], [11, 10], [10, 11]], stramb: [[8, 10], [9, 10], [10, 9], [11, 9], [12, 9]], nimic: [] };
 /* o = { par, corp, gura, ochi: [x, y] | 'inchis' | 'mari' | 'scan', vizor: 'sus', x, y } */
-export function fiinta(L, { par = 'drept', corp = 'sta', gura = 'drept', ochi = [0, 0], scan = -1, vizor = '', x = 9, y = 19, turtit = 0 } = {}) {
+export function fiinta(L, { par = 'drept', corp = 'sta', gura = 'drept', ochi = [0, 0], scan = -1, vizor = '', x = 2, y = 34, turtit = 0 } = {}) {
   const yc = y + 6 + turtit; forma(L, PAR[par], x, y + turtit); forma(L, CORP[corp], x, y + 19); if (vizor) { forma(L, GOL_SUB, x, yc); forma(L, RIDICAT, x, yc); return; }
   forma(L, GOL_SUB, x, yc); forma(L, CAP, x, yc); for (const [a, b] of GURA[gura]) L.p(x + a, yc + b);
   if (scan >= 0) { for (let a = 0; a < 3; a++) for (let b = 0; b < 2; b++) L.p(x + 4 + scan + a, yc + 5 + b, 0); return; } // lumina care trece prin vizieră cât se gândește

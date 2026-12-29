@@ -42,51 +42,66 @@
 .ct-vorba [data-t]{display:block;text-wrap:balance}
 .ct-cat{display:block;color:var(--stins)}
 
-/* Jucăria. Totul e măsurat din --t, lățimea pozei; o unitate din desen e --t/2.6. */
-.jc{grid-area:jc;position:relative;z-index:6;align-self:center;width:var(--t);margin:calc(var(--t)*-.02) calc(var(--t)*-.05) calc(var(--t)*-.09) 0}
-.jc-corp{position:relative;z-index:3;aspect-ratio:1612/1978;pointer-events:none;-webkit-user-select:none;user-select:none}
-.jc-corp>*{position:absolute}
-:is(.jc-umbra,.jc-lant){position:absolute;pointer-events:none}
-:is(.jc-umbra,.jc-lant,.jc-poza,.jc-luciu){left:0;top:0;width:100%;height:100%}
-.jc-lant{clip-path:inset(0 0 calc(100% - var(--t)*.36) 0)}
-.jc-poza{clip-path:inset(calc(var(--t)*.36) 0 0 0)}
-:is(.jc-corp,.jc-umbra,.jc-lant){opacity:0;transition:opacity .4s}
-.jc-gata>*{opacity:1}
-.jc-corp::before{content:"";position:absolute;inset:32% 14.5% 12% 13.5%;border-radius:calc(var(--t)*.18);box-shadow:0 0 calc(var(--t)*.05) calc(var(--t)*.012) rgba(0,3,8,.5)} /* umbra pe care o lasă pe bilet */
-.jc-luciu{opacity:.55}
-.jc-ecran{left:22.115%;top:41.755%;width:55.77%;height:27.77%;display:grid;place-items:center}
-.jc-ecran canvas{display:block;grid-area:1/1;position:relative}
+/* Jucăria. Totul e măsurat din --u, jumătate din lățimea oului; poza oului are 2.08u pe 2.34u, cu mijlocul oului în mijlocul ei. */
+.jc{--u:calc(var(--t)*.44);grid-area:jc;position:relative;z-index:6;align-self:center;width:calc(var(--u)*2.66);height:calc(var(--u)*2.45)}
+.jc-corp{position:absolute;z-index:3;left:0;top:0;width:calc(var(--u)*2.08);height:calc(var(--u)*2.34);pointer-events:none;-webkit-user-select:none;user-select:none}
+:is(.jc-loc,.jc-ou,.jc-ou>*){position:absolute}
+/* locul în care se poate mișca; taie ce iese, ca umbra rotită să nu lungească pagina sub subsol */
+.jc-loc{left:calc(var(--u)*-1);top:calc(var(--u)*-1);width:calc(var(--u)*4);height:calc(var(--u)*3.7);overflow:clip}
+.jc-poza{left:0;top:0;width:100%;height:100%}
+.jc-umbra{left:-19.71%;top:-18.38%;width:139.42%;max-width:none;height:136.75%}
+/* pe masă stă înclinat; în mână, drept, mutat cu --dx și --dy ca locul apăsat să nu fugă de sub deget */
+.jc-ou{left:var(--u);top:var(--u);width:calc(var(--u)*2.08);height:calc(var(--u)*2.34);transform:translate(0,0) rotate(15.5deg);will-change:transform;transition:transform .8s cubic-bezier(.35,.05,.2,1)}
+.jc-mana .jc-ou{transform:translate(var(--dx,0),var(--dy,0)) rotate(0deg)}
+:is(.jc-poza,.jc-umbra,.jc-lant,.jc-ecran){opacity:0;transition:opacity .4s}
+.jc-gata :is(.jc-poza,.jc-umbra,.jc-lant,.jc-ecran){opacity:1}
+/* Lanțul atârnă de inel: oul se rotește, el rămâne în jos și se leagănă puțin */
+.jc-lant{left:91%;top:16.24%;width:0;height:0;transform:rotate(-15.5deg);will-change:transform;transition:transform .8s cubic-bezier(.35,.05,.2,1),opacity .4s!important}
+.jc-mana .jc-lant{transform:rotate(0deg)}
+.jc-lant img{position:absolute;left:calc(var(--u)*-.235);top:calc(var(--u)*-.247);width:calc(var(--u)*.94);max-width:none;height:auto;transform-origin:25% 11.13%;rotate:var(--atarna,0deg)}
+.jc-mana .jc-lant img{animation:jc-leagan 1.9s .05s cubic-bezier(.4,0,.4,1)}
+.jc-pus .jc-lant img{animation:jc-lasat 1.5s .05s cubic-bezier(.4,0,.4,1)}
+@keyframes jc-leagan{22%{transform:rotate(-3.2deg)}48%{transform:rotate(2deg)}72%{transform:rotate(-.9deg)}88%{transform:rotate(.3deg)}}
+@keyframes jc-lasat{26%{transform:rotate(2.6deg)}56%{transform:rotate(-1.1deg)}80%{transform:rotate(.4deg)}}
+.jc-ecran{left:22.12%;top:23.36%;width:55.61%;height:48.15%;display:grid;place-items:center;border-radius:calc(var(--u)*.064);overflow:hidden}
+.jc-ecran>*{grid-area:1/1}
+.jc-lcd{position:relative}
+.jc-lcd canvas{display:block;width:100%;height:100%}
+/* geamul: o dungă slabă de lumină, tăiată oblic */
+.jc-ecran::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(112deg,rgba(236,246,252,.20),rgba(236,246,252,.07) 34%,rgba(236,246,252,0) 34.3%)}
 /* Lumina din spatele ecranului: se aprinde când joci, ca la ceasurile din anii ’90 */
-.jc-lumina{position:absolute;inset:-4.5% -2.4%;border-radius:calc(var(--t)*.016);background:radial-gradient(ellipse 75% 85% at 50% 55%,#c4ecfb,#8ccbe6 62%,#67abcb);opacity:0;transition:opacity 1.4s}
+.jc-lumina{position:absolute;inset:0;background:radial-gradient(ellipse 80% 85% at 50% 52%,#c4ecfb,#8ccbe6 62%,#67abcb);opacity:0;will-change:opacity;transition:opacity 1.4s} /* strat al ei tot timpul: altfel se topește în ecran la jumătatea îndreptării și pierde un cadru */
 .jc-aprins .jc-lumina{opacity:.72;transition-duration:.18s}
-.jc-tabla{left:calc(22.115% + 55.77%*36/72);top:calc(41.755% + 27.77%*8/44);width:calc(55.77%*39/72);height:calc(27.77%*39/44);display:grid;grid-template:14fr 11fr 14fr/14fr 11fr 14fr;pointer-events:auto}
+.jc-tabla{position:absolute;right:0;bottom:0;display:grid;pointer-events:auto} /* locul și împărțirea vin din jucarie.js, din numerele tablei desenate */
 .jc-tabla button{cursor:pointer;touch-action:manipulation}
 .jc-tabla button[aria-disabled=true]{cursor:default}
-.jc-tabla :focus-visible{outline:2px solid #14384f;outline-offset:-3px;border-radius:8px}
-.jc-tasta{--d:calc(var(--t)*.119);position:absolute;top:calc(80.6%);left:31.96%;width:max(48px,var(--d));height:max(48px,var(--d));margin:calc(max(48px,var(--d))/-2);display:grid;place-items:center;border-radius:50%;color:#fff;pointer-events:auto;touch-action:manipulation;transform:none}
+/* Focusul ocolește ecranul, pe rama neagră; căsuța aleasă o arată cursorul desenat */
+.jc-tabla :focus-visible{outline:0}
+.jc-ecran:has(:focus-visible){outline:max(2px,calc(var(--u)*.011)) solid #bfe3f7;outline-offset:max(2px,calc(var(--u)*.012))}
+/* Butoanele: negre și mici în desen, dar zona de apăsare are cel puțin 48px */
 .jc-taste{inset:0}
-.jc-taste [data-fel=urmator]{left:68.04%}
-.jc-taste [data-fel=pune]{--d:calc(var(--t)*.154);left:50%;top:81.88%}
-.jc-tasta svg{position:relative;width:calc(var(--d)*.40);height:calc(var(--d)*.40);fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 1px rgba(4,8,13,.9));transition:transform .08s}
+.jc-tasta{--d:calc(var(--u)*.27);position:absolute;left:33.27%;top:83.46%;width:max(48px,var(--d));height:max(48px,var(--d));margin:calc(max(48px,var(--d))/-2);display:grid;place-items:center;border-radius:50%;color:#c9d6e0;pointer-events:auto;touch-action:manipulation;transform:none}
+.jc-taste [data-fel=urmator]{left:66.73%}
+.jc-taste [data-fel=pune]{left:50%;top:87.26%}
+.jc-tasta svg{position:relative;width:calc(var(--u)*.125);height:calc(var(--u)*.125);fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;opacity:.72;transition:transform .08s,opacity .2s}
 /* Apăsat: aceeași piesă, pozată cu butonul coborât */
-.jc-tasta i{position:absolute;left:50%;top:50%;width:var(--d);height:var(--d);margin:calc(var(--d)/-2);border-radius:50%;opacity:0;background:url(jucarie/apasat.webp) 0 0/calc(var(--t)*.5538) auto no-repeat}
-[data-fel=inapoi] i{background-position:calc(var(--t)*-.0374) calc(var(--t)*-.0296)}
-[data-fel=pune] i{background-position:calc(var(--t)*-.1999) calc(var(--t)*-.0276)}
-[data-fel=urmator] i{background-position:calc(var(--t)*-.3974) calc(var(--t)*-.0296)}
+.jc-tasta i{position:absolute;left:50%;top:50%;width:var(--d);height:var(--d);margin:calc(var(--d)/-2);border-radius:50%;opacity:0;background:url(jucarie/apasat.webp) calc(var(--u)*-.017) calc(var(--u)*-.018)/var(--u) auto no-repeat}
+[data-fel=pune] i{background-position:calc(var(--u)*-.365) calc(var(--u)*-.107)}
+[data-fel=urmator] i{background-position:calc(var(--u)*-.713) calc(var(--u)*-.018)}
 .jc-tasta.jos i{opacity:1}
-.jc-tasta.jos svg{transform:scale(.93);opacity:.86}
+.jc-tasta.jos svg{transform:scale(.88);opacity:.5}
 .jc-tasta:focus-visible{outline:3px solid #14384f;outline-offset:1px}
-.jc-aude{width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.jc-aude{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 
 /* Biletul: hârtie rece, tăiată cu dinți, care iese de după jucărie. Închis, stă ascuns în spatele ei. */
 .bl-umbra{position:fixed;inset:0;background:#05080c;opacity:0;visibility:hidden;transition:opacity .45s,visibility 0s .45s}
 .bl-deschis .bl-umbra{opacity:.62;visibility:visible;transition-delay:0s}
-.bl{position:absolute;z-index:2;right:88%;bottom:20%;width:calc(var(--t)*.74);color:#16222c;visibility:hidden;transform:var(--ascuns);transition:transform .5s cubic-bezier(.5,0,.75,.4),visibility 0s .5s}
+.bl{position:absolute;z-index:2;right:calc(var(--u)*2.32);bottom:calc(var(--u)*.62);width:calc(var(--t)*.85);color:#16222c;visibility:hidden;transform:var(--ascuns);transition:transform .5s cubic-bezier(.5,0,.75,.4),visibility 0s .5s}
 .bl-deschis .bl{visibility:visible;transform:none;transition:transform .85s cubic-bezier(.2,.85,.25,1)}
-.bl-hartie{--p:clamp(18px,calc(var(--t)*.042),50px);padding:var(--p) calc(var(--t)*.1) var(--p) calc(var(--p)*1.25)}
+.bl-hartie{--p:clamp(18px,calc(var(--t)*.042),50px);padding:var(--p) calc(var(--u)*.36) var(--p) calc(var(--p)*1.25)}
 .bl-hartie::after{content:"";position:absolute;inset:0 0 0 4px;z-index:-2;box-shadow:0 12px 32px rgba(0,3,8,.55)}
 .bl-hartie::before{content:"";position:absolute;inset:0;z-index:-1;
-  background:url(zgomot.webp) 0 0/var(--boabe),radial-gradient(circle,rgba(22,40,54,.34) 1.5px,transparent 2px) right 26px top 5px/9px 9px repeat-y,linear-gradient(100deg,#dfe7ec,#f3f7f9 38%,#e3eaee 78%,#c6d1d9);background-size:var(--boabe),4px 9px,auto;
+  background:url(zgomot.webp) 0 0/var(--boabe),linear-gradient(100deg,#dfe7ec,#f3f7f9 38%,#e3eaee 78%,#c6d1d9);
   -webkit-mask:radial-gradient(circle at 0 7px,transparent 4.5px,#000 5px) 0 0/100% 14px;mask:radial-gradient(circle at 0 7px,transparent 4.5px,#000 5px) 0 0/100% 14px}
 .bl-cap{display:grid;grid-template-columns:auto minmax(0,1fr);gap:calc(var(--p)*.9);align-items:start}
 .bl-partida{width:clamp(64px,calc(var(--t)*.135),150px);padding:3px;fill:none;stroke:#1d3a50;stroke-width:2.6;stroke-linecap:round}
@@ -97,7 +112,7 @@
 .bl [data-t]{display:block;white-space:normal}
 #bl-text{margin-top:.5em;font-size:clamp(16px,calc(var(--t)*.0268),30px);line-height:1.4;color:#2b3c49}
 #bl-text [data-t]{text-wrap:pretty}
-.bl-form{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--p)*.5) calc(var(--p)*.9);margin-top:calc(var(--p)*.8)}
+.bl-form{display:grid;align-items:end;grid-template-columns:1fr 1fr;gap:calc(var(--p)*.5) calc(var(--p)*.9);margin-top:calc(var(--p)*.8)}
 .bl-rand label{font-size:clamp(15px,calc(var(--t)*.0235),26px);color:#435667}
 .bl-rand input{display:block;width:100%;height:max(42px,calc(var(--t)*.056));padding:0 2px;border:0;border-bottom:2px solid #1d3a50;border-radius:0;outline-offset:3px;background:none;font:600 clamp(17px,calc(var(--t)*.029),32px)/1.3 Tektur,system-ui,sans-serif;color:#101b24;caret-color:#3f86b4}
 .bl :focus-visible{outline-color:#3f86b4}
@@ -123,11 +138,11 @@
 .bl-stare:not(:empty){margin-top:calc(var(--p)*.5)}
 .bl-form[hidden]~.bl-stare{font-size:clamp(20px,calc(var(--t)*.036),40px);font-weight:600}
 /* Colțul rămas afară după ce biletul s-a închis */
-.bl-colt{position:absolute;z-index:2;left:59%;bottom:calc(100% - 31%);padding:0 14px 14px;min-height:58px;font-size:max(15px,calc(var(--t)*.0255));font-weight:600;color:#1d3a50;background:linear-gradient(100deg,#dfe7ec,#f3f7f9 45%,#ccd7de);transform:translateY(0) rotate(2.5deg);transform-origin:50% 100%;transition:transform .35s cubic-bezier(.2,.85,.25,1);animation:bl-iese .6s cubic-bezier(.2,.85,.25,1) backwards}
+.bl-colt{position:absolute;z-index:2;left:calc(var(--u)*.60);top:calc(var(--u)*.02);translate:-50% 0;padding:0 16px;height:calc(var(--u)*.30 + 34px);display:flex;align-items:flex-start;line-height:36px;font-size:max(15px,calc(var(--t)*.0255));font-weight:600;color:#1d3a50;background:linear-gradient(100deg,#dfe7ec,#f3f7f9 45%,#ccd7de);rotate:-23deg;transform-origin:50% 100%;transition:transform .35s cubic-bezier(.2,.85,.25,1);animation:bl-iese .6s cubic-bezier(.2,.85,.25,1) backwards}
 .bl-colt[hidden]{display:none}
-.bl-deschis .bl-colt{transform:translateY(105%)}
-@keyframes bl-iese{from{transform:translateY(105%)}}
-@media (hover:hover){.bl-colt:hover{transform:translateY(-7px) rotate(2.5deg)}:is(.bl-trimite,.bl-nou):hover{background-color:#2f5470;filter:brightness(1.15)}.bl-nu:hover{color:#0f2434}.jc-tasta:hover svg{filter:drop-shadow(0 0 5px rgba(190,226,250,.9))}}
+.bl-deschis .bl-colt{transform:translateY(100%)}
+@keyframes bl-iese{from{transform:translateY(100%)}}
+@media (hover:hover){.bl-colt:hover{transform:translateY(-7px)}:is(.bl-trimite,.bl-nou):hover{background-color:#2f5470;filter:brightness(1.15)}.bl-nu:hover{color:#0f2434}.jc-tasta:hover svg{opacity:1}}
 
 @media (max-aspect-ratio:1/1){
   .subsol{overflow:clip visible;--t:min(108vw,560px);--loc:calc(100vw - 40px);grid-template:none/minmax(0,1fr);grid-template-areas:"cine" "jc" "ct" "jos";min-height:0;padding-top:40px;padding-bottom:max(18px,env(safe-area-inset-bottom))}
@@ -135,7 +150,7 @@
   .sb-nume{font-size:clamp(60px,18vw,120px)}
   .sb-despre{font-size:17px;margin-top:12px}
   .sb-cine h2{margin-top:26px}.sb-cine dl{gap:2px;margin-top:6px}.sb-cine dd{font-size:22px}
-  .jc{justify-self:center;margin:6px 0 0}
+  .jc{justify-self:center;margin:14px 0 0}
   .ct{flex-direction:column;gap:14px;padding:18px 0 22px;text-align:center}
   .ct-cifre{--c:30px}
   .ct-vorba{font-size:17px}
@@ -143,19 +158,22 @@
   .sb-spre{flex:1 0 100%;gap:26px}
   .sb-an{margin-right:auto}
   /* pe telefon biletul iese în sus */
-  .bl{right:auto;left:50%;bottom:64%;width:min(calc(100vw - 28px),470px);margin-left:calc(min(100vw - 28px,470px)/-2)}
-  .bl-hartie{padding:20px 20px calc(24px + var(--t)*.058)}
-  .bl-hartie::before{background-position:0 0,left 5px bottom 24px,0 0;background-size:var(--boabe),9px 4px,auto;background-repeat:repeat,repeat-x,repeat}
+  .bl{right:auto;left:50%;bottom:calc(var(--u)*2.08);width:min(calc(100vw - 28px),470px);margin-left:calc(min(100vw - 28px,470px)/-2)}
+  .bl-hartie{padding:20px 20px calc(14px + var(--u)*.35)}
+  .bl-hartie::before{background:url(zgomot.webp) 0 0/var(--boabe),radial-gradient(circle,rgba(22,40,54,.34) 1.5px,transparent 2px) left 5px bottom 20px/9px 4px repeat-x,linear-gradient(100deg,#dfe7ec,#f3f7f9 38%,#e3eaee 78%,#c6d1d9)}
   .bl-form{grid-template-columns:1fr;gap:12px;margin-top:14px}.bl-gres,.bl-intreaba{order:0;margin-top:-4px}.bl-intreaba button{min-height:44px}
   .bl-partida{width:68px}
 }
+/* pe telefon oul ia toată lățimea, iar lanțul atârnă mai drept, pe după el */
+@media (max-aspect-ratio:1/1) and (max-width:720px){.jc{--u:min(calc((100vw - 10px)/2.21),232px);--atarna:20deg;width:calc(var(--u)*2.21)}}
 @media (max-aspect-ratio:1/1) and (min-width:600px){.sb-despre{font-size:21px}.subsol{padding-top:70px}.sb-cine dd{font-size:26px}}
 @media (max-height:480px) and (min-aspect-ratio:1/1){
   .subsol{overflow:clip visible;--t:390px;column-gap:20px} /* un bilet lung poate urca peste marginea subsolului */
   .sb-cine{padding-top:26px}.sb-nume{font-size:48px}.sb-despre{font-size:16px}.sb-cine h2{margin-top:16px}.sb-cine dd{font-size:19px}
   .ct{flex-direction:column;align-items:flex-start;gap:10px;padding-top:20px}.ct-cifre{--c:22px}.ct-vorba{font-size:16px}
   .sb-jos{gap:20px}.sb-spre{gap:18px}
-  .bl{width:min(400px,calc(100vw - 370px));bottom:14%}
-  .bl-hartie{padding:14px 34px 12px 20px}
+  .jc{--u:clamp(134px,38.5svh,172px);margin-right:-10px}
+  .bl{width:min(calc(var(--u)*2.6),calc(100vw - var(--u)*2.32 - max(var(--margine),(100vw - var(--latime)*92)/2)));bottom:14%}
+  .bl-hartie{padding:14px calc(var(--u)*.3) 12px 20px}
 }
 @media (prefers-reduced-motion:reduce){.subsol *{animation:none!important}.bl,.bl-deschis .bl{transition:none}}
