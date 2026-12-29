@@ -39,7 +39,7 @@
 .ct-numarat b{transition:transform .75s cubic-bezier(.6,0,.25,1)}
 .ct-numarat b:has(br){transform:translateY(-50%)}
 .ct-vorba{font-size:max(16px,calc(var(--latime)*1.25));line-height:1.35;color:#cfd8df}
-.ct-vorba [data-t]{display:block;text-wrap:balance}
+.ct-vorba [data-t]{display:block;white-space:nowrap} /* câte un rând fiecare: sub ou e loc, chiar dacă trece de coloană */
 .ct-cat{display:block;color:var(--stins)}
 
 /* Jucăria. Totul e măsurat din --u, jumătate din lățimea oului; poza oului are 2.08u pe 2.34u, cu mijlocul oului în mijlocul ei. */
@@ -96,7 +96,7 @@
 /* Biletul: hârtie rece, tăiată cu dinți, care iese de după jucărie. Închis, stă ascuns în spatele ei. */
 .bl-umbra{position:fixed;inset:0;background:#05080c;opacity:0;visibility:hidden;transition:opacity .45s,visibility 0s .45s}
 .bl-deschis .bl-umbra{opacity:.62;visibility:visible;transition-delay:0s}
-.bl{position:absolute;z-index:2;right:calc(var(--u)*2.32);bottom:calc(var(--u)*.62);width:calc(var(--t)*.85);color:#16222c;visibility:hidden;transform:var(--ascuns);transition:transform .5s cubic-bezier(.5,0,.75,.4),visibility 0s .5s}
+.bl{position:absolute;z-index:2;right:calc(var(--u)*2.32);bottom:calc(var(--u)*.62);width:max(calc(var(--t)*.85),min(440px,calc(100vw - var(--u)*2.32 - max(var(--margine),(100vw - var(--latime)*92)/2) - 14px)));color:#16222c;visibility:hidden;transform:var(--ascuns);transition:transform .5s cubic-bezier(.5,0,.75,.4),visibility 0s .5s}
 .bl-deschis .bl{visibility:visible;transform:none;transition:transform .85s cubic-bezier(.2,.85,.25,1)}
 .bl-hartie{--p:clamp(18px,calc(var(--t)*.042),50px);padding:var(--p) calc(var(--u)*.36) var(--p) calc(var(--p)*1.25)}
 .bl-hartie::after{content:"";position:absolute;inset:0 0 0 4px;z-index:-2;box-shadow:0 12px 32px rgba(0,3,8,.55)}
@@ -113,6 +113,7 @@
 #bl-text{margin-top:.5em;font-size:clamp(16px,calc(var(--t)*.0268),30px);line-height:1.4;color:#2b3c49}
 #bl-text [data-t]{text-wrap:pretty}
 .bl-form{display:grid;align-items:end;grid-template-columns:1fr 1fr;gap:calc(var(--p)*.5) calc(var(--p)*.9);margin-top:calc(var(--p)*.8)}
+.bl-rand [data-t]{white-space:nowrap} /* fiecare câmp e cel puțin cât numele lui */
 .bl-rand label{font-size:clamp(15px,calc(var(--t)*.0235),26px);color:#435667}
 .bl-rand input{display:block;width:100%;height:max(42px,calc(var(--t)*.056));padding:0 2px;border:0;border-bottom:2px solid #1d3a50;border-radius:0;outline-offset:3px;background:none;font:600 clamp(17px,calc(var(--t)*.029),32px)/1.3 Tektur,system-ui,sans-serif;color:#101b24;caret-color:#3f86b4}
 .bl :focus-visible{outline-color:#3f86b4}
@@ -153,7 +154,7 @@
   .jc{justify-self:center;margin:14px 0 0}
   .ct{flex-direction:column;gap:14px;padding:18px 0 22px;text-align:center}
   .ct-cifre{--c:30px}
-  .ct-vorba{font-size:17px}
+  .ct-vorba{font-size:17px}.ct-vorba [data-t]{white-space:normal;text-wrap:balance}
   .sb-jos{gap:4px 24px;flex-wrap:wrap;font-size:17px}
   .sb-spre{flex:1 0 100%;gap:26px}
   .sb-an{margin-right:auto}
@@ -174,6 +175,7 @@
   .sb-jos{gap:20px}.sb-spre{gap:18px}
   .jc{--u:clamp(134px,38.5svh,172px);margin-right:-10px}
   .bl{width:min(calc(var(--u)*2.6),calc(100vw - var(--u)*2.32 - max(var(--margine),(100vw - var(--latime)*92)/2)));bottom:14%}
-  .bl-hartie{padding:14px calc(var(--u)*.3) 12px 20px}
+  .bl-hartie{padding:14px calc(var(--u)*.3) 12px 20px}.bl-form{padding-right:14px} /* aer între câmpul „nume” și ou */
 }
+@media (max-height:480px) and (min-aspect-ratio:1/1) and (max-width:800px){.bl-rand [data-t]{white-space:normal}}
 @media (prefers-reduced-motion:reduce){.subsol *{animation:none!important}.bl,.bl-deschis .bl{transition:none}}

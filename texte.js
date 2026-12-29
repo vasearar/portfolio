@@ -40,7 +40,7 @@ const SUB = {
     gNume: 'Если хотите: как к вам обращаться?', gGol: 'Нужен только телефон или e-mail, чтобы я мог вас найти.', gContact: 'Кажется, закралась опечатка. Посмотрите ещё раз?', gMesaj: 'Можно оставить пустым.',
     sTitlu: 'Где меня найти', sDespre: 'Prodius — веб-студия. Сайт здесь начинается со слов и образа, а на вопросы отвечаю я сам.', sCum: 'По телефону или по почте, как вам удобнее.', sEmail: 'E-mail', sTelefon: 'Телефон', sEmailGol: 'здесь будет e-mail', sTelefonGol: 'здесь будет телефон', sPeSite: 'На сайте', sAnul: 'Год', sScrie: 'Написать', sSuna: 'Позвонить', sSus: 'Наверх', sPa: 'Спасибо, что заглянули.' },
 };
-const legat = s => s.replace(/(\p{L})-(?=\p{L})/gu, '$1-\u2060').replace(/\[(.*?)\]/, (_, x) => DATE.email ? x.replace('{email}', DATE.email) : ''); // „e-mail” și „Scrie-mi” nu se rup la cratimă
+const legat = s => s.replace(/([\p{L}\p{N}}])-(?=\p{L})/gu, '$1-\u2060').replace(/\[(.*?)\]/, (_, x) => DATE.email ? x.replace('{email}', DATE.email) : ''); // „e-mail”, „Scrie-mi” și „{n}-lea” nu se rup la cratimă
 for (const l in SUB) for (const k in SUB[l]) TEXTE[l][k] = legat(SUB[l][k]);
 /* Formularul, runda 5: doar contactul e necesar. {sugestie} și {max} se completează în contact.js. */
 const FORMULAR = {
