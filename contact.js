@@ -54,11 +54,13 @@ function alege(i) {
 }
 new ResizeObserver(() => { if (ales >= 0) asaza(randuri[ales]); }).observe(geam); alege(0);
 
+/* Browserul pune :focus-visible pe câmpuri și la clic. Conturul e doar pentru cine a ajuns aici din tastatură, deci ținem minte ce a folosit ultima dată. */
+let cuDegetul = false; addEventListener('pointerdown', () => { cuDegetul = true; }, true); addEventListener('keydown', e => { if (/^(Tab|Enter|Arrow)/.test(e.key)) cuDegetul = false; }, true);
 randuri.forEach((r, i) => {
   const c = camp(r), max = LIMITE[c.name], cate = document.createElement('i'); cate.className = 'fc-cate'; cate.ariaHidden = 'true'; r.querySelector('.fc-cap').append(cate);
   r.onpointerdown = e => { if (e.target !== c && !e.target.closest('label,button')) { e.preventDefault(); c.focus(); } }; // tot rândul e de apăsat, nu doar textul
-  c.onfocus = () => { t0 ||= performance.now(); alege(i); spune(c === contact && sigur(verdict()) ? 'iPlin' : INDICII[c.name]); };
-  c.onblur = () => {
+  c.onfocus = () => { r.classList.toggle('fc-taste', !cuDegetul); t0 ||= performance.now(); alege(i); spune(c === contact && sigur(verdict()) ? 'iPlin' : INDICII[c.name]); };
+  c.onblur = () => { r.classList.remove('fc-taste');
     if (!apasa) { // butonul își face singur verificarea; altfel rândurile s-ar mișca exact când apeși pe el
       const s = curat(c); if (c.value !== s) c.value = s; if (c === contact && s) { const v = verdict(); if (v.ok && c.value !== v.valoare) c.value = v.valoare; arataGreseala(r, v.cheie); if (!sugereaza(v)) cauta(); } else arataGreseala(r, s && lipsa(r)); simte(); }
     requestAnimationFrame(() => { if (form.contains(document.activeElement)) return; alege(0); if (stare === 'liber') spune(sigur(verdict()) ? 'iPlin' : contact.value ? 'iLipsa' : 'iGata'); });
