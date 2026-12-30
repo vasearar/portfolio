@@ -11,8 +11,9 @@ import { creeazaZbor, uniformeZbor, INDOAIE } from './zbor.js';
      f.tinta(6, -3);                 // unde privește, în grade (dreapta/stânga, sus/jos); ajunge acolo lin
      f.incadrare({ x: .2, y: 0, zoom: 1 }); // locul ei pe ecran, în jumătăți de ecran
      f.pauza(true);                  // când nu se vede, nu desenează nimic
+     lumina: true                    // cu intro-ul din rasarit.js: tuburile de lumină în locul liniilor, care nici nu se mai construiesc
    fix(u, s) + aparitii.montaj(t) + randeaza() dau o stare fixă, pentru capturi. */
-export async function creeazaFata(canvas, { model = './fata/', texturi = './fata/', draco = './fata/lib/draco/', redus = matchMedia('(prefers-reduced-motion: reduce)').matches, fix: FIX = false, faraPoza = false, laCadru = null, adrese = {} } = {}) {
+export async function creeazaFata(canvas, { model = './fata/', texturi = './fata/', draco = './fata/lib/draco/', redus = matchMedia('(prefers-reduced-motion: reduce)').matches, fix: FIX = false, faraPoza = false, laCadru = null, adrese = {}, lumina = false } = {}) {
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
 renderer.toneMapping = THREE.NoToneMapping; renderer.outputColorSpace = THREE.LinearSRGBColorSpace; // culorile sunt deja cele de pe ecran
 const scena = new THREE.Scene(), { clamp, lerp, degToRad, radToDeg } = THREE.MathUtils;
@@ -31,9 +32,11 @@ const U = { ...stele.uniforme, ...uniformeZbor(), uDet: { value: null }, uDetal:
   uPV: { value: new THREE.Matrix4().multiplyMatrices(poza.projectionMatrix, poza.matrixWorldInverse) }, uCam: { value: poza.position.clone() },
   uFin: { value: 1 }, uPut: { value: new Array(N).fill(1) }, uAmb: { value: 1 }, uFas: { value: new THREE.Vector3(0, 0, .16) },
   uT: { value: 0 }, uLin: { value: 0 }, uLinA: { value: 0 }, uCreste: { value: 1 }, uDpr: { value: 1 }, uPlin: { value: 1 }, uPx: { value: 1e-4 }, uRez: { value: new THREE.Vector2(1, 1) }, uSpate: { value: 1 }, uDus: { value: 0 }, uInalt: { value: 0 }, uMij: { value: new THREE.Vector2(0, 0) }, uDrept: { value: 1 }, uLuciu: { value: .6 },
+  uRaza: { value: new THREE.Vector4(0, -1, .004, 0) }, uUsa: { value: new THREE.Vector3(4, 1, 0) }, uSoare: { value: 0 },
 };
-const FUNDAL = `uniform vec2 uRez, uMij; uniform float uSpate;
-  vec3 fundal(){ vec2 p = gl_FragCoord.xy / uRez * 2. - 1.; float d = length((p - uMij - vec2(0., .05)) * vec2(.8, 1.)); vec3 c = mix(vec3(.026,.029,.031), vec3(.046,.056,.062), exp(-d * d * 2.2) * uSpate); return c + (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898,78.233))) * 43758.5453) - .5) * .006; }`;
+const FUNDAL = `uniform vec2 uRez, uMij; uniform float uSpate, uSoare; float departe(){ return length((gl_FragCoord.xy / uRez * 2. - 1. - uMij - vec2(0., .05)) * vec2(.8, 1.)); }
+  vec3 soare(float d){ return vec3(.085,.165,.255) * exp(-d * d * 2.8) * uSoare; } // doar în intro: lumina care se aprinde în spatele ei
+  vec3 fundal(){ float d = departe(); vec3 c = mix(vec3(.026,.029,.031), vec3(.046,.056,.062), exp(-d * d * 2.2) * uSpate) + soare(d); return c + (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898,78.233))) * 43758.5453) - .5) * .006; }`;
 const comun = `
   uniform sampler2D uLum, uPoza, uLat, uDet; uniform samplerCube uCer; uniform mat3 uCerR; uniform vec3 uClip; uniform float uDetal; uniform float uFin, uAmb, uLin, uLinA, uPlin, uPut[${N}]; uniform vec3 uFas;
   const vec3 DR = vec3(1.,0.,0.), SU = vec3(0.,${Math.cos(E0).toFixed(6)},${Math.sin(E0).toFixed(6)}), FA = vec3(0.,${(-Math.sin(E0)).toFixed(6)},${Math.cos(E0).toFixed(6)});
@@ -60,12 +63,29 @@ const comun = `
   vec4 lateral(vec4 q, float parte, float k){ vec2 t = (vec2(q.x, -q.y) / q.w * .5 + .5) * vec2(2048., 1152.); t = (t - vec2(540., 70.)) / vec2(960., 1338.); return vec4(texture2D(uLat, vec2(clamp(t.x, .002, .998) + (parte > 0. ? 1. : 0.), clamp(t.y, .002, .998) + k) * .5).r, t, 0.); }
   float trage(float mom, float t){ return smoothstep(mom - .02, mom + .05, t * 1.1); }
   float varf(float mom, float t){ return exp(-pow((t * 1.1 - mom - .03) / .035, 2.)) * step(.001, t) * (1. - smoothstep(.96, 1., t)); }`;
+/* Lumina din intro (rasarit.js): două tuburi verticale între privitor și ea, la început unul peste altul. Fiecare punct de crom își caută tubul în oglindă: pornește pe direcția reflectată și vede cât de aproape trece de el.
+   De aceea reflexiile urcă odată cu lumina și alunecă pe obraji și pe vizieră când tuburile se despart, iar între ele, în oglindă, se vede deja camera luminată, adică imaginea finală. La capăt nu mai rămâne nimic din toate astea: imaginea e exact cea de după intro.
+   uRaza = cât s-au depărtat de mijloc, până unde au urcat, grosimea (în metri), puterea. uUsa = cât s-a deschis ușa dincolo de ele (radiani), 1 = gata, surplusul de lumină. uSoare = lumina din spatele ei. */
+const RAZA = `
+  #ifdef RASARIT
+  uniform vec4 uRaza; uniform vec3 uUsa; const vec3 CEN = vec3(${centru.toArray().map(x => x.toFixed(6)).join()}); const float ZB = .17;
+  vec3 inCam(vec3 d){ return vec3(d.x, dot(d, SU), dot(d, FA)); }
+  vec2 tub(vec3 p, vec3 r, float x){ // miezul reflexiei și luciul moale din jurul ei
+    vec2 L = vec2(x, ZB) - p.xz; float rr = max(dot(r.xz, r.xz), 1e-4), t = max(dot(L, r.xz) / rr, 0.), m = length(L - r.xz * t), k = 1. - smoothstep(-.035, .004, p.y + r.y * t - uRaza.y); return vec2(exp(-pow(m / (uRaza.z + .028 * t), 2.)), exp(-m / (.012 + .16 * t)) * smoothstep(.0, .12, t)) * k; }
+  float langa(vec3 p){ return smoothstep(-.25, .05, uRaza.y - p.y + .10); } // cât din corp a ajuns lumina să bată
+  float baie(vec3 p, vec3 n, float x){ vec3 l = vec3(x, min(p.y, uRaza.y), ZB) - p; float d = length(l); return max(dot(n, l / d) * .8 + .2, 0.) / (1. + d * d * 55.); }
+  float usa(vec3 p, vec3 r){ float u = atan(r.x, r.z), dr = atan(uRaza.x - p.x, ZB - p.z) + uUsa.x, st = atan(-uRaza.x - p.x, ZB - p.z) - uUsa.x; return smoothstep(st, st + .16, u) * (1. - smoothstep(dr - .16, dr, u)); }
+  vec3 stins(){ return vec3(.026, .029, .031) * (1. - .75 * uSoare); }
+  vec3 rece(float i){ return mix(vec3(.15, .38, .80), vec3(.88, .95, 1.), smoothstep(.02, .70, i)) * i; } // slabă e albastră, tare e alb rece
+  vec3 peste(vec3 a, vec3 b){ return 1. - (1. - min(a, 1.)) * (1. - min(b, 1.)); }
+  #endif
+  `;
 /* Tot corpul e o singură piesă. Materialul fiecărui vârf e scris în culoare (verde), în ordinea din model 3d/v4/blender/usureaza.py:
    felul, stratul din poză, blocul din harta de lumină, puterea, umbra. */
 const MATERIALE = [[0, 0, 0, 1.2, 1], [5, 0, 0, 1, .8], [1, 1, 0, 1.25, 1], [2, 1, 0, 1.12, 1], [2, 1, 0, 1.12, 1], [3, 1, 1, .8, .2], [4, 1, 1, .7, 1], [4, 1, 1, .5, 1], [0, 1, 0, 1.2, 1]]; // crom, dinți, costum, satin, periat, sticlă, piele, negru, ramă
 const vsPiesa = `attribute vec4 color; uniform mat4 uPV; ${comun} flat varying vec4 vM; flat varying float vU; flat varying float vO; varying vec3 vSf; uniform vec4 uMat[${MATERIALE.length}]; uniform float uUmb[${MATERIALE.length}], uOgl[${MATERIALE.length}];
   void main(){ vec4 w = modelMatrix * vec4(position, 1.); int m = int(color.g * 16.); vM = uMat[m]; vU = uUmb[m]; vO = uOgl[m]; vSf = mat3(modelMatrix) * normalize(position - vec3(0., -.02, -.06)); vW = w.xyz; vN = mat3(modelMatrix) * normal; vNr = normal; vP = position; vC = color; vRef = uPV * vec4(position, 1.); gl_Position = projectionMatrix * viewMatrix * w; }`;
-const fsPiesa = `${comun} ${FUNDAL} flat varying vec4 vM; flat varying float vU, vO; varying vec3 vSf;
+const fsPiesa = `${comun} ${FUNDAL} ${RAZA} flat varying vec4 vM; flat varying float vU, vO; varying vec3 vSf;
   uniform vec3 uCam; uniform mat4 uPV; uniform float uDrept, uLuciu;
   void main(){
     float tip = vM.x; vec3 V = normalize(cameraPosition - vW), n = normalize(vN), n0 = normalize(vNr); if(!gl_FrontFacing){ n = -n; n0 = -n0; }
@@ -85,6 +105,11 @@ const fsPiesa = `${comun} ${FUNDAL} flat varying vec4 vM; flat varying float vU,
     float ste = cer(rs) * vO * mix(.25, 1., ao) * smoothstep(.02, .3, nv) * uSpate; // stelele mari și roiurile, oglindite
     #ifdef GATA
     c = (c + ste) * jos(uv) * uAmb; vec3 o = tip > 2.5 && tip < 3.5 ? c * vec3(.97, 1., 1.015) : vec3(c);
+    #elif defined(RASARIT)
+    c = (c + ste) * jos(uv); vec3 p = inCam(vW - CEN), r = inCam(oglinda), np = inCam(n); vec2 a = tub(p, r, uRaza.x) + tub(p, r, -uRaza.x);
+    float mat = tip < .5 ? 1. : tip < 1.5 ? .6 : tip < 2.5 ? .8 : tip < 3.5 ? 1. : .16;
+    float il = uRaza.w * mix(.25, 1., ao) * jos(uv) * (mat * (.62 * a.x + .16 * a.y) + (baie(p, np, uRaza.x) + baie(p, np, -uRaza.x)) * langa(p) * (.55 * c + .012)) + .22 * uSoare * c;
+    vec3 o = peste(mix(stins(), (tip > 2.5 && tip < 3.5 ? c * vec3(.97, 1., 1.015) : vec3(c)) * (1. + uUsa.z), usa(p, r)), rece(il));
     #else
     if(uFin < .999) c = mix(dot(lum(h, vM.z), can) * vM.w * mix(.05, 1., ao), c, uFin);
     float g = castig(h) * uAmb; c = (c + ste) * jos(uv) * g + fasie(h, .22) * (.16 + .95 * c) * mix(.3, 1., ao) * (tip > 2.5 ? .5 : 1.) * smoothstep(.02, .30, nv);
@@ -116,7 +141,7 @@ const vsPar = `attribute vec3 tang; attribute vec4 lipit, fel, color; ${MISCA} $
     vP = fel.w > 3.5 ? position : position + vL0 * s * r0 + normalize(mix(V0, normalize(lipit.xyz + 1e-5), lip) + 1e-5) * r * .35 * (1. - s * s) * (1. - .8 * lip); vRef = uPV * vec4(vP, 1.); // locul lui în clipa pozei, ca în peSuvita: de acolo își ia culoarea
     vW = w; vNr = normalize(position - vec3(0., -.03, -.10)); vN = normalize(mat3(modelMatrix) * vNr); vT = T; vL = lat; vUv = uv; vF = vec4(fel.xy, mod(fel.z, 2.), fel.w); vC = color; vR = r;
     gl_Position = projectionMatrix * viewMatrix * vec4(w, 1.); }`;
-const fsPar = `${comun} ${FUNDAL} varying vec3 vT, vL, vT0, vL0; varying vec4 vF; varying float vR; uniform vec3 uCam; uniform float uLuciu;
+const fsPar = `${comun} ${FUNDAL} ${RAZA} varying vec3 vT, vL, vT0, vL0; varying vec4 vF; varying float vR; uniform vec3 uCam; uniform float uLuciu;
   float h1(float n){ n = fract(n * .1031); n *= n + 33.33; n *= n + n; return fract(n); }
   float zg(vec2 p){ vec2 i = floor(p), f = p - i; f = f * f * (3. - 2. * f); float n = i.x + i.y * 57.; return mix(mix(h1(n), h1(n + 1.), f.x), mix(h1(n + 57.), h1(n + 58.), f.x), f.y); }
   float linia(vec2 uv, float z, float da){ // linia părului pe frunte, ca în poză: sub ea șuvițele de pe craniu se taie, deci rămâne la fel la orice unghi
@@ -127,6 +152,8 @@ const fsPar = `${comun} ${FUNDAL} varying vec3 vT, vL, vT0, vL0; varying vec4 vF
   void main(){
     float s = vF.x, u = vF.y, f = vF.z, k = vF.w;
     #ifdef GATA
+    const float um = 1.;
+    #elif defined(RASARIT)
     const float um = 1.;
     #else
     float um = umple(vP);
@@ -145,6 +172,10 @@ const fsPar = `${comun} ${FUNDAL} varying vec3 vT, vL, vT0, vL0; varying vec4 vF
     foto *= panza > .5 ? vC.w * smoothstep(0., .22, taie) : 1.; float c = foto * exp(.8 * d) + max(d, 0.) * (.02 + .25 * foto) * (.6 + .4 * fir);
     #ifdef GATA
     c *= jos(uv) * uAmb; gl_FragColor = vec4(vec3(c), a);
+    #elif defined(RASARIT)
+    c *= jos(uv); vec3 p = inCam(vW - CEN), T = normalize(inCam(vT)), vv = inCam(V); float il = 0., usaP = 1. - smoothstep(uRaza.x - .11, uRaza.x - .03, abs(p.x) * .81 + (f - .5) * .05 - uUsa.x * .3); // firele nu sunt oglinzi: se aprind când trece tubul prin dreptul lor
+    for(int i = 0; i < 2; i++){ vec3 l = vec3(i == 0 ? uRaza.x : -uRaza.x, min(p.y, uRaza.y), ZB) - p; float d2 = length(l), th = dot(T, normalize(l / d2 + vv)); il += (pow(max(1. - th * th, 0.), 90.) * (.10 + 1.1 * foto) + .5 * c) / (1. + d2 * d2 * 40.); }
+    gl_FragColor = vec4(peste(mix(stins(), vec3(c) * (1. + uUsa.z), usaP), rece(il * uRaza.w * .9 * langa(p) * jos(uv) + .30 * uSoare * c)) + soare(departe()) * (1. - smoothstep(.05, .24, foto)), a); // prin părul rar se vede lumina din spate
     #else
     if(uFin < .999) c = mix(acum, c, uFin);
     vec2 loc = vec2(clamp(vP.x / .22, -1., 1.) * .75, .35 + vP.y * 1.6); float g = castig(loc) * uAmb; c = c * jos(uv) * g + fasie(loc, .25) * (.25 + .75 * foto) * .8;
@@ -271,7 +302,8 @@ const MAT = {
    (cam 15% mai rapid; ramurile cu if în shader s-au dovedit mai lente). Se alege singură la fiecare cadru, din uniforme. */
 const MATG = Object.fromEntries(['corp', 'par'].map(k => { const m = MAT[k]; return [k, new THREE.ShaderMaterial({ vertexShader: m.vertexShader, fragmentShader: m.fragmentShader, side: m.side, uniforms: m.uniforms, alphaToCoverage: m.alphaToCoverage, defines: { GATA: '' } })]; }));
 const MATD = Object.fromEntries(['corp', 'par'].map(k => { const m = MAT[k]; return [k, new THREE.ShaderMaterial({ vertexShader: m.vertexShader, fragmentShader: m.fragmentShader, side: m.side, uniforms: m.uniforms, alphaToCoverage: m.alphaToCoverage, defines: { GATA: '', DETALIU: '' } })]; })); let cuDetaliu = false;
-const eGata = () => U.uPlin.value >= 1 && U.uLinA.value < .001 && U.uFas.value.y < .0005 && U.uFin.value === 1 && U.uPut.value.every(v => v > .9999);
+const MATR = Object.fromEntries(['corp', 'par'].map(k => { const m = MAT[k]; return [k, new THREE.ShaderMaterial({ vertexShader: m.vertexShader, fragmentShader: m.fragmentShader, side: m.side, uniforms: m.uniforms, alphaToCoverage: m.alphaToCoverage, defines: { RASARIT: '' } })]; })), MATI = lumina ? MATR : MAT; // MATI = materialul din timpul intro-ului ales
+const eGata = () => lumina ? U.uUsa.value.y >= 1 : U.uPlin.value >= 1 && U.uLinA.value < .001 && U.uFas.value.y < .0005 && U.uFin.value === 1 && U.uPut.value.every(v => v > .9999);
 
 /* Fundalul: aproape negru, cu o urmă de albastru petrol în spatele ei. */
 const fundal = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ depthWrite: false, depthTest: false, uniforms: U,
@@ -283,7 +315,7 @@ const lin = (a, b, x) => clamp((x - a) / (b - a), 0, 1), usor = x => x * x * x *
 
 /* Aparițiile: t e în secunde. Ultimul cadru e identic cu starea finală, deci nu se vede nicio trecere. */
 const DUR = 5.2;
-const stareFinala = () => { U.uPut.value.fill(1); U.uAmb.value = 1; U.uFas.value.set(0, 0, .16); U.uLin.value = 1; U.uLinA.value = 0; U.uPlin.value = 1; U.uCreste.value = 1; };
+const stareFinala = () => { U.uPut.value.fill(1); U.uAmb.value = 1; U.uFas.value.set(0, 0, .16); U.uLin.value = 1; U.uLinA.value = 0; U.uPlin.value = 1; U.uCreste.value = 1; U.uUsa.value.set(4, 1, 0); U.uRaza.value.w = U.uSoare.value = 0; };
 const aparitii = {
   montaj(t) { // desenul întregului model, apoi cromul umple formele, apoi se aprind luminile
     U.uLin.value = usor(lin(-.35, 2.1, t)); U.uLinA.value = 1 - usor(lin(2.7, 4.3, t)); U.uCreste.value = usor(lin(.4, 3.2, t)); U.uPlin.value = usor(lin(1.9, 4.0, t)); U.uAmb.value = 1; U.uFas.value.y = 0;
@@ -318,7 +350,7 @@ let inainte = performance.now();
 const pune = () => { // finisajul din poză e plin din față și se stinge pe măsură ce capul se întoarce
   pivot.rotation.set(sus, yaw, 0); const u = Math.hypot(Math.atan2(Math.sin(yaw), Math.cos(yaw)), sus * 1.2) * 180 / Math.PI; const y = Math.atan2(Math.sin(yaw), Math.cos(yaw)); U.uDus.value = -Math.sign(y) * THREE.MathUtils.smoothstep(Math.abs(y), .80, 1.75) * (1 - THREE.MathUtils.smoothstep(Math.abs(y), 1.75, 2.9)) * 1.05; U.uFin.value = faraPoza ? 0 : 1; U.uDrept.value = 1 - THREE.MathUtils.smoothstep(u, 3, 9);
 };
-let ultima = '', mLinii = null, pieseG = null; const deseneazaCadru = () => { pune(); stele.misca(cam, U.uT.value, yaw, sus, zbor); if (pieseG) { const M = eGata() ? cuDetaliu ? MATD : MATG : MAT; pieseG.corp.material = M.corp; pieseG.par.material = M.par; } if (mLinii) mLinii.visible = U.uLinA.value > .001; renderer.render(scena, cam); };
+let ultima = '', mLinii = null, pieseG = null; const deseneazaCadru = () => { pune(); stele.misca(cam, U.uT.value, yaw, sus, zbor); if (pieseG) { const M = eGata() ? cuDetaliu ? MATD : MATG : MATI; pieseG.corp.material = M.corp; pieseG.par.material = M.par; } if (mLinii) mLinii.visible = U.uLinA.value > .001; renderer.render(scena, cam); };
 function deseneaza(acum) {
   if (oprit) return; cadru = requestAnimationFrame(deseneaza);
   masoaraRitmul(acum - inainte); const dt = clamp((acum - inainte) / 1000, 0, .05); inainte = acum; if (!redus && !FIX && !economie()) U.uT.value += dt;
@@ -332,10 +364,10 @@ function deseneaza(acum) {
 const gata = [['uLum', 'lumina'], ['uPoza', 'poza'], ['uLat', 'lateral']].map(async ([k, f]) => U[k].value = await tex(adrese[f] || `${texturi}${f}.webp`, f !== 'lumina'));
 const glb = new Promise((da, nu) => new GLTFLoader().setDRACOLoader(new DRACOLoader().setDecoderPath(draco)).load(adrese.fata || `${model}fata.glb`, da, undefined, nu));
 const bin = (f, citeste) => fetch(adrese[f] || `${model}${f}.bin`).then(r => r.ok ? r.arrayBuffer() : Promise.reject(new Error(f))).then(citeste);
-const [g, suvite, contur] = await Promise.all([glb, bin('par', citestePar), bin('linii', citesteLinii), ...gata]);
-let corpG; g.scene.traverse(o => { if (o.isMesh) corpG = o.geometry; }); const piese = { corp: new THREE.Mesh(corpG, MAT.corp), par: new THREE.Mesh(fasii(ratacite(suvite)), MAT.par), linii: new THREE.Mesh(desen(contur, suvite), MAT.linii) };
-for (const k in piese) { piese[k].name = k; piese[k].frustumCulled = false; corp.add(piese[k]); } mLinii = piese.linii; mLinii.renderOrder = 2;
-for (const M of [MAT, MATG]) { piese.corp.material = M.corp; piese.par.material = M.par; renderer.compile(scena, cam); } pieseG = piese; // amândouă variantele se compilează acum, nu în mijlocul animației
+const [g, suvite, contur] = await Promise.all([glb, bin('par', citestePar), lumina ? null : bin('linii', citesteLinii), ...gata]);
+let corpG; g.scene.traverse(o => { if (o.isMesh) corpG = o.geometry; }); const piese = { corp: new THREE.Mesh(corpG, MAT.corp), par: new THREE.Mesh(fasii(ratacite(suvite)), MAT.par), ...(contur && { linii: new THREE.Mesh(desen(contur, suvite), MAT.linii) }) };
+for (const k in piese) { piese[k].name = k; piese[k].frustumCulled = false; corp.add(piese[k]); } if (mLinii = piese.linii) mLinii.renderOrder = 2;
+await Promise.all([MATI, MATG].map(M => { piese.corp.material = M.corp; piese.par.material = M.par; return renderer.compileAsync(scena, cam); })); pieseG = piese; // amândouă variantele se compilează acum, nu în mijlocul animației, iar pagina se mișcă între timp
 stareFinala(); inainte = performance.now(); cadru = requestAnimationFrame(deseneaza);
 /* Placa video poate pierde totul, de pildă la trezirea din somn. Celelalte texturi au imaginea în memorie și se încarcă singure la loc; detaliul nu,
    așa că fata rămâne pe poza de bază până vine el din nou. Dacă nu mai vine, rămâne așa. */

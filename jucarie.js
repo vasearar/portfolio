@@ -21,7 +21,7 @@ export function jucarie(e) {
 
   /* Partida */
   let t = Array(9).fill(0), stare = 'invita', nivel = 0, cursor = 4, castig = null, n = 0, ceas = 0, ultima = performance.now(), dela = 0, premiu = null; // n = câte cadre au trecut de când a început starea
-  const liberDeAltele = () => { const r = panza.getBoundingClientRect(); return !document.hidden && r.top > -r.height / 2 && r.bottom < innerHeight + r.height / 2 && !document.activeElement?.closest('#formular'); };
+  const liberDeAltele = () => { const r = panza.getBoundingClientRect(); return !document.hidden && e.closest('footer').dataset.tr !== 'acoperit' && r.top > -r.height / 2 && r.bottom < innerHeight + r.height / 2 && !document.activeElement?.closest('#formular'); };
   const trece = s => { stare = s; n = 0; dela = performance.now(); eticheteaza(); deseneaza(); mana(); };
   const spune = s => { aude.textContent = ''; requestAnimationFrame(() => { aude.textContent = s; }); };
   const numele = i => text(['jLiber', 'jAlTau', 'jAlSau'][t[i]]).replace('{r}', Math.floor(i / 3) + 1).replace('{c}', i % 3 + 1), gata = () => stare === 'castig' || stare === 'egal';

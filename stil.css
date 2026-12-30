@@ -103,16 +103,12 @@ nav .leg:focus-visible{outline-offset:0;border-radius:15px}
 .leg-nume:active b{translate:.18em .125em} /* literele intră în firmă, conturul din spate rămâne pe loc */
 .leg-nume:active .s-ecou{--pas:.3}
 
-/* Motoul: un singur rând sub bărbia ei, de la o margine la alta. Ceilalți sunt mici și gri, clientul e uriaș. Mărimea o socotește pagina, după limbă. */
-.motto{position:absolute;left:var(--margine);right:var(--margine);bottom:var(--margine);pointer-events:none}
-h1{display:flex;align-items:baseline;justify-content:space-between;gap:.12em;font-weight:600;line-height:1;letter-spacing:-.012em;white-space:nowrap;margin:0 -.03em calc(var(--tasta) + clamp(8px,1.7vh,22px)) 0}
+/* Primul ecran: cele două fraze stau jos în stânga, una sub alta, la aceeași mărime; butonul e în dreapta, pe linia ultimului rând.
+   Mărimea e una pentru toate limbile, ca să nu sară la schimbarea limbii: atât cât încape cel mai lung rând, cel rusesc. */
+.motto{position:absolute;left:var(--margine);bottom:var(--margine);pointer-events:none}
+h1{--f:min(3.9vw,7.4vh);margin:0 0 calc((var(--tasta) - 1.12em)/2) -.05em;font-size:var(--f);font-weight:600;line-height:1.12;letter-spacing:-.012em;white-space:nowrap}
 h1 span{display:block}
-h1 span:first-child{margin-left:-.055em}
 h1 b{display:inline-block;font-weight:inherit}
-h1[data-fel=creste] span:first-child,h1[data-fel=scade] span:last-child{font-size:.42em;color:#aab6bf}
-h1[data-fel=egal]{justify-content:flex-start;gap:.26em}
-.motto p{position:absolute;left:0;bottom:0;min-height:var(--tasta);display:flex;align-items:center;max-width:min(64ch,calc(100% - 25em));font-size:max(17px,calc(var(--latime)*1.42));line-height:1.36;color:#cfd8df}
-.motto p [data-t]{display:block;white-space:normal}
 
 /* Schimbarea limbii (schimb.js): textul nou stă în pagină, nevăzut, iar deasupra lui trec foile cu cel vechi și cel nou. --loc e cât mai încape până la cel mai lung cuvânt din cele trei limbi. */
 nav a{margin:0 calc(var(--loc,0em)/2)}
@@ -130,8 +126,6 @@ nav a{margin:0 calc(var(--loc,0em)/2)}
 /* Butonul: capsulă de sticlă albastru petrol într-un inel de argint, cu bila contorului la capăt */
 .tasta{position:absolute;right:var(--margine);bottom:var(--margine);display:grid}
 .tasta>*{grid-area:1/1;justify-self:end;align-self:end}
-#sari{min-height:var(--tasta);padding:0 6px 0 24px;font-size:var(--mic);color:#dfe6eb}
-#sari:hover{color:#fff}
 .buton{--b:calc(var(--tasta)*1.22);position:relative;display:flex;align-items:center;justify-content:center;height:var(--tasta);padding:0 calc(var(--mic)*1.7) 0 calc(var(--b)*.98 + .5em);border-radius:99px;font-size:calc(var(--mic)*1.04);font-weight:600;color:#fff;isolation:isolate;
   background:linear-gradient(180deg,#fbfdff,#cfd9e0 16%,#8b99a4 47%,#5c6973 53%,#9fadb7 80%,#eaf1f5);
   box-shadow:0 0 0 1px #0a0e13,0 10px 26px rgba(0,3,8,.6),inset 0 1px 0 #fff}
@@ -246,20 +240,22 @@ nav a{margin:0 calc(var(--loc,0em)/2)}
   .buton>[data-t]{margin:0}
   nav a::after{left:18%;right:18%}
   nav .leg{--lat:calc(18% - 11px)}
-  .motto{bottom:calc(var(--jos) + 50px + 14px + 60px + 20px)}
-  h1{display:block;margin:0}
-  h1 span+span{margin-left:-.055em}
-  h1 span+span{margin-top:-.02em}
-  .motto p{position:static;min-height:0;display:block;margin-top:12px;font-size:17px;max-width:36ch}
+  .motto{right:var(--margine);bottom:calc(var(--jos) + 50px + 10px + 60px + 22px)}
+  h1{--f:min(9.4vw,5vh);margin:0 0 0 -.05em;line-height:1.06;white-space:normal}
+  h1 span+span{margin-top:.16em}
+  h1 b{max-width:9.6em} /* fiecare frază se rupe după „știi”, la orice lățime și în orice limbă */
+  h1:lang(ro) b{max-width:8em}
   .tasta{left:var(--margine);bottom:calc(var(--jos) + 50px + 10px)}
   .tasta>*{justify-self:stretch;height:60px;min-height:0;font-size:18px;padding:0}
   .buton{--b:70px;padding-left:54px}
   .bobita{left:-4px}
-  .umbre{background:linear-gradient(0deg,rgba(5,5,7,.98) 24%,rgba(5,5,7,.84) 40%,rgba(5,5,7,0) 62%),linear-gradient(180deg,rgba(5,5,7,.8),rgba(5,5,7,0) 13%)}
+  .umbre{background:linear-gradient(0deg,rgba(5,5,7,.98) 24%,rgba(5,5,7,.84) 41%,rgba(5,5,7,0) 60%),linear-gradient(180deg,rgba(5,5,7,.8),rgba(5,5,7,0) 13%)}
   .umbra-jos{display:block}
   .vizor{--pw:min(calc(100vw - 28px),62svh)}
   .ecrane{height:min(calc(100svh - 330px),calc(var(--pw)*1.5));top:-26px}
-  .afisaj{top:64px;height:38px;min-width:0;width:min(330px,calc(100vw - 70px));font-size:17px;padding:0 14px 0 16px;border-radius:12px}
+  .afisaj{top:64px;height:38px;min-width:0;--lat:min(330px,calc(100vw - 44px));--zi:12.2;width:var(--lat);gap:10px;font-size:min(17px,calc((var(--lat) - 73px)/var(--zi)));padding:0 14px 0 16px;border-radius:12px}
+  .afisaj:lang(ru){--zi:13.7}.afisaj:lang(en){--zi:16.5} /* câte litere late are cea mai lungă frază din limba aceea; scade puțin litera, ca becurile să rămână înăuntru */
+  .afisaj .becuri{gap:5px}
   .ecran{grid-template:minmax(0,1fr) auto/1fr}
   .ecran ol{padding:8px}
   .ecran li button{font-size:17px}
@@ -278,7 +274,6 @@ nav a{margin:0 calc(var(--loc,0em)/2)}
 @media (max-height:480px) and (min-aspect-ratio:1/1){
   :root{--latime:min(1vw,1.8vh);--mic:16px;--nume:26px;--margine:16px}
   header{top:4px}
-  .motto p{font-size:15px}
   .buton{--tasta:46px;--b:54px;padding:0 18px 0 58px}
   .motto{--tasta:46px}
   .vizor{--pw:min(46vw,100svh)}
@@ -304,7 +299,7 @@ nav a{margin:0 calc(var(--loc,0em)/2)}
 @media (max-width:480px){.canal{visibility:hidden}}
 @media (max-width:374px){.gravat{font-size:18px;margin-right:auto}.canal{display:none}.cheie{width:44px;height:44px}.tasta .buton{font-size:16px;padding-left:58px}}
 @media (max-aspect-ratio:1/1) and (max-height:700px){.imagine em{display:none}.imagine strong{font-size:26px}}
-@media (max-aspect-ratio:1/1) and (min-width:481px){.motto p{max-width:64ch}.ecran ol{padding-bottom:30px}}
+@media (max-aspect-ratio:1/1) and (min-width:481px){.ecran ol{padding-bottom:30px}}
 
 /* Afișajul în placa de metal: unde are loc lângă meniu, stă pe linia numelui; pe telefon aparatul coboară puțin, să nu-l atingă rama. */
 @media (min-width:1360px) and (min-aspect-ratio:1001/1000) and (min-height:481px){.afisaj{top:calc(var(--margine)*.72 + 1px)}}

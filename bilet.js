@@ -17,22 +17,27 @@ export function bilet(e, jocNou) {
       <p class="bl-gres" id="bl-gres" role="alert"></p>
       <div class="bl-intreaba" hidden><p></p><button type="button" class="bl-da"><span data-t="cDaSugestie"></span></button><button type="button" class="bl-asa"><span data-t="cPastreaza"></span></button></div>
       <div class="bl-rand"><label for="bl-nume">${T('pNume')}</label><input id="bl-nume" name="nume" type="text" autocomplete="name" autocapitalize="words" enterkeyhint="send" maxlength="${LIMITE.nume}"></div>
-      <div class="bl-jos"><button class="bl-trimite">${T('pTrimite')}</button><button type="button" class="bl-nu">${T('pNu')}</button></div>
-      <p class="bl-nota">${T('cNota')}</p></form><p class="bl-stare" role="status"></p><button type="button" class="bl-nou" hidden>${T('jNou')}</button></div>`;
+      <div class="bl-jos"><button class="bl-trimite">${T('pTrimite')}</button><button type="button" class="bl-nu">${T('pNu')}</button></div></form><p class="bl-stare" role="status"></p><button type="button" class="bl-nou" hidden>${T('jNou')}</button></div>`;
   const colt = document.createElement('button'); colt.type = 'button'; colt.className = 'bl-colt'; colt.hidden = true; colt.innerHTML = T('pBilet'); e.prepend(umbra, b, colt); b.inert = true;
   const $ = q => b.querySelector(q), contact = $('#bl-contact'), nume = $('#bl-nume'), gres = $('.bl-gres'), stareP = $('.bl-stare'), form = $('.bl-form'), intreaba = $('.bl-intreaba');
   const scrie = (loc, k) => { if (!k) return loc.replaceChildren(); const s = document.createElement('span'); s.dataset.t = k; s.textContent = text(k) || text(k[0] === 'i' ? 'iCazut' : 'gContact'); loc.replaceChildren(s); };
 
   /* Deschis e o fereastră: restul paginii nu primește nici tastele, nici mouse-ul. */
-  let deschis = false, inapoi = null, ultimul = null; const restul = () => document.querySelectorAll('#drum,#contact,.sb-cine,.ct,.sb-jos,.jc-tabla,.jc-taste,.bl-colt');
+  const subsol = e.closest('footer'); let deschis = false, inapoi = null, ultimul = null; const restul = () => document.querySelectorAll('#drum,#contact,.sb-cine,.ct,.sb-jos,.jc-tabla,.jc-taste,.bl-colt');
   /* Biletul întreg pe ecran. Când tastatura telefonului e deschisă, contează doar câmpul în care scrii. */
   let ridicat = 0, pana = 0, tastatura = false; const coboara = () => { ridicat = 0; b.style.translate = ''; };
+  /* Pe telefon un bilet lung urcă peste marginea subsolului, unde stă placa formularului (trecere.js: --tr-prag = până unde ajunge ea). Atunci jucăria coboară lin cât îi lipsește biletului, iar la închidere revine. Răspunde cu locul unde ajunge biletul, față de marginea subsolului. */
+  function faLoc() {
+    const sus = () => { let y = b.offsetTop; for (let x = e; x && x !== subsol; x = x.offsetParent) y += x.offsetTop; return y; }, vechi = getComputedStyle(e).marginTop, prag = parseFloat(getComputedStyle(subsol).getPropertyValue('--tr-prag')) || 0;
+    e.style.transition = 'none'; e.style.setProperty('--bl-loc', '0px'); if (deschis) e.style.setProperty('--bl-loc', Math.max(0, Math.ceil(prag - sus())) + 'px'); const loc = sus();
+    e.style.marginTop = vechi; e.offsetWidth; e.style.transition = e.style.marginTop = ''; return loc;
+  }
   function incape() {
     if (!deschis) return; pana = performance.now() + 1200;
     const v = visualViewport, inalt = v ? v.height * v.scale : innerHeight, camp = document.activeElement, sus = v?.offsetTop || 0; let lipsa;
     if (tastatura = inalt < innerHeight * .8 && !!camp?.matches('.bl input')) { const r = camp.parentElement.getBoundingClientRect(), jos = camp === contact && gres.firstChild ? Math.max(r.bottom, gres.getBoundingClientRect().bottom) : r.bottom; lipsa = Math.min(r.top - sus - 10, Math.max(jos - sus - v.height + 14, Math.min(0, r.top - sus - 10)));
       const loc = Math.max(0, document.documentElement.scrollHeight - innerHeight - scrollY); if (lipsa > loc) { ridicat += lipsa - loc; b.style.translate = `0 ${-ridicat}px`; lipsa = loc; } } // pagina s-a terminat: urcă biletul
-    else { coboara(); const y0 = e.getBoundingClientRect().top + b.offsetTop; lipsa = y0 < 16 ? y0 - 16 : Math.max(0, Math.min(y0 - 16, y0 + b.offsetHeight - innerHeight + 16)); }
+    else { coboara(); const y0 = faLoc() + subsol.getBoundingClientRect().top, placa = document.querySelector('#contact').getBoundingClientRect().bottom + innerHeight * .035 + 8; lipsa = y0 < 16 ? y0 - 16 : Math.max(0, placa - y0, Math.min(y0 - 16, y0 + b.offsetHeight - innerHeight + 16)); }
     if (Math.abs(lipsa) > 4) scrollBy({ top: lipsa, behavior: redus ? 'auto' : 'smooth' });
   }
   visualViewport?.addEventListener('resize', () => { if (deschis && (tastatura || document.activeElement?.matches('.bl input'))) incape(); });
@@ -44,7 +49,7 @@ export function bilet(e, jocNou) {
     (cuMouse && !form.hidden ? contact : $('#bl-titlu')).focus({ preventScroll: true }); // pe telefon nu sare tastatura
   }
   function inchide(tacut = false) {
-    if (!deschis) return; deschis = false; if (tacut && b.contains(document.activeElement)) document.activeElement.blur(); coboara(); ascunde(); e.classList.remove('bl-deschis'); b.inert = true; for (const r of restul()) r.inert = false; colt.hidden = trimis; sertar.pune('prodius-bilet', trimis ? 'trimis' : 'inchis');
+    if (!deschis) return; deschis = false; if (tacut && b.contains(document.activeElement)) document.activeElement.blur(); coboara(); faLoc(); ascunde(); e.classList.remove('bl-deschis'); b.inert = true; for (const r of restul()) r.inert = false; colt.hidden = trimis; sertar.pune('prodius-bilet', trimis ? 'trimis' : 'inchis');
     if (tacut) return; const tinta = inapoi?.isConnected && inapoi !== document.body ? inapoi : e.querySelector('.jc-tasta[data-fel=pune]'); tinta.focus({ preventScroll: true });
   }
   /* Restul paginii e oprit cât e biletul deschis. Dacă derulezi și biletul iese din ecran, se închide singur și nu mișcă nici pagina, nici focusul; ce ai scris rămâne.
@@ -54,6 +59,7 @@ export function bilet(e, jocNou) {
   function vede() { clearTimeout(ceasVede); if (!deschis || seVede() > .3) return; const mai = pana - performance.now(); if (mai > 0) ceasVede = setTimeout(vede, mai + 20); else inchide(true); }
   new IntersectionObserver(vede, { threshold: Array.from({ length: 21 }, (_, i) => i / 20) }).observe(b);
   addEventListener('resize', () => { if (!deschis) return; asteapta(350); if (innerWidth !== latimea) { asteapta(1000); clearTimeout(ceasIntors); ceasIntors = setTimeout(incape, 600); } latimea = innerWidth; }); // s-a întors telefonul: biletul revine întreg pe ecran
+  const acoperit = () => { if (!deschis || subsol.dataset.tr !== 'acoperit') return; const mai = pana - performance.now(); if (mai > 0) setTimeout(acoperit, mai + 20); else inchide(true); }; subsol.addEventListener('trecere', acoperit); // placa formularului s-a întors peste subsol
   visualViewport?.addEventListener('resize', () => asteapta(600)); b.addEventListener('focusin', () => { if (!cuMouse) asteapta(900); });
   let afara = false; addEventListener('pointerdown', v => { afara = deschis && !b.contains(v.target); }, true); // un text selectat care se termină lângă bilet nu-l închide
   addEventListener('click', v => { if (!deschis || !afara || b.contains(v.target)) return; v.preventDefault(); v.stopPropagation(); inchide(); }, true);

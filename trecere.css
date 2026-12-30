@@ -1,0 +1,29 @@
+/* Trecerea de la formular la subsol (trecere.js), clase cu „tr”. Subsolul stă prins de ecran, sub placa formularului, cât plăcile se dau la o parte.
+   --tr-s = înălțimea plăcii formularului, --tr-loc = cât scroll ține deschiderea. Fără ele (scriptul n-a pornit) subsolul curge simplu sub formular. */
+.sub{overflow:clip}
+.sub .contact{z-index:3;min-height:0;pointer-events:none}
+.sub:has(.tr-placa){background:url(zgomot.webp) 0 0/var(--boabe),#22384b}
+.sub:has(.tr-placa) .contact{background:none}
+.contact>:is(.vorba,.formular){pointer-events:auto}
+@media (min-aspect-ratio:1/1) and (min-height:481px){.sub .contact{min-height:80svh;align-content:center}} /* pe ecranele înalte îmbinarea nu urcă la mijloc */
+.sub::after{content:"";display:block;height:var(--tr-loc,0px)}
+.subsol{position:sticky;top:0;z-index:1;margin-top:calc(var(--tr-s,0px)*-1);background:url(zgomot.webp) 0 0/var(--boabe),radial-gradient(ellipse 46% 62% at 71% 47%,rgba(126,170,206,.30),rgba(96,128,156,0)),linear-gradient(180deg,#22384b,#16242f 26%,#101a23 62%,#0b1218)}
+.tr-curge .subsol{position:relative}
+.subsol :is(.jc,.ct,.sb-cine,.sb-jos,a,button,input,textarea){scroll-margin:calc(var(--tr-pana,0px)*-1) 0 var(--tr-pana,0px)}
+
+.tr-placa{position:absolute;left:0;right:0;z-index:-1;pointer-events:none}
+.tr-placa[hidden]{display:none}
+.tr-miez{top:0;height:calc(100% + 12px);background:#c9e6fb} /* lumina din crăpătură, cât plăcile sunt lipite */
+.tr-prins{position:sticky;z-index:2;height:0}
+.tr-jos{z-index:0;will-change:transform}
+.tr-placa>*,.tr-grosime>*{position:absolute;left:0;width:100%}
+.tr-grosime{top:0;height:0;will-change:transform}
+.tr-fata{top:0;height:100%;pointer-events:auto;background:url(zgomot.webp) 0 0/var(--boabe),var(--fir-slab) 0 -100svh,var(--cusatura) 0 0/100% 340px no-repeat,radial-gradient(ellipse 62% 54svh at 72% 46svh,rgba(96,128,156,.26),rgba(96,128,156,0)),linear-gradient(180deg,#0d1014,#1b2127 34svh,#222a31 62svh,#1d242a 100svh);background-blend-mode:normal,overlay,normal,normal,normal}
+.tr-jos .tr-fata{background:url(zgomot.webp) 0 0/var(--boabe),var(--fir-slab),linear-gradient(180deg,#262f37,#1a2026 50%,#12171b);background-blend-mode:normal,overlay,normal}
+/* Locașul jucăriei: o scobitură frezată după forma ei */
+.tr-locas{position:absolute;z-index:0;left:calc(var(--u)*-.035);top:calc(var(--u)*-.035);width:calc(var(--u)*2.15);height:calc(var(--u)*2.41);border-radius:50%/52% 52% 48% 48%;transform:rotate(15.5deg);background:linear-gradient(164deg,#060a0e,#14202b);box-shadow:inset 0 14px 26px rgba(0,2,6,.9),0 1px 0 rgba(176,205,226,.34)}
+/* Biletul deschis întunecă și placa formularului, cu tot ce e pe ea */
+.tr-umbra{top:0;height:100%;background:#05080c;opacity:0;transition:opacity .45s}
+.tr-grosime,.contact>:is(.vorba,.formular){transition:opacity .45s}
+.sub:has(.bl-deschis) .tr-umbra{opacity:.62}
+.sub:has(.bl-deschis) :is(.tr-grosime,.contact>:is(.vorba,.formular)){opacity:.38}

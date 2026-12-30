@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Prodius studio web</title>
-<meta name="description" content="Fac site-uri, mesaj și imagine pentru firme.">
+<meta name="description" content="Site-uri, texte și design pentru firme.">
 <meta name="theme-color" content="#070708">
 <link rel="icon" href="favicon.ico" sizes="any">
 <script>/* Intro-ul: la fiecare deschidere de sus a paginii. Nu când vii direct la o secțiune sau reîncarci pagina din mijlocul ei. pagina.js citește clasa asta. */
@@ -15,32 +15,34 @@ if(!matchMedia("(prefers-reduced-motion: reduce)").matches&&!/[?&][tp]=/.test(q)
 <link rel="stylesheet" href="stil.css">
 <link rel="stylesheet" href="contact.css">
 <link rel="stylesheet" href="subsol.css">
+<link rel="stylesheet" href="trecere.css">
+<link rel="stylesheet" href="rasarit.css">
 <script type="importmap">{"imports":{"three":"./fata/lib/three.module.js"}}</script>
 <script type="module" src="meniu-limbi.js"></script>
+<script type="module" async src="cursor.js"></script>
 </head>
 <body>
 <!-- Un singur drum: sus e fata, la scroll camera intră în viziera ei, iar înăuntru e interfața de argint. -->
 <main class="drum" id="drum">
   <div class="scena" id="scena">
-    <canvas id="fata" role="img" aria-label="Portretul unei femei din crom, cu vizieră neagră și căști"></canvas>
+    <canvas id="fata" role="img" data-eticheta="portret" aria-label="Portretul unei femei din crom, cu vizieră neagră și căști"></canvas>
     <div class="rezerva" aria-hidden="true"><img alt=""></div>
 
     <!-- Ce se vede prin sticla vizierei. Se decupează exact după forma sticlei cât camera se apropie. -->
-    <section class="vizor" id="vizor" aria-label="Lucrările" inert>
+    <section class="vizor" id="vizor" data-eticheta="lucrari" aria-label="Lucrările" inert>
       <canvas class="adanc" aria-hidden="true"></canvas>
       <div class="incapere">
         <div class="ecrane"></div>
       </div>
     </section>
     <canvas class="rama" aria-hidden="true"></canvas>
-    <div class="placa"><h2 class="afisaj"><span data-t="ziClienti">Le-am făcut împreună.</span><i class="becuri" aria-hidden="true"><i></i><i></i><i></i></i></h2></div>
+    <div class="placa"><h2 class="afisaj"><span data-t="ziClienti">Ce reprezintă ei, pe web.</span><i class="becuri" aria-hidden="true"><i></i><i></i><i></i></i></h2></div>
     <div class="umbre" aria-hidden="true"></div><div class="umbra-sus" aria-hidden="true"></div><div class="umbra-jos" aria-hidden="true"></div>
 
     <div class="zgomot" aria-hidden="true"></div>
 
     <div class="motto">
-      <h1><span><b data-h="m1">Un site care</b></span> <span><b data-h="m2">îți seamănă.</b></span></h1>
-      <p><span data-t="sub">Îi găsesc firmei tale cuvintele și imaginea, apoi fac și site-ul, în ritmul tău.</span></p>
+      <h1><span><b data-h="m1">Tu știi ce reprezinți.</b></span> <span><b data-h="m2">Eu știu cum se arată.</b></span></h1>
     </div>
 
     <header>
@@ -57,9 +59,9 @@ if(!matchMedia("(prefers-reduced-motion: reduce)").matches&&!/[?&][tp]=/.test(q)
     </header>
 
     <div class="tasta">
-      <button id="sari"><span data-t="sari">Sari peste intro</span></button>
-      <a id="scrie" class="buton" href="#contact"><i class="miez"></i><i class="bobita" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h13M12.500 6l6 6-6 6"/></svg></i><span data-t="scrie">O vorbă despre firma ta</span></a>
+      <a id="scrie" class="buton" href="#contact"><i class="miez"></i><i class="bobita" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h13M12.500 6l6 6-6 6"/></svg></i><span data-t="scrie">Discutăm proiectul</span></a>
     </div>
+    <button id="sari" class="ra-sari" type="button"><i class="bobita" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4.200 7.400v9.200L10.400 12zM11.800 7.400v9.200L18 12z"/><path d="M20.600 7v10"/></svg></i><span class="ra-spus" data-t="sari">Sari peste intro</span></button>
   </div>
 </main>
 
@@ -67,37 +69,37 @@ if(!matchMedia("(prefers-reduced-motion: reduce)").matches&&!/[?&][tp]=/.test(q)
 <div class="sub" id="sub">
   <section class="contact metal" id="contact" aria-labelledby="c-titlu">
     <div class="vorba">
-      <h2 id="c-titlu"><span data-t="cTitlu">Mi-ar plăcea să ne auzim.</span></h2>
-      <p><span data-t="cSub">Îmi ajunge un telefon sau un e-mail, și te caut eu.</span></p>
+      <h2 id="c-titlu"><span data-t="cTitlu">Spune-mi ce reprezinți.</span></h2>
+      <p><span data-t="cSub">Un telefon sau un e-mail e destul. Restul îl discutăm.</span></p>
     </div>
     <form class="formular" id="formular" method="post" novalidate>
       <div class="geam">
         <i class="lumina" aria-hidden="true"></i>
         <div class="rand fc-apel">
-          <p class="fc-cap"><label for="f-contact"><span data-t="cContact">Telefon sau e-mail</span></label><small id="a-contact"><span data-t="cObligatoriu">atât îmi trebuie</span></small></p>
+          <p class="fc-cap"><label for="f-contact"><span data-t="cContact">Telefon sau e-mail</span></label><small id="a-contact"><span data-t="cObligatoriu">obligatoriu</span></small></p>
           <span class="fc-scris"><input id="f-contact" name="contact" type="text" inputmode="email" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="send" maxlength="120" placeholder=" " required aria-describedby="a-contact g-contact"><i class="fc-cursor" aria-hidden="true"></i></span>
           <p class="gres" id="g-contact"></p>
-          <div class="fc-intreaba" hidden><p></p><span><button type="button" id="fc-da"><span data-t="cDaSugestie">Da, corectează</span></button><button type="button" id="fc-nu"><span data-t="cPastreaza">E corect așa</span></button></span></div>
+          <div class="fc-intreaba" hidden><p></p><span><button type="button" id="fc-da"><span data-t="cDaSugestie">Da, corectează</span></button><button type="button" id="fc-nu"><span data-t="cPastreaza">E corect așa</span></button></span></div>
         </div>
         <div class="fc-rest" role="group" aria-labelledby="c-rest">
-          <p class="fc-linie" id="c-rest"><span data-t="cOptional">la alegere</span></p>
+          <p class="fc-linie" id="c-rest"><span data-t="cOptional">opțional</span></p>
           <div class="rand"><p class="fc-cap"><label for="f-nume"><span data-t="cNume">Numele tău</span></label></p><input id="f-nume" name="nume" type="text" autocomplete="name" autocapitalize="words" enterkeyhint="next" maxlength="60"></div>
           <div class="rand"><p class="fc-cap"><label for="f-firma"><span data-t="cFirma">Firma</span></label></p><input id="f-firma" name="firma" type="text" autocomplete="organization" enterkeyhint="next" maxlength="80"></div>
-          <div class="rand lung"><p class="fc-cap"><label for="f-mesaj"><span data-t="cMesaj">Cu ce te pot ajuta?</span></label><small id="a-mesaj"><span data-t="cMesajAjutor">Un site, o imagine nouă sau încă nu știi.</span></small></p><textarea id="f-mesaj" name="mesaj" rows="2" maxlength="1500" aria-describedby="a-mesaj g-mesaj"></textarea><p class="gres" id="g-mesaj"></p></div>
+          <div class="rand lung"><p class="fc-cap"><label for="f-mesaj"><span data-t="cMesaj">Cu ce se ocupă firma ta?</span></label><small id="a-mesaj"><span data-t="cMesajAjutor">Și ce site ai în vedere, dacă știi deja.</span></small></p><textarea id="f-mesaj" name="mesaj" rows="2" maxlength="1500" aria-describedby="a-mesaj g-mesaj"></textarea><p class="gres" id="g-mesaj"></p></div>
         </div>
         <span class="bila" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6.200 3.500h3l1.500 4-2 1.600a12 12 0 0 0 6.200 6.200l1.600-2 4 1.500v3a2 2 0 0 1-2.200 2A17 17 0 0 1 4.200 5.700a2 2 0 0 1 2-2.200z"/></svg><svg viewBox="0 0 24 24"><path d="M16 8v5.200a2.600 2.600 0 0 0 5.200 0V12a9.200 9.200 0 1 0-3.700 7.400M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0z"/></svg><svg viewBox="0 0 24 24"><path d="M5 12.500l4.700 4.700L19 7.500"/></svg></span>
-        <div class="primit" hidden><strong tabindex="-1"><span data-t="cAjuns">A ajuns, mulțumesc.</span></strong><p><span data-t="cRaspund">Îl citesc și îți răspund.</span></p><button type="button" id="altul"><span data-t="cAltul">Încă un mesaj</span></button></div>
+        <div class="primit" hidden><strong tabindex="-1"><span data-t="cAjuns">Mesajul a ajuns.</span></strong><p><span data-t="cRaspund">Îl citesc și îți răspund.</span></p><button type="button" id="altul"><span data-t="cAltul">Trimite alt mesaj</span></button></div>
       </div>
       <div class="pupitru">
-        <p class="ochi" aria-hidden="true"><span data-t="iGata">Merge repede.</span><i class="leduri"><i></i><i></i><i></i><i></i></i></p>
+        <p class="ochi" aria-hidden="true"><span data-t="iGata">Durează un minut.</span><i class="leduri"><i></i><i></i><i></i><i></i></i></p>
         <button class="buton" id="trimite"><i class="miez"></i><i class="bobita" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h13M12.500 6l6 6-6 6"/></svg></i><span data-t="cTrimite">Trimite</span></button>
       </div>
-      <p class="nota"><span data-t="cNota">Datele le folosesc doar ca să-ți răspund.</span></p>
       <p class="aude" role="status"></p>
       <div class="aude" aria-hidden="true"><input id="f-subiect" name="subiect" type="text" tabindex="-1" autocomplete="off"></div>
     </form>
   </section>
 </div>
+<script type="module" src="rasarit.js"></script>
 <script type="module" src="pagina.js"></script>
 <script type="module" src="hover.js"></script>
 </body>

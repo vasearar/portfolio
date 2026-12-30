@@ -5,7 +5,7 @@ const redus = matchMedia('(prefers-reduced-motion: reduce)').matches, clamp = (x
 const inMers = new Set();
 const cutie = (clasa, stil, ...copii) => { const d = document.createElement('div'); d.className = clasa; for (const k in stil) d.style[k] = typeof stil[k] === 'number' ? stil[k].toFixed(3) + 'px' : stil[k]; d.append(...copii); return d; };
 const peEcran = r => r.bottom > -40 && r.top < innerHeight + 40; // formularul și subsolul au și ele texte: cele de sub ecran se schimbă pe loc
-const seVede = e => e.isConnected && peEcran(e.getBoundingClientRect()) && (e.checkVisibility ? e.checkVisibility({ checkVisibilityCSS: true, checkOpacity: true, visibilityProperty: true, opacityProperty: true }) : !!e.offsetParent);
+const seVede = e => e.isConnected && !e.closest('[data-inchis]') && peEcran(e.getBoundingClientRect()) && (e.checkVisibility ? e.checkVisibility({ checkVisibilityCSS: true, checkOpacity: true, visibilityProperty: true, opacityProperty: true }) : !!e.offsetParent);
 
 /* Unde e textul acum. lat, inalt: mărimea lui; k: cât îl micșorează aparatul în care stă; dx, dy: cât era textul vechi mai încolo decât cel nou. */
 function loc(e) { const r = e.getBoundingClientRect(), s = getComputedStyle(e), lat = parseFloat(s.width) || r.width, inalt = parseFloat(s.height) || r.height; return { x: r.left, y: r.top, dr: r.right, sx: e.offsetLeft, sy: e.offsetTop, dx: 0, dy: 0, lat, inalt, k: r.width / lat || 1, litera: parseFloat(s.fontSize) }; }
