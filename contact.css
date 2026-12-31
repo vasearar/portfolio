@@ -11,7 +11,7 @@ html{overflow-anchor:none}
   position:relative;min-height:100svh;padding:max(18svh,calc(var(--latime)*5)) max(var(--margine),calc((100% - var(--latime)*92)/2)) max(11svh,calc(var(--latime)*5));display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.72fr);gap:calc(var(--latime)*5);align-items:start}
 
 .vorba{padding-top:calc(var(--latime)*1.2)}
-.vorba h2{font-size:calc(var(--latime)*4.3);font-weight:600;line-height:1.06;letter-spacing:-.012em}
+.vorba h2{font-size:calc(var(--latime)*4.3);font-weight:600;line-height:1.06}
 .vorba [data-t]{display:block;white-space:normal;text-wrap:balance}
 .vorba p{margin-top:calc(var(--latime)*1.5);max-width:24em;font-size:max(17px,calc(var(--latime)*1.42));line-height:1.4;color:#cfd8df}
 
@@ -20,7 +20,7 @@ html{overflow-anchor:none}
 .geam{position:relative;padding:10px;border-radius:26px;color:#e2eaf1;
   background:linear-gradient(172deg,rgba(200,226,246,.13),rgba(200,226,246,.03) 30%,transparent 30.3%),repeating-linear-gradient(0deg,rgba(4,9,14,.2) 0 1px,transparent 1px 3px),linear-gradient(180deg,#0d161f,#1a2b3a);
   box-shadow:0 0 0 1px #04080c,0 0 0 4px #4b5862,0 0 0 5px #dfe8ee,0 3px 0 6px rgba(0,0,0,.4),0 -1px 0 6px rgba(190,212,228,.18),inset 0 8px 20px rgba(0,3,8,.9)}
-.rand{position:relative;min-width:0;padding:11px 20px 9px;border-radius:14px;cursor:text;transition:opacity .3s}
+.rand{position:relative;min-width:0;padding:11px 20px 9px;border-radius:14px;cursor:var(--c-text);transition:opacity .3s}
 .rand :is(input,textarea){display:block;width:100%;min-width:0;padding:0;border:0;border-radius:0;outline:0;background:none;resize:none;font:500 clamp(18px,calc(var(--latime)*1.36),28px)/1.4 Tektur,system-ui,sans-serif;color:#fff;caret-color:#bfe0f8}
 .rand :is(input,textarea):-webkit-autofill{-webkit-text-fill-color:#fff;transition:background-color 1s 9999s}
 .rand textarea{field-sizing:content;min-height:2.8em;max-height:8.4em;scrollbar-width:thin;scrollbar-color:#5d7c96 transparent}
@@ -93,9 +93,9 @@ html{overflow-anchor:none}
 [data-stare=pleaca] .leduri i:nth-child(3){animation-delay:.3s}
 [data-stare=pleaca] .leduri i:nth-child(4){animation-delay:.45s}
 @keyframes led{0%,60%,100%{opacity:.25}25%{opacity:1}}
-.pupitru .buton{flex:none;cursor:pointer}
+.pupitru .buton{flex:none;cursor:var(--c-mana)}
 .fc-are .buton .miez::after{opacity:.9}
-[data-stare=pleaca] .buton{cursor:progress}
+[data-stare=pleaca] .buton{cursor:var(--c-picatura)}
 [data-stare=ajuns] .buton{visibility:hidden}
 .aude{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 

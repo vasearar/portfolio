@@ -1,0 +1,116 @@
+<!doctype html>
+<!-- Făcut de unelte/pagini/ din sablon.html. Se schimbă acolo, nu aici. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Prodius | Web Studio</title>
+<meta name="description" content="A web studio making websites, copy and design for businesses in Moldova and Romania. You know what you stand for. I know how to show it.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Prodius">
+<meta property="og:title" content="Prodius | Web Studio">
+<meta property="og:description" content="A web studio making websites, copy and design for businesses in Moldova and Romania. You know what you stand for. I know how to show it.">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="ro_RO">
+<meta property="og:locale:alternate" content="ru_RU">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#070708">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script>/* Intro-ul: la fiecare deschidere de sus a paginii. Nu când vii direct la o secțiune sau reîncarci pagina din mijlocul ei. pagina.js citește clasa asta. */
+(function(q,h){function c(s,k){try{return window[s].getItem(k)}catch(e){}}var n=(performance.getEntriesByType("navigation")[0]||{}).type;
+if(!matchMedia("(prefers-reduced-motion: reduce)").matches&&!/[?&][tp]=/.test(q)&&(/[?&]intro/.test(q)||!h&&c("localStorage","prodius-intro")!=="fara"&&(n==="navigate"||!c("sessionStorage","prodius-loc"))))document.documentElement.classList.add("asteapta")})(location.search,location.hash)</script>
+<link rel="stylesheet" href="stil.css">
+<link rel="stylesheet" href="contact.css">
+<link rel="stylesheet" href="subsol.css">
+<link rel="stylesheet" href="trecere.css">
+<link rel="stylesheet" href="rasarit.css">
+<script type="importmap">{"imports":{"three":"./fata/lib/three.min.js"}}</script>
+<!-- Restul modulelor, cerute deodată, de îndată ce stilurile au ajuns (scriptul le așteaptă). Fără el browserul le-ar afla pe rând, fiecare abia după ce l-a citit pe cel dinaintea lui; cerute mai devreme, ar întârzia prima imagine. -->
+<script>for(const m of "limbi texte adresa pagini schimb vizor contact verifica trimite gest subsol jucarie joc lcd bilet trecere rasarit fata/fata fata/stele fata/zbor fata/model fata/lib/three.min semn/semn".split(" "))document.head.append(Object.assign(document.createElement("link"),{rel:"modulepreload",href:m+".js"}))</script>
+<script type="module" src="meniu-limbi.js"></script>
+</head>
+<body>
+<!-- Un singur drum: sus e fata, la scroll camera intră în viziera ei, iar înăuntru e interfața de argint. -->
+<main class="drum" id="drum">
+  <div class="scena" id="scena">
+    <canvas id="fata" role="img" data-eticheta="portret" aria-label="Portrait of a chrome woman with a black visor and headphones"></canvas>
+    <div class="rezerva" aria-hidden="true"><img alt=""></div>
+
+    <!-- Ce se vede prin sticla vizierei. Se decupează exact după forma sticlei cât camera se apropie. -->
+    <section class="vizor" id="vizor" data-eticheta="lucrari" aria-label="Work" inert>
+      <canvas class="adanc" aria-hidden="true"></canvas>
+      <div class="incapere">
+        <div class="ecrane"></div>
+      </div>
+    </section>
+    <canvas class="rama" aria-hidden="true"></canvas>
+    <div class="placa"><h2 class="afisaj"><span data-t="ziClienti">We made these together.</span><i class="becuri" aria-hidden="true"><i></i><i></i><i></i></i></h2></div>
+    <div class="umbre" aria-hidden="true"></div><div class="umbra-sus" aria-hidden="true"></div><div class="umbra-jos" aria-hidden="true"></div>
+
+    <div class="zgomot" aria-hidden="true"></div>
+
+    <div class="motto">
+      <h1><span><b data-h="m1">You know what you stand for.</b></span> <span><b data-h="m2">I know how to show it.</b></span></h1>
+    </div>
+
+    <header>
+      <a class="nume leg leg-nume" href="en/#sus" aria-label="Prodius"><b><img src="semn/crom-272.webp" srcset="semn/crom-136.webp 136w,semn/crom-272.webp 272w" sizes="104px" width="272" height="135" alt="" fetchpriority="high"></b></a><i class="progres" aria-hidden="true"></i>
+      <nav>
+        <a href="en/#clienti"><span data-t="clienti">Clients</span></a><a href="en/#atelier"><span data-t="atelier">Workshop</span></a><a href="en/#joaca"><span data-t="joaca">Play</span></a>
+      </nav>
+      <div class="selector">
+        <div class="limbi"><button class="fanta" type="button" aria-expanded="false" aria-controls="sertar" aria-label="Language"><span class="cod-limba" aria-hidden="true"><b>RO</b><b>EN</b><b>RU</b></span><i class="bobita" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 9.500l6 6 6-6"/></svg></i></button></div>
+        <div class="sertar" id="sertar" role="group" aria-label="Language"><div class="tava">
+          <button type="button" lang="ro" data-limba="ro">Română<i></i></button><button type="button" lang="en" data-limba="en">English<i></i></button><button type="button" lang="ru" data-limba="ru">Русский<i></i></button>
+        </div></div>
+      </div>
+    </header>
+
+    <div class="tasta">
+      <a id="scrie" class="buton" href="en/#contact"><i class="miez"></i><i class="bobita" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h13M12.500 6l6 6-6 6"/></svg></i><span data-t="scrie">Discuss your project</span></a>
+    </div>
+    <button id="sari" class="ra-sari" type="button"><i class="bobita" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4.200 7.400v9.200L10.400 12zM11.800 7.400v9.200L18 12z"/><path d="M20.600 7v10"/></svg></i><span class="ra-spus" data-t="sari">Skip intro</span></button>
+  </div>
+</main>
+
+<!-- Sub vizor: metalul ramei coboară și devine placa pe care stau formularul și subsolul (subsol.js). -->
+<div class="sub" id="sub">
+  <section class="contact metal" id="contact" aria-labelledby="c-titlu">
+    <div class="vorba">
+      <h2 id="c-titlu"><span data-t="cTitlu">Tell me what you stand for.</span></h2>
+      <p><span data-t="cSub">A phone number or an e-⁠mail is enough. We’ll discuss the rest.</span></p>
+    </div>
+    <form class="formular" id="formular" method="post" novalidate>
+      <div class="geam">
+        <i class="lumina" aria-hidden="true"></i>
+        <div class="rand fc-apel">
+          <p class="fc-cap"><label for="f-contact"><span data-t="cContact">Phone or e-⁠mail</span></label><small id="a-contact"><span data-t="cObligatoriu">required</span></small></p>
+          <span class="fc-scris"><input id="f-contact" name="contact" type="text" inputmode="email" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="send" maxlength="120" placeholder=" " required aria-describedby="a-contact g-contact"><i class="fc-cursor" aria-hidden="true"></i></span>
+          <p class="gres" id="g-contact"></p>
+          <div class="fc-intreaba" hidden><p></p><span><button type="button" id="fc-da"><span data-t="cDaSugestie">Yes, fix it</span></button><button type="button" id="fc-nu"><span data-t="cPastreaza">It’s right as it is</span></button></span></div>
+        </div>
+        <div class="fc-rest" role="group" aria-labelledby="c-rest">
+          <p class="fc-linie" id="c-rest"><span data-t="cOptional">optional</span></p>
+          <div class="rand"><p class="fc-cap"><label for="f-nume"><span data-t="cNume">Your name</span></label></p><input id="f-nume" name="nume" type="text" autocomplete="name" autocapitalize="words" enterkeyhint="next" maxlength="60"></div>
+          <div class="rand"><p class="fc-cap"><label for="f-firma"><span data-t="cFirma">Company</span></label></p><input id="f-firma" name="firma" type="text" autocomplete="organization" enterkeyhint="next" maxlength="80"></div>
+          <div class="rand lung"><p class="fc-cap"><label for="f-mesaj"><span data-t="cMesaj">What does your company do?</span></label><small id="a-mesaj"><span data-t="cMesajAjutor">And the site you have in mind, if you know.</span></small></p><textarea id="f-mesaj" name="mesaj" rows="2" maxlength="1500" aria-describedby="a-mesaj g-mesaj"></textarea><p class="gres" id="g-mesaj"></p></div>
+        </div>
+        <span class="bila" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6.200 3.500h3l1.500 4-2 1.600a12 12 0 0 0 6.200 6.200l1.600-2 4 1.500v3a2 2 0 0 1-2.200 2A17 17 0 0 1 4.200 5.700a2 2 0 0 1 2-2.200z"/></svg><svg viewBox="0 0 24 24"><path d="M16 8v5.200a2.600 2.600 0 0 0 5.200 0V12a9.200 9.200 0 1 0-3.700 7.400M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0z"/></svg><svg viewBox="0 0 24 24"><path d="M5 12.500l4.700 4.700L19 7.500"/></svg></span>
+        <div class="primit" hidden><strong tabindex="-1"><span data-t="cAjuns">Message received.</span></strong><p><span data-t="cRaspund">I’ll read it and get back to you.</span></p><button type="button" id="altul"><span data-t="cAltul">Send another message</span></button></div>
+      </div>
+      <div class="pupitru">
+        <p class="ochi" aria-hidden="true"><span data-t="iGata">It takes a minute.</span><i class="leduri"><i></i><i></i><i></i><i></i></i></p>
+        <button class="buton" id="trimite"><i class="miez"></i><i class="bobita" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h13M12.500 6l6 6-6 6"/></svg></i><span data-t="cTrimite">Send</span></button>
+      </div>
+      <p class="aude" role="status"></p>
+      <div class="aude" aria-hidden="true"><input id="f-subiect" name="subiect" type="text" tabindex="-1" autocomplete="off"></div>
+    </form>
+  </section>
+</div>
+<script type="module" src="rasarit.js"></script>
+<script type="module" src="pagina.js"></script>
+<script type="module" src="hover.js"></script>
+</body>
+</html>

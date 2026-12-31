@@ -2,6 +2,7 @@
    Totul e desenat o singură dată, la mărimea ecranului; la intrare doar se mărește. */
 import { ECRANE } from './texte.js';
 import { rulou, text, anima } from './limbi.js';
+import { muta } from './adresa.js';
 const $ = s => document.querySelector(s), clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), redus = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const panza = (w, h) => Object.assign(document.createElement('canvas'), { width: Math.round(w), height: Math.round(h) });
 let samanta = 7; const zar = () => (samanta = (samanta * 16807) % 2147483647) / 2147483647;
@@ -68,7 +69,7 @@ function aseaza() {
   const zi = $('.afisaj [data-t]'), cheie = 'zi' + ECRANE[ales].id[0].toUpperCase() + ECRANE[ales].id.slice(1); if (zi.dataset.t !== cheie) { zi.dataset.t = cheie; rulou(zi, text(cheie)); }
   aparate.forEach((o, i) => { const d = (i - ales + 3) % 3; o.a.dataset.loc = ['mijloc', 'dreapta', 'stanga'][d]; o.a.querySelector('.adu').hidden = d === 0; o.a.querySelector('.ecran').inert = o.a.querySelector('.bord').inert = d !== 0; }); for (const a of document.querySelectorAll('nav a')) a.toggleAttribute('data-aici', a.hash === '#' + ECRANE[ales].id);
   document.querySelectorAll('.becuri i').forEach((b, i) => b.classList.toggle('aprins', i === ales)); }
-export function arata(i) { if (typeof i === 'string') i = ECRANE.findIndex(e => e.id === i); if (i < 0 || i === ales) return; ales = i; aseaza(); }
+export function arata(i) { if (typeof i === 'string') i = ECRANE.findIndex(e => e.id === i); if (i < 0 || i === ales) return; ales = i; aseaza(); muta({ p: ECRANE[i].id }, 250); }
 export const vecin = d => arata((ales + d + 3) % 3);
 
 /* Camera albastră și rama */

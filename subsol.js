@@ -23,7 +23,7 @@ const f = document.createElement('footer'); f.className = 'subsol'; f.innerHTML 
     <dl><div><dt class="sb-aude">${t('sEmail')}</dt><dd>${firma}</dd></div><div><dt class="sb-aude">${t('sTelefon')}</dt><dd>${telefon}</dd></div></dl></div>
   <section class="jc" data-eticheta="jTitlu" aria-label="${TEXTE.ro.jTitlu}"></section>
   <div class="ct"><p class="ct-cifre" aria-hidden="true" hidden></p><p class="ct-vorba">${t('kPa')}<span class="ct-cat" hidden></span></p></div>
-  <div class="sb-jos"><span class="sb-spre">${['clienti', 'atelier', 'joaca'].map(k => `<a class="leg" href="#${k}" data-duce>${t(k)}</a>`).join('')}</span><span class="sb-an">${new Date().getFullYear()}</span><a class="leg sb-sus" href="#sus" data-sus>${t('sSus')}${SUS}</a></div>`;
+  <div class="sb-jos"><span class="sb-spre">${['clienti', 'atelier', 'joaca'].map(k => `<a class="leg" href="#${k}">${t(k)}</a>`).join('')}</span><span class="sb-an">${new Date().getFullYear()}</span><a class="leg sb-sus" href="#sus">${t('sSus')}${SUS}</a></div>`;
 document.querySelector('#sub').append(f); jucarie(f.querySelector('.jc'));
 
 /* Coloana are două mărimi de literă: una mare, pentru propoziția a doua, pe amândouă rândurile ei, și una mică, pentru prima propoziție, adresă și telefon.

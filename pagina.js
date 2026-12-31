@@ -2,6 +2,7 @@
    Intro-ul e la fiecare deschidere a paginii (index.html hotărăște, prin clasa „asteapta”); scroll-ul sau „Sari peste intro” îl grăbesc. O lumină crește de jos, se rupe în două și aprinde totul (rasarit.js); cel vechi, cu linii, e tot aici, oprit.
    Pentru verificări: ?intro îl pornește oricum, ?intro=contur îl arată pe cel vechi, prodius-intro = fara în localStorage îl oprește, ?t=3 îl oprește la secunda 3, ?p=0.5 oprește intrarea în vizor la jumătate. */
 import { limba, memorie } from './limbi.js';
+import { aici, citeste, muta, linkuri } from './adresa.js';
 import * as vizor from './vizor.js';
 import { lipeste, primeste } from './contact.js';
 import { gesturi } from './gest.js';
@@ -49,7 +50,8 @@ function mergi(y, ms = 1500, gata) { oprestele(); if (redus) { scrollTo(0, y); r
 addEventListener('scroll', () => { pragul(); const p = tine ? 1 : clamp(scrollY / cursa() / .97); if (p !== pt) sens = p > pt ? 1 : -1; pt = p; if (tc < FINAL && pt > .002) sari.click(); linisteste(prins() ? 220 : 170); if (!jos || pl !== pt) porneste(); }, { passive: true });
 let atins = false; for (const [e, v] of [['touchstart', true], ['touchend', false], ['touchcancel', false]]) addEventListener(e, () => { atins = v; if (!v) return linisteste(220); oprestele(); if (prinsLa && performance.now() - prinsLa > 450) lasa(); }, { passive: true });
 for (const e of ['wheel', 'keydown', 'pointerdown']) addEventListener(e, () => oprestele(), { passive: true });
-let pornita = false; function termina() { if (!pornita) return; if (!jos && !calator && !FIX && location.hash === '#contact') history.replaceState(null, '', location.pathname + location.search); if (atins || calator || FIX || lasa() || pt <= .004 || pt >= .996) return; const sus = sens > 0 ? cursa() : 0; mergi(sus, 500 + 1100 * Math.abs(sus - scrollY) / cursa()); }
+let pornita = false; const plecat = () => { const y = scrollY, c = cursa(); return aici.p === 'contact' ? prag || y <= c + 2 : aici.p && (y < c * .004 || (!prag && y > c + H / 2)); }; // ai plecat cu scroll-ul de la secțiunea din adresă: rămâne prima pagină
+function termina() { if (!pornita) return; if (!calator && !FIX && plecat()) muta({ p: '' }); if (atins || calator || FIX || lasa() || pt <= .004 || pt >= .996) return; const sus = sens > 0 ? cursa() : 0; mergi(sus, 500 + 1100 * Math.abs(sus - scrollY) / cursa()); }
 
 /* Sub vizor vin formularul și subsolul. O mișcare lungă de scroll se oprește întâi în vizor, din orice parte vine; abia următoarea trece mai departe.
    De sus: cât vii, scena stă lipită peste tot ce e dedesubt (clasa „prag”; înălțimea paginii nu se schimbă). De jos: vizorul nu se închide până nu se liniștește scroll-ul (tine).
@@ -71,8 +73,7 @@ addEventListener('touchmove', () => { gest = performance.now(); liber = false; }
 addEventListener('keydown', e => { if (e.target.closest?.('input,textarea')) return; const k = e.metaKey && { ArrowUp: 'Home', ArrowDown: 'End' }[e.key] || e.key; if (k === 'Home' || k === 'End') { liber = true; punePrag(false); } else if (/^( |Page|Arrow[UD])/.test(k)) { gest = performance.now(); liber = false; } });
 dedesubt.addEventListener('focusin', () => { liber = true; punePrag(false); });
 new ResizeObserver(masoaraSub).observe(dedesubt);
-const departe = y => clamp(700 + 520 * Math.abs(y - scrollY) / H, 1200, 2800), laContact = () => { liber = true; punePrag(false); if (location.hash !== '#contact') history.replaceState(null, '', '#contact'); const josDeTot = () => mergi(cursa() + H, departe(cursa() + H), primeste); pt < .9 ? mergi(cursa(), 1500, josDeTot) : josDeTot(); }; // din hero treci prin vizor, apoi cobori
-for (const a of $$('a[href="#contact"]')) a.onclick = e => { e.preventDefault(); laContact(); };
+const departe = y => clamp(700 + 520 * Math.abs(y - scrollY) / H, 1200, 2800), laContact = () => { liber = true; punePrag(false); muta({ p: 'contact' }); const josDeTot = () => mergi(cursa() + H, departe(cursa() + H), primeste); pt < .9 ? mergi(cursa(), 1500, josDeTot) : josDeTot(); }; // din hero treci prin vizor, apoi cobori
 
 function intrarea(p) { // tot ce ține de apropiere, la un loc
   const c = drumul(p), afara = moale(lin(0, .3, p)); if (f) camera(c);
@@ -139,11 +140,11 @@ function porneste() { odihna(); if (merge || dinFata()) return; merge = true; in
 function odihna() { if (!f || FIX) return; const p = document.hidden || (pl >= .999 && pt >= .999); if (p !== !!f.__pauza) { f.__pauza = p; f.pauza(p); if (p && !document.hidden) porneste(); } } // înăuntru fata nu se mai vede, deci nu se mai desenează
 
 /* Fișierele, aduse cu progres măsurat în octeți. Linia subțire de sub nume arată cât a venit. */
-const FISIERE = { fata: ['fata.glb', 414e3], par: ['par.bin', 494e3], ...(!LUMINA && { linii: ['linii.bin', 28e3] }), poza: ['poza.webp', 586e3], lateral: ['lateral.webp', 177e3], lumina: ['lumina.webp', 78e3] }, COD = 400e3;
+const FISIERE = { model: ['model.bin', 384e3], ...(!LUMINA && { par: ['par.bin', 494e3], linii: ['linii.bin', 28e3] }), poza: ['poza.webp', 486e3], lateral: ['lateral.webp', 99e3], lumina: ['lumina.webp', 15e3] }, COD = 200e3;
 let venit = 0; const TOT = COD + Object.values(FISIERE).reduce((s, x) => s + x[1], 0), arata = n => { venit += n; bara.style.transform = `scaleX(${clamp(venit / TOT)})`; rasarit.progres(venit / TOT); };
 async function adu([n0, cat]) {
   const r = await fetch(`./fata/${n0}`); if (!r.ok) throw new Error(n0); const tot = +r.headers.get('content-length') || cat, buc = [], c = r.body.getReader();
-  for (;;) { const { done, value } = await c.read(); if (done) break; buc.push(value); arata(value.length / tot * cat); } return URL.createObjectURL(new Blob(buc, { type: n0.endsWith('webp') ? 'image/webp' : 'application/octet-stream' }));
+  for (;;) { const { done, value } = await c.read(); if (done) break; buc.push(value); arata(value.length / tot * cat); } return new Blob(buc, { type: n0.endsWith('webp') ? 'image/webp' : 'application/octet-stream' });
 }
 
 /* Fata se uită după mouse, puțin. Atât: nu se trage și nu se întoarce mai mult, ca să nu se vadă ce n-are. */
@@ -153,9 +154,13 @@ addEventListener('pointermove', e => { if (e.pointerType === 'mouse' && !redus &
 canvas.addEventListener('mousedown', e => e.preventDefault()); // tragerea pe fată nu pornește selecția textului
 radacina.addEventListener('pointerleave', () => { mx = my = 0; vizor.priveste(0, 0); if (incheiat) f.tinta(0, 0); });
 
-/* Meniul te duce în vizor, la aparatul ales. Numele te aduce înapoi la ea. */
-for (const a of $$('nav a, a[data-duce]')) a.onclick = e => { e.preventDefault(); vizor.arata(a.hash.slice(1)); history.replaceState(null, '', a.hash); if (pt < .996 || jos) mergi(cursa(), jos ? departe(cursa()) : 1900); };
-for (const a of $$('.nume, a[data-sus]')) a.onclick = e => { e.preventDefault(); history.replaceState(null, '', location.pathname + location.search); mergi(0, jos ? departe(0) : 1700); };
+/* Meniul te duce în vizor, la aparatul ales; numele, înapoi la ea; butonul mare, la formular. Cu Cmd, Ctrl sau Shift linkul se deschide singur, în tab nou. La fel duce și un # scris de mână în adresă, cu „Înapoi” și „Înainte” după el; sus te întoarce browserul. */
+function duce(p) {
+  if (p === 'contact') return laContact(); if (!p) { muta({ p }); return mergi(0, jos ? departe(0) : 1700); }
+  vizor.arata(p); muta({ p }); if (pt < .996 || jos) mergi(cursa(), jos ? departe(cursa()) : 1900);
+}
+for (const a of linkuri()) a.onclick = e => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; e.preventDefault(); duce(a.hash.slice(1).replace('sus', '')); };
+addEventListener('popstate', () => { const { l, p } = citeste(); if (l !== aici.l) limba(l, { aleasa: false }); p ? duce(p) : muta({ p }); });
 addEventListener('keydown', e => { if (!inauntru || jos) return; if (e.key === 'ArrowLeft') vizor.vecin(-1); if (e.key === 'ArrowRight') vizor.vecin(1); if (e.key === 'Escape') mergi(0, 1700); });
 for (const b of $$('[data-limba]')) b.onclick = () => limba(b.dataset.limba, { animat: tc >= FINAL });
 let apasatSari = -1e3; scrie.addEventListener('click', e => { if (performance.now() - apasatSari < 700) { e.preventDefault(); e.stopImmediatePropagation(); } }, true); // iconița de sărit intro-ul stă în locul butonului: un dublu clic pe ea nu trebuie să-l apese și pe el
@@ -166,18 +171,20 @@ addEventListener('resize', () => { const u = cat, inVizor = pt >= .996, w = W, h
 /* Pornirea */
 addEventListener('pagehide', () => { try { sessionStorage.setItem('prodius-loc', scrollY > 2 ? '1' : ''); } catch { /* fereastră privată */ } }); // la reîncărcare din mijlocul paginii rămâi acolo, fără intro
 const masoaraIncaperea = () => { const e = $('.ecrane'); incapere.__w = Math.min(innerWidth, 2.05 * parseFloat(getComputedStyle(e).getPropertyValue('width'))) || innerWidth; incapere.__h = parseFloat(getComputedStyle(e).height) || innerHeight * .5; }; masoaraIncaperea(); addEventListener('resize', masoaraIncaperea);
-if (!cuIntro) { tc = FINAL; cerePoza(); } if (FIX) { if (LUMINA && Q.has('t')) rasarit.porneste(true); tc = tf = Q.has('t') ? +Q.get('t') : FINAL; pl = pt = +(Q.get('p') || 0); } else if (cuIntro) { history.scrollRestoration = 'manual'; inIntro(!location.hash); }
-if (ECRANUL()) vizor.arata(ECRANUL()); function ECRANUL() { return ['#clienti', '#atelier', '#joaca'].includes(location.hash) && location.hash.slice(1); }
-await limba(Q.get('limba') || memorie.ia('prodius-limba') || 'ro', { animat: false }); aseaza(); radacina.classList.remove('asteapta'); if (!FIX && ECRANUL()) { sarit = true; tc = FINAL; cerePoza(); scrollTo(0, cursa()); }
-if (!FIX && location.hash === '#contact') { sarit = true; tc = FINAL; cerePoza(); if (scrollY < cursa() + H * .5) scrollTo(0, cursa() + H); }
+if (!cuIntro) { tc = FINAL; cerePoza(); } if (FIX) { if (LUMINA && Q.has('t')) rasarit.porneste(true); tc = tf = Q.has('t') ? +Q.get('t') : FINAL; pl = pt = +(Q.get('p') || 0); } else if (cuIntro) { history.scrollRestoration = 'manual'; inIntro(!aici.p); }
+if (ECRANUL()) vizor.arata(ECRANUL()); function ECRANUL() { return aici.p !== 'contact' && aici.p; }
+await limba(aici.radacina && memorie.ia('prodius-limba') || aici.l, { animat: false, aleasa: false }); aseaza(); radacina.classList.remove('asteapta'); if (!FIX && ECRANUL()) { sarit = true; tc = FINAL; cerePoza(); scrollTo(0, cursa()); }
+if (!FIX && aici.p === 'contact') { sarit = true; tc = FINAL; cerePoza(); if (scrollY < cursa() + H * .5) scrollTo(0, cursa() + H); }
 pragul(); pornita = true; linisteste(); // până aici browserul a dus singur pagina la #contact, iar noi încă nu știam unde e ce; dacă nu mai vine niciun scroll, locul se află acum
 if (scrollY > 2) { pt = clamp(scrollY / cursa() / .97); pl = tintaLui(); } const cald = FIX || pl > 0 ? null : incalzeste(); porneste();
 const lent = setTimeout(() => { if (cuIntro && !FIX && tc < 0) { sarit = true; cerePoza(); tc = 0; ritm = 1.5; porneste(); } }, 3000); // internet lent: numele și motoul nu așteaptă modelul, iar fata apare din poză
+setTimeout(() => { if (cuIntro && !FIX && tc < 0 && venit < TOT * .35) cerePoza(); }, 1000); // după o secundă se vede deja că nu ajunge la timp: poza ei se cere de acum, ca să fie acolo când se deschide lumina
 try {
   { const g = document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: true }); const nume = g && g.getParameter(g.getExtension('WEBGL_debug_renderer_info')?.UNMASKED_RENDERER_WEBGL ?? g.RENDERER); if (!g || /swiftshader|llvmpipe|softpipe|software|basic render/i.test(nume)) throw new Error('Fără placă video: rămâne poza.'); g.getExtension('WEBGL_lose_context')?.loseContext(); } // altfel procesorul ar desena singur fiecare pixel
-  const [{ creeazaFata }, ...adrese] = await Promise.all([import('./fata/fata.js').then(m => { arata(COD); return m; }), ...Object.values(FISIERE).map(adu)]);
-  const noua = await creeazaFata(canvas, { adrese: Object.fromEntries(Object.keys(FISIERE).map((k, i) => [k, adrese[i]])), draco: './fata/lib/draco/', fix: FIX, lumina: LUMINA, laCadru: dt => { if (f) { pas(dt); odihna(); } } });
-  if (LUMINA) rasarit.intuneric(noua.U); else noua.U.uPlin.value = noua.U.uLinA.value = 0; noua.U.uAmb.value = 0; await cald; if (LUMINA) await rasarit.urcat(); clearTimeout(lent); for (const a of adrese) URL.revokeObjectURL(a); noua.leagan(false); noua.randeaza(); // primul cadru, gol, ca prima linie să nu se poticnească
+  const fisiere = Object.fromEntries(Object.entries(FISIERE).map(([k, x]) => [k, adu(x)])); for (const x of Object.values(fisiere)) x.catch(() => {}); // cele pe care nu le mai așteaptă nimeni, când altul a lipsit
+  const { creeazaFata } = await import('./fata/fata.js'); arata(COD);
+  const noua = await creeazaFata(canvas, { fisiere, fix: FIX, lumina: LUMINA, laCadru: dt => { if (f) { pas(dt); odihna(); } } }); // își ia fișierele pe rând, cum sosesc
+  if (LUMINA) rasarit.intuneric(noua.U); else noua.U.uPlin.value = noua.U.uLinA.value = 0; noua.U.uAmb.value = 0; await cald; if (LUMINA) await rasarit.urcat(); clearTimeout(lent); noua.leagan(false); noua.randeaza(); // primul cadru, gol, ca prima linie să nu se poticnească
   radacina.classList.add('venit'); window.__fata = f = noua; if (FIX) f.fix(+(Q.get('u') || 0), +(Q.get('s') || 0));
   if (!cuIntro || sarit) { aprins = cuPoza && tc >= POZA ? .8 : 0; f.U.uT.value = 0; } else if (!FIX) { tf = 0; if (tc < 0) { tc = 0; f.U.uT.value = 0; } } aseaza(); if (FIX && !Q.has('t')) { incheiat = true; f.stareFinala(); }
   const adDetaliu = () => { if (!FIX && (!incheiat || (pl > .004 && pl < .996))) return setTimeout(adDetaliu, 400); f.detaliu().catch(() => {}); }; setTimeout(adDetaliu, FIX ? 0 : 500);

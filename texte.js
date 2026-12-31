@@ -1,11 +1,11 @@
-/* Textele, în trei limbi. */
+/* Textele, în trei limbi. Titlurile și descrierile sunt în unelte/pagini/date.json. După o schimbare aici, unelte/pagini/genereaza.mjs trece textele și în HTML. */
 export const TEXTE = {
-  ro: { titlu: 'Prodius studio web', descriere: 'Site-uri, texte și design pentru firme.', portret: 'Portretul unei femei din crom, cu vizieră neagră și căști', lucrari: 'Lucrările', clienti: 'Clienți', atelier: 'Atelier', joaca: 'Joacă', sari: 'Sari peste intro', pozitie: 'Ce se vede pe ecran',
-    ziClienti: 'Ce reprezintă ei, pe web.', ziAtelier: 'Animații din studio.', ziJoaca: 'Jocuri din studio.', curand: 'în curând', liber: 'În pregătire', nClienti: 'Proiectul apare în curând.', nAtelier: 'Animațiile apar în curând.', nJoaca: 'Jocul apare în curând.', inainte: 'Precedentul', dupa: 'Următorul' },
-  en: { titlu: 'Prodius web studio', descriere: 'Websites, copy and design for businesses.', portret: 'Portrait of a chrome woman with a black visor and headphones', lucrari: 'Work', clienti: 'Clients', atelier: 'Workshop', joaca: 'Play', sari: 'Skip intro', pozitie: 'What’s on screen',
-    ziClienti: 'What they stand for, on the web.', ziAtelier: 'Studio animations.', ziJoaca: 'Studio games.', curand: 'soon', liber: 'In the works', nClienti: 'This project is coming soon.', nAtelier: 'Animations are coming soon.', nJoaca: 'The game is coming soon.', inainte: 'Previous', dupa: 'Next' },
-  ru: { titlu: 'Веб-студия Prodius', descriere: 'Сайты, тексты и дизайн для компаний.', portret: 'Портрет хромированной женщины с чёрным визором и в наушниках', lucrari: 'Работы', clienti: 'Клиенты', atelier: 'Мастерская', joaca: 'Игры', sari: 'Пропустить вступление', pozitie: 'Что на экране',
-    ziClienti: 'Что за ними стоит, в сети.', ziAtelier: 'Анимации студии.', ziJoaca: 'Игры студии.', curand: 'скоро', liber: 'Готовится', nClienti: 'Проект скоро появится.', nAtelier: 'Анимации скоро появятся.', nJoaca: 'Игра скоро появится.', inainte: 'Назад', dupa: 'Вперёд' },
+  ro: { portret: 'Portretul unei femei din crom, cu vizieră neagră și căști', lucrari: 'Lucrările', clienti: 'Clienți', atelier: 'Atelier', joaca: 'Joacă', sari: 'Sari peste intro', pozitie: 'Ce se vede pe ecran',
+    ziClienti: 'Le-am făcut împreună.', ziAtelier: 'Aici e laboratorul meu.', ziJoaca: 'Jocuri din studio.', curand: 'în curând', liber: 'În pregătire', nClienti: 'Proiectul apare în curând.', nAtelier: 'Animațiile apar în curând.', nJoaca: 'Jocul apare în curând.', inainte: 'Precedentul', dupa: 'Următorul' },
+  en: { portret: 'Portrait of a chrome woman with a black visor and headphones', lucrari: 'Work', clienti: 'Clients', atelier: 'Workshop', joaca: 'Play', sari: 'Skip intro', pozitie: 'What’s on screen',
+    ziClienti: 'We made these together.', ziAtelier: 'This is my lab.', ziJoaca: 'Studio games.', curand: 'soon', liber: 'In the works', nClienti: 'This project is coming soon.', nAtelier: 'Animations are coming soon.', nJoaca: 'The game is coming soon.', inainte: 'Previous', dupa: 'Next' },
+  ru: { portret: 'Портрет хромированной женщины с чёрным визором и в наушниках', lucrari: 'Работы', clienti: 'Клиенты', atelier: 'Мастерская', joaca: 'Игры', sari: 'Пропустить вступление', pozitie: 'Что на экране',
+    ziClienti: 'Сделали вместе.', ziAtelier: 'Тут моя лаборатория.', ziJoaca: 'Игры студии.', curand: 'скоро', liber: 'Готовится', nClienti: 'Проект скоро появится.', nAtelier: 'Анимации скоро появятся.', nJoaca: 'Игра скоро появится.', inainte: 'Назад', dupa: 'Вперёд' },
 };
 /* Primul ecran: două fraze, la aceeași mărime, și butonul. Pe telefon fiecare frază se rupe după „știi”; spațiile care nu se rup țin restul împreună. */
 const PRIMUL = {
@@ -56,12 +56,12 @@ for (const l in TEXTE) for (const k in TEXTE[l]) if (/^[csg][A-Z]/.test(k)) TEXT
 const JOC = {
   ro: { jTitlu: 'Un joc cu site-ul', jInvita: 'Jucăm X și 0?', jRand: 'Rândul tău', jGandesc: 'Mă gândesc…', jCastig: 'Ai câștigat!', jEgal: 'Egal!', jDinNou: 'Încă o dată?', jPune: 'Pune X', jNou: 'Joc nou', jLiber: 'Rândul {r}, coloana {c}: liber', jAlTau: 'Rândul {r}, coloana {c}: X', jAlSau: 'Rândul {r}, coloana {c}: 0',
     kCat: 'Ești vizitatorul nr. {n}.', kPrimul: 'Ești primul vizitator.', kPa: 'Mulțumesc că ai trecut.',
-    pTitlu: 'Frumos jucat!', pText: 'Partida e a ta. Iar prețul e încă în joc.', pNume: 'Numele (dacă vrei)', pContact: 'Telefon sau e-mail', pTrimite: 'Negociem', pNu: 'Altă dată', pGata: 'A ajuns. Țin minte cine a câștigat.', pBilet: 'Biletul tău' },
+    pTitlu: 'Frumos jucat!', pText: 'Partida asta e a ta.\nIar prețul e încă în joc.', pNume: 'Numele (dacă vrei)', pContact: 'Telefon sau e-mail', pTrimite: 'Negociem', pNu: 'Altă dată', pGata: 'A ajuns. Țin minte cine a câștigat.', pBilet: 'Biletul tău' },
   en: { jTitlu: 'A game with the site', jInvita: 'Tic-tac-toe?', jRand: 'Your move', jGandesc: 'Thinking…', jCastig: 'You won!', jEgal: 'A draw!', jDinNou: 'One more?', jPune: 'Place X', jNou: 'New game', jLiber: 'Row {r}, column {c}: empty', jAlTau: 'Row {r}, column {c}: X', jAlSau: 'Row {r}, column {c}: O',
     kCat: 'You’re visitor no. {n}.', kPrimul: 'You’re the first visitor.', kPa: 'Thanks for stopping by.',
-    pTitlu: 'Nicely played!', pText: 'You beat me. The price isn’t set in stone either.', pNume: 'Your name (if you like)', pContact: 'Phone or e-mail', pTrimite: 'Let’s deal', pNu: 'Another time', pGata: 'Got it. I’ll remember who won.', pBilet: 'Your ticket' },
+    pTitlu: 'Nicely played!', pText: 'This round is yours.\nThe price is still in play.', pNume: 'Your name (if you like)', pContact: 'Phone or e-mail', pTrimite: 'Let’s deal', pNu: 'Another time', pGata: 'Got it. I’ll remember who won.', pBilet: 'Your ticket' },
   ru: { jTitlu: 'Игра с сайтом', jInvita: 'Сыграем?', jRand: 'Ваш ход', jGandesc: 'Думаю…', jCastig: 'Вы выиграли!', jEgal: 'Ничья!', jDinNou: 'Ещё раз?', jPune: 'Поставить крестик', jNou: 'Новая игра', jLiber: 'Ряд {r}, столбец {c}: пусто', jAlTau: 'Ряд {r}, столбец {c}: крестик', jAlSau: 'Ряд {r}, столбец {c}: нолик',
     kCat: 'Вы посетитель № {n}.', kPrimul: 'Вы первый посетитель.', kPa: 'Спасибо, что заглянули.',
-    pTitlu: 'Красивая игра!', pText: 'Партия ваша. И цена тоже ещё в игре.', pNume: 'Имя (если хотите)', pContact: 'Телефон или e-mail', pTrimite: 'Договоримся', pNu: 'В другой раз', pGata: 'Дошло. Я запомню, кто выиграл.', pBilet: 'Ваш билет' },
+    pTitlu: 'Красивая игра!', pText: 'Эта партия ваша.\nА цена ещё в игре.', pNume: 'Имя (если хотите)', pContact: 'Телефон или e-mail', pTrimite: 'Договоримся', pNu: 'В другой раз', pGata: 'Дошло. Я запомню, кто выиграл.', pBilet: 'Ваш билет' },
 };
 for (const l in JOC) for (const k in JOC[l]) TEXTE[l][k] = legat(JOC[l][k]);

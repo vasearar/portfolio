@@ -1,0 +1,47 @@
+<!doctype html>
+<!-- Bannerul care apare la trimiterea linkului, 1200 × 630. Îl pozează banner.mjs, câte unul pe limbă (?l=ro). Textele vin din date.json; jucăria e cea din subsol, cu ecranul desenat de lcd.js. -->
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<base href="../../">
+<title>Bannerul</title>
+<link rel="stylesheet" href="stil.css">
+<link rel="stylesheet" href="subsol.css">
+<style>
+html,body{width:1200px;height:630px;overflow:hidden}
+*{transition:none!important;animation:none!important}
+.b{position:relative;width:1200px;height:630px;overflow:hidden;background:url(zgomot.webp) 0 0/192px,radial-gradient(ellipse 46% 74% at 69% 47%,rgba(126,170,206,.36),rgba(96,128,156,0)),linear-gradient(180deg,#22384b,#182835 34%,#111c26 68%,#0c141b)}
+.b-text{position:absolute;z-index:7;left:64px;bottom:56px;width:488px}
+.b-semn{position:absolute;left:62px;top:52px;width:136px;height:auto;filter:drop-shadow(0 1px 2px rgba(4,8,12,.7))}
+.b-mare{font-weight:600;line-height:1.07;color:#eef3f7;text-wrap:balance}
+.b-mic{margin-top:24px;font-weight:500;line-height:1.24;color:#a9c4da;text-wrap:balance}
+.b .jc{position:absolute;--u:221px;left:586px;top:57px}
+</style>
+</head>
+<body>
+<div class="b">
+  <img class="b-semn" src="semn/crom-272.webp" width="272" height="135" alt=""><div class="b-text"><p class="b-mare"></p><p class="b-mic"></p></div>
+  <div class="jc jc-gata"><div class="jc-corp"><div class="jc-loc"><div class="jc-ou"><div class="jc-lant"><img src="jucarie/lant.webp" width="508" height="1199" alt=""></div>
+    <img class="jc-umbra" src="jucarie/umbra.webp" width="290" height="320" alt=""><img class="jc-poza" src="jucarie/ou.webp" width="1248" height="1404" alt="">
+    <div class="jc-ecran"><i class="jc-lumina"></i><div class="jc-lcd"><canvas></canvas></div></div>
+    <div class="jc-taste"><span class="jc-tasta" data-fel="inapoi"><svg viewBox="0 0 24 24"><path d="M14.500 6l-6 6 6 6"/></svg></span><span class="jc-tasta" data-fel="pune"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.200" fill="currentColor"/></svg></span><span class="jc-tasta" data-fel="urmator"><svg viewBox="0 0 24 24"><path d="M9.500 6l6 6-6 6"/></svg></span></div>
+  </div></div></div></div>
+</div>
+<script type="module">
+import { LAT, INALT, foaie, scrie, tabla, fiinta } from '../../lcd.js';
+const lega = s => s.replace(/(?<![\p{L}-])(\p{L}{1,3}) (?=\S)/gu, '$1\u00a0'); // cuvintele scurte trec pe rând cu următorul: „și design”, „для компаний”
+const l = new URLSearchParams(location.search).get('l') || 'ro', { mare, mic, ecran } = (await (await fetch('unelte/pagini/date.json')).json())[l].banner, $ = q => document.querySelector(q);
+document.documentElement.lang = l; $('.b-mare').textContent = lega(mare); $('.b-mic').innerText = mic.replace(/([.!?]) /g, '$1\n'); await Promise.all(['500', '600'].map(g => document.fonts.load(`${g} 40px Tektur`, mare + mic)));
+/* Fiecare text ia cea mai mare literă cu care încape în locul lui, pe cel mult atâtea rânduri. Fraza mare stă pe trei; una mai lungă trece pe patru. Cea mică, câte o propoziție pe rând. */
+const incape = (q, randuri, de, pana) => { const e = $(q); for (let m = de; m >= pana; m--) { e.style.fontSize = m + 'px'; const r = document.createRange(); r.selectNodeContents(e); const n = new Set([...r.getClientRects()].map(x => Math.round(x.top))).size; if (n <= randuri && e.scrollWidth <= e.clientWidth) return m; } };
+document.body.dataset.litere = [incape('.b-mare', 3, 74, 62) || incape('.b-mare', 4, 74, 40), incape('.b-mic', 2, 38, 26)];
+/* Ecranul: același desen ca în jucarie.js, un singur cadru. Ființa salută, partida e începută. */
+const c = $('canvas'), x = c.getContext('2d'), d = devicePixelRatio, k = Math.floor($('.jc-ecran').offsetWidth * 1.02 * d / LAT), g = Math.max(1, Math.round(k * .12)), L = foaie(), m = Object.assign(document.createElement('canvas'), { width: LAT * k, height: INALT * k }), y = m.getContext('2d');
+c.width = LAT * k; c.height = INALT * k; $('.jc-lcd').style.width = LAT * k / d + 'px'; $('.jc-lcd').style.height = INALT * k / d + 'px';
+fiinta(L, { corp: 'salut', gura: 'zambet' }); tabla(L, [2, 0, 0, 0, 1, 0, 0, 0, 1]); scrie(L, ecran.toUpperCase());
+x.fillStyle = 'rgba(20,34,46,.045)'; y.fillStyle = '#152330'; for (let b = 0; b < INALT; b++) for (let a = 0; a < LAT; a++) { x.fillRect(a * k, b * k, k - g, k - g); if (L.d[b * LAT + a]) y.fillRect(a * k, b * k, k - g, k - g); }
+x.globalAlpha = .17; x.drawImage(m, Math.round(k * .45), Math.round(k * .6)); x.globalAlpha = .9; x.drawImage(m, 0, 0);
+await Promise.all([...document.images].map(i => i.decode())); document.body.dataset.gata = '1';
+</script>
+</body>
+</html>

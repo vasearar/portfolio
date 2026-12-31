@@ -1,25 +1,35 @@
 <!doctype html>
+<!-- Făcut de unelte/pagini/ din sablon.html. Se schimbă acolo, nu aici. -->
 <html lang="ro">
 <head>
 <meta charset="utf-8">
+<base href="./">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Prodius studio web</title>
-<meta name="description" content="Site-uri, texte și design pentru firme.">
+<title>Prodius | Web Studio</title>
+<meta name="description" content="Creare de site-uri web, texte și design pentru firme din Moldova și România. Tu știi ce reprezinți. Eu știu cum se arată.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Prodius">
+<meta property="og:title" content="Prodius | Web Studio">
+<meta property="og:description" content="Creare de site-uri web, texte și design pentru firme din Moldova și România. Tu știi ce reprezinți. Eu știu cum se arată.">
+<meta property="og:locale" content="ro_RO">
+<meta property="og:locale:alternate" content="ru_RU">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#070708">
 <link rel="icon" href="favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <script>/* Intro-ul: la fiecare deschidere de sus a paginii. Nu când vii direct la o secțiune sau reîncarci pagina din mijlocul ei. pagina.js citește clasa asta. */
 (function(q,h){function c(s,k){try{return window[s].getItem(k)}catch(e){}}var n=(performance.getEntriesByType("navigation")[0]||{}).type;
 if(!matchMedia("(prefers-reduced-motion: reduce)").matches&&!/[?&][tp]=/.test(q)&&(/[?&]intro/.test(q)||!h&&c("localStorage","prodius-intro")!=="fara"&&(n==="navigate"||!c("sessionStorage","prodius-loc"))))document.documentElement.classList.add("asteapta")})(location.search,location.hash)</script>
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tektur:wdth,wght@75..100,400..700&display=swap">
 <link rel="stylesheet" href="stil.css">
 <link rel="stylesheet" href="contact.css">
 <link rel="stylesheet" href="subsol.css">
 <link rel="stylesheet" href="trecere.css">
 <link rel="stylesheet" href="rasarit.css">
-<script type="importmap">{"imports":{"three":"./fata/lib/three.module.js"}}</script>
+<script type="importmap">{"imports":{"three":"./fata/lib/three.min.js"}}</script>
+<!-- Restul modulelor, cerute deodată, de îndată ce stilurile au ajuns (scriptul le așteaptă). Fără el browserul le-ar afla pe rând, fiecare abia după ce l-a citit pe cel dinaintea lui; cerute mai devreme, ar întârzia prima imagine. -->
+<script>for(const m of "limbi texte adresa pagini schimb vizor contact verifica trimite gest subsol jucarie joc lcd bilet trecere rasarit fata/fata fata/stele fata/zbor fata/model fata/lib/three.min semn/semn".split(" "))document.head.append(Object.assign(document.createElement("link"),{rel:"modulepreload",href:m+".js"}))</script>
 <script type="module" src="meniu-limbi.js"></script>
-<script type="module" async src="cursor.js"></script>
 </head>
 <body>
 <!-- Un singur drum: sus e fata, la scroll camera intră în viziera ei, iar înăuntru e interfața de argint. -->
@@ -36,17 +46,17 @@ if(!matchMedia("(prefers-reduced-motion: reduce)").matches&&!/[?&][tp]=/.test(q)
       </div>
     </section>
     <canvas class="rama" aria-hidden="true"></canvas>
-    <div class="placa"><h2 class="afisaj"><span data-t="ziClienti">Ce reprezintă ei, pe web.</span><i class="becuri" aria-hidden="true"><i></i><i></i><i></i></i></h2></div>
+    <div class="placa"><h2 class="afisaj"><span data-t="ziClienti">Le-am făcut împreună.</span><i class="becuri" aria-hidden="true"><i></i><i></i><i></i></i></h2></div>
     <div class="umbre" aria-hidden="true"></div><div class="umbra-sus" aria-hidden="true"></div><div class="umbra-jos" aria-hidden="true"></div>
 
     <div class="zgomot" aria-hidden="true"></div>
 
     <div class="motto">
-      <h1><span><b data-h="m1">Tu știi ce reprezinți.</b></span> <span><b data-h="m2">Eu știu cum se arată.</b></span></h1>
+      <h1><span><b data-h="m1">Tu știi ce reprezinți.</b></span> <span><b data-h="m2">Eu știu cum se arată.</b></span></h1>
     </div>
 
     <header>
-      <a class="nume leg leg-nume" href="#sus"><b>Prodius</b></a><i class="progres" aria-hidden="true"></i>
+      <a class="nume leg leg-nume" href="#sus" aria-label="Prodius"><b><img src="semn/crom-272.webp" srcset="semn/crom-136.webp 136w,semn/crom-272.webp 272w" sizes="104px" width="272" height="135" alt="" fetchpriority="high"></b></a><i class="progres" aria-hidden="true"></i>
       <nav>
         <a href="#clienti"><span data-t="clienti">Clienți</span></a><a href="#atelier"><span data-t="atelier">Atelier</span></a><a href="#joaca"><span data-t="joaca">Joacă</span></a>
       </nav>
@@ -69,14 +79,14 @@ if(!matchMedia("(prefers-reduced-motion: reduce)").matches&&!/[?&][tp]=/.test(q)
 <div class="sub" id="sub">
   <section class="contact metal" id="contact" aria-labelledby="c-titlu">
     <div class="vorba">
-      <h2 id="c-titlu"><span data-t="cTitlu">Spune-mi ce reprezinți.</span></h2>
-      <p><span data-t="cSub">Un telefon sau un e-mail e destul. Restul îl discutăm.</span></p>
+      <h2 id="c-titlu"><span data-t="cTitlu">Spune-⁠mi ce reprezinți.</span></h2>
+      <p><span data-t="cSub">Un telefon sau un e-⁠mail e destul. Restul îl discutăm.</span></p>
     </div>
     <form class="formular" id="formular" method="post" novalidate>
       <div class="geam">
         <i class="lumina" aria-hidden="true"></i>
         <div class="rand fc-apel">
-          <p class="fc-cap"><label for="f-contact"><span data-t="cContact">Telefon sau e-mail</span></label><small id="a-contact"><span data-t="cObligatoriu">obligatoriu</span></small></p>
+          <p class="fc-cap"><label for="f-contact"><span data-t="cContact">Telefon sau e-⁠mail</span></label><small id="a-contact"><span data-t="cObligatoriu">obligatoriu</span></small></p>
           <span class="fc-scris"><input id="f-contact" name="contact" type="text" inputmode="email" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="send" maxlength="120" placeholder=" " required aria-describedby="a-contact g-contact"><i class="fc-cursor" aria-hidden="true"></i></span>
           <p class="gres" id="g-contact"></p>
           <div class="fc-intreaba" hidden><p></p><span><button type="button" id="fc-da"><span data-t="cDaSugestie">Da, corectează</span></button><button type="button" id="fc-nu"><span data-t="cPastreaza">E corect așa</span></button></span></div>

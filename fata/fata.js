@@ -1,11 +1,10 @@
 import * as THREE from 'three';
-import { GLTFLoader } from './lib/GLTFLoader.js';
-import { DRACOLoader } from './lib/DRACOLoader.js';
 import { creeazaStele } from './stele.js';
 import { creeazaZbor, uniformeZbor, INDOAIE } from './zbor.js';
+import { citesteModel } from './model.js';
 
 /* Fata în crom, ca modul. Pagina care o folosește îi dă un canvas și căile fișierelor; modulul nu știe nimic despre butoane sau texte.
-     const f = await creeazaFata(canvas, { model, texturi, draco });
+     const f = await creeazaFata(canvas, { model, texturi }); // sau fisiere: { model, poza, lateral, lumina }, promisiuni de Blob: fiecare e prelucrat cum sosește
      await f.porneste('montaj');     // apariția; promisiunea se încheie la ultimul cadru
      f.sari();                       // „Skip”: montajul se duce repede și lin până la capăt
      f.tinta(6, -3);                 // unde privește, în grade (dreapta/stânga, sus/jos); ajunge acolo lin
@@ -13,7 +12,8 @@ import { creeazaZbor, uniformeZbor, INDOAIE } from './zbor.js';
      f.pauza(true);                  // când nu se vede, nu desenează nimic
      lumina: true                    // cu intro-ul din rasarit.js: tuburile de lumină în locul liniilor, care nici nu se mai construiesc
    fix(u, s) + aparitii.montaj(t) + randeaza() dau o stare fixă, pentru capturi. */
-export async function creeazaFata(canvas, { model = './fata/', texturi = './fata/', draco = './fata/lib/draco/', redus = matchMedia('(prefers-reduced-motion: reduce)').matches, fix: FIX = false, faraPoza = false, laCadru = null, adrese = {}, lumina = false } = {}) {
+export async function creeazaFata(canvas, { model = './fata/', texturi = './fata/', redus = matchMedia('(prefers-reduced-motion: reduce)').matches, fix: FIX = false, faraPoza = false, laCadru = null, fisiere = {}, lumina = false } = {}) {
+canvas.style.visibility = 'hidden'; // până e gata; altfel ar acoperi pagina cu negru
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
 renderer.toneMapping = THREE.NoToneMapping; renderer.outputColorSpace = THREE.LinearSRGBColorSpace; // culorile sunt deja cele de pe ecran
 const scena = new THREE.Scene(), { clamp, lerp, degToRad, radToDeg } = THREE.MathUtils;
@@ -25,7 +25,13 @@ const poza = asaza(new THREE.PerspectiveCamera(2 * radToDeg(Math.atan(JUM / D0))
 
 /* Șase lumini. Împart între ele direcțiile din care vine lumina, deci aprinse toate dau exact lumina din poză. */
 const LUMINI = [[-.62, .10], [.62, .10], [0, .80], [0, .08], [-.75, -.55], [.75, -.55]], N = LUMINI.length;
-const tex = (f, gri) => new Promise((da, nu) => new THREE.TextureLoader().load(f, t => { if (gri) t.format = THREE.RedFormat; t.colorSpace = THREE.NoColorSpace; t.flipY = false; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 4; da(t); }, undefined, nu));
+/* Imaginile se decodează în afara firului paginii, apoi urcă pe placă și ies din memorie. Dacă placa video pierde totul, se decodează din nou din fișierul comprimat. */
+let context = 0; const TEX = [], decodeaza = async f => { try { return await createImageBitmap(f, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }); } catch { const i = new Image(), u = URL.createObjectURL(f); i.src = u; await i.decode(); URL.revokeObjectURL(u); return i; } };
+const textura = gri => { const t = new THREE.Texture(); if (gri) t.format = THREE.RedFormat; t.colorSpace = THREE.NoColorSpace; t.flipY = false; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 4; return t; };
+const urca3D = async (t, f) => { const c = context, b = await decodeaza(f); if (c === context) { t.image = b; t.needsUpdate = true; renderer.initTexture(t); } b.close?.(); };
+const tex = async (f, gri) => { const t = textura(gri); TEX.push([t, f]); await urca3D(t, f); return t; };
+let intreg = true; const pierdut = () => { context++; intreg = false; }, revenit = () => { const c = ++context; Promise.allSettled(TEX.map(x => urca3D(...x))).then(() => { if (c === context) { intreg = true; ultima = ''; } }); };
+canvas.addEventListener('webglcontextlost', pierdut); canvas.addEventListener('webglcontextrestored', revenit);
 const stele = creeazaStele(poza);
 const U = { ...stele.uniforme, ...uniformeZbor(), uDet: { value: null }, uDetal: { value: 0 },
   uLum: { value: null }, uPoza: { value: null }, uLat: { value: null },
@@ -193,106 +199,6 @@ const vsLinie = `attribute vec3 tang; attribute vec4 lipit, fel, fir; ${MISCA} $
     vec4 A = projectionMatrix * viewMatrix * w, B = projectionMatrix * viewMatrix * vec4(w.xyz + T * .001, 1.); vec2 d = (B.xy / B.w - A.xy / A.w) * uRez; d /= max(length(d), 1e-6);
     float lat = fir.y * uDpr, plin = max(lat, 1.), j = plin * .5 + 1.; A.xy += vec2(-d.y, d.x) * fir.x * j * 2. / uRez * A.w; vFir = vec3(fir.x * j, plin * .5, a * (lat / plin) * (1. + .55 * cap)); gl_Position = A; }`;
 const fsLinie = `uniform float uLinA; varying vec3 vFir; void main(){ float a = clamp(vFir.y + .5 - abs(vFir.x), 0., 1.) * vFir.z * uLinA; if(a < .004) discard; gl_FragColor = vec4(vec3(.86,.93,.97) * a, 1.); }`;
-function citesteLinii(buf) {
-  const v = new DataView(buf), ns = v.getUint32(4, true), np = v.getUint32(8, true); let o = 12; const ia = (T, n) => { const a = new T(buf.slice(o, o + n * T.BYTES_PER_ELEMENT)); o += a.byteLength; return a; };
-  return { ns, np, n: ia(Uint16Array, ns), fel: ia(Uint16Array, ns), P: ia(Int16Array, np * 3), m: ia(Uint8Array, np), g: ia(Uint8Array, np) };
-}
-/* Panglicile desenului: contururile corpului, apoi firele de păr, trase pe curba fiecărei șuvițe, la mai multe locuri de-a latul ei. */
-function desen(c, d) {
-  const L = []; let samanta = 7; const zar = () => (samanta = (samanta * 16807) % 2147483647) / 2147483647, forma = u => Math.min(1, Math.sqrt(Math.min(1, u / .05)) * Math.pow(clamp((1.001 - u) / .22, 0, 1), .7));
-  const lungimi = P => { const s = [0]; for (let i = 1; i < P.length; i++) s.push(s[i - 1] + Math.hypot(...P[i].map((x, k) => x - P[i - 1][k]))); return s; }, ia = (a, p, m) => [a[p * 3] / m, a[p * 3 + 1] / m, a[p * 3 + 2] / m];
-  for (let k = 0, i = 0; k < c.ns; i += c.n[k++]) { const P = [], g = [], m = []; for (let q = i; q < i + c.n[k]; q++) { P.push(ia(c.P, q, 5e4)); g.push(c.g[q] / 255); m.push(c.m[q] / 255); } L.push({ P, g, m, s: lungimi(P), corp: true, lat: [1.1, .85, .75][c.fel[k]], a: [.92, .72, .50][c.fel[k]], dublura: c.fel[k] === 2 }); }
-  for (let k = 0, i = 0, fr = 0; k < d.ns; i += d.n[k++]) {
-    const f = d.fel[k], n = d.n[k], P = [], N = [], r = [], loc = [], C = q => ia(d.P, i + clamp(q, 0, n - 1), 5e4), pasi = f > 1 ? [0] : [0, .5], sem = parti(d, i, n), culcat = eCulcat(d, i, n); // curba trece printr-un spline: la o linie de un pixel se vede orice colț
-    for (let q = 0; q < n; q++) for (const t of q < n - 1 ? pasi : [0]) { const [a, b, c1, e] = [C(q - 1), C(q), C(q + 1), C(q + 2)], q1 = Math.min(n - 1, q + 1), A = ia(d.N, i + q, 127), B = ia(d.N, i + q1, 127);
-      P.push(b.map((x, z) => .5 * (2 * x + (c1[z] - a[z]) * t + (2 * a[z] - 5 * x + 4 * c1[z] - e[z]) * t * t + (3 * x - a[z] - 3 * c1[z] + e[z]) * t * t * t))); N.push(A.map((x, z) => lerp(x, B[z], t))); r.push(lerp(d.r[i + q], d.r[i + q1], t) / 5e5); loc.push([q, q1, t]); }
-    const S = lungimi(P), start = Math.max(0, Math.hypot(P[0][0], P[0][1] - .02, P[0][2] + .09) - .10), tarziu = zar() * .12, fire = d.fire[k].length ? d.fire[k] : [{ v: .3, e: null }]; // firele pleacă de la cap și cresc spre vârfuri
-    const i0 = i; for (const { v, e } of fire) { // unde șuvița trece pe după alta, firul ei se stinge: rămân liniile care se văd și pe modelul terminat
-      const E = loc.map(([a, b, t], j) => e ? clamp(lerp(e[a], e[b], t) / 127, -forma(S[j] / S[S.length - 1]), forma(S[j] / S[S.length - 1])) : 0), tin = [0];
-      for (let i = 0; i < P.length - 1;) { // rămân doar punctele de care are nevoie curba: abatere sub 0,1 mm (o jumătate de pixel) și pași de cel mult 14 mm
-        let j = i + 1; caut: while (j + 1 < P.length && S[j + 1] - S[i] < .014) { const D = P[j + 1].map((x, k) => x - P[i][k]), dd = D[0] ** 2 + D[1] ** 2 + D[2] ** 2; for (let q = i + 1; q <= j; q++) { const F = P[q].map((x, k) => x - P[i][k]), t = (F[0] * D[0] + F[1] * D[1] + F[2] * D[2]) / dd; if (Math.hypot(F[0] - t * D[0], F[1] - t * D[1], F[2] - t * D[2]) > 1e-4 || Math.abs(lerp(r[i] * E[i], r[j + 1] * E[j + 1], t) - r[q] * E[q]) > 1.2e-4) break caut; } j++; }
-        tin.push(i = j); }
-      const z = Math.min(1, v * 1.5), ia2 = A => tin.map(i => A[i]);
-      L.push({ P: ia2(P), N: ia2(N), r: ia2(r), s: ia2(S), e: ia2(E), v: f ? tin.map(() => 1) : tin.map(j => { const [a, b, t] = loc[j]; return .12 + .88 * lerp(d.l[i0 + a], d.l[i0 + b], t) / 255; }), cod: f + 10 * culcat + (sem[n >> 1] > 0 ? 20 : 0), faza: d.faza[k] / 255, m: ia2(S).map(x => tarziu + .88 * Math.min(1, (start + x) / .42)), lat: z > .6 ? .9 : .65, a: f === 2 ? .20 : f === 3 ? .30 : f === 1 ? .16 + .62 * zar() : .20 + .62 * z }); } // muchiile cele mai luminoase sunt și cele mai tari
-  }
-  let np = 0, ns = 0; for (const l of L) { np += l.P.length * 2; ns += (l.P.length - 1) * 6; } const at = { position: 3, tang: 3, lipit: 4, fel: 4, fir: 4 }, A = {}; for (const k in at) A[k] = new Float32Array(np * at[k]); const idx = new Uint32Array(ns); let q = 0, t = 0;
-  for (const l of L) for (let i = 0, n = l.P.length; i < n; i++) { const a = l.P[Math.max(0, i - 1)], z = l.P[Math.min(n - 1, i + 1)], T = z.map((x, k) => x - a[k]), u = l.s[i] / l.s[n - 1];
-    for (const parte of [-1, 1]) { A.position.set(l.P[i], q * 3); A.tang.set(T, q * 3); A.fir.set([parte, l.lat, l.corp ? l.a : l.a * (.35 + .65 * Math.min(1, (1 - u) * 4)), l.m[i]], q * 4); if (!l.corp) A.fir[q * 4 + 2] *= l.v[i];
-      if (l.corp) A.fel.set([l.g[i], u, l.dublura ? 1 : 0, 9], q * 4); else { A.lipit.set([...l.N[i], l.r[i]], q * 4); A.fel.set([l.e[i], u, l.faza, l.cod], q * 4); } q++; }
-    if (i) { idx.set([q - 4, q - 3, q - 2, q - 2, q - 3, q - 1], t); t += 6; } }
-  const g = new THREE.BufferGeometry(); for (const k in at) g.setAttribute(k, new THREE.BufferAttribute(A[k], at[k])); g.setIndex(new THREE.BufferAttribute(idx, 1)); return g;
-}
-/* Citește par.bin (vezi model 3d/v4/blender/par.py) și face din fiecare linie o fâșie: 3 puncte pe lățime la șuvițe, 2 la fire. */
-function citestePar(buf) {
-  const v = new DataView(buf), ns = v.getUint32(4, true), np = v.getUint32(8, true); let o = 12; const ia = (T, n) => { const a = new T(buf.slice(o, o + n * T.BYTES_PER_ELEMENT)); o += a.byteLength; return a; };
-  const d = { ns, np, n: ia(Uint16Array, ns), fel: ia(Uint8Array, ns), faza: ia(Uint8Array, ns), P: ia(Int16Array, np * 3), r: ia(Uint16Array, np), uv: ia(Int16Array, np * 2), rp: ia(Int16Array, np), N: ia(Int8Array, np * 3), l: ia(Uint8Array, np), vede: ia(Uint8Array, np) };
-  const cate = ia(Uint8Array, ns); d.fire = [...cate].map((c, k) => Array.from({ length: c }, () => ({ v: ia(Uint8Array, 1)[0] / 255, e: ia(Int8Array, d.n[k]) })));
-  const [nx, ny, pas] = ia(Uint16Array, 3); d.panza = { nx, ny, pas, z: ia(Int16Array, nx * ny), des: ia(Uint8Array, nx * ny), dir: ia(Uint8Array, nx * ny), umbra: ia(Uint8Array, nx * ny) };
-  return d;
-}
-/* Firele rătăcite: pleacă de pe o șuviță, îi poartă luciul, apoi se desprind de ea spre vârf. Nu sunt în fișier: se cresc aici, mereu la fel. Întâi câteva smocuri înguste, apoi fire de un pixel.
-   Doar ele se mișcă fiecare pentru sine: restul părului e pictat din poză peste mai multe șuvițe deodată și s-ar rupe. */
-function ratacite(d, cate = [64, 260]) {
-  let s = 1787; const zar = () => (s = (s * 16807) % 2147483647) / 2147483647, B = [], lung = [], fa = [0, -Math.sin(E0), Math.cos(E0)], c3 = [0, 1, 2];
-  for (let k = 0, i = 0; k < d.ns; i += d.n[k++]) { // bune sunt șuvițele lungi, din afara capului, care se văd în poză
-    const n = d.n[k], v = (i + n - 1) * 3, S = [0]; let ved = 0; for (let q = 0; q < n; q++) { ved += d.vede[i + q] / n; if (q) S.push(S[q - 1] + Math.hypot(...c3.map(c => d.P[(i + q) * 3 + c] - d.P[(i + q - 1) * 3 + c])) / 5e4); }
-    if (S[n - 1] > .10 && d.fel[k] < 3 && ved > 120 && Math.hypot(d.P[v], d.P[v + 1]) > 9500 && d.P[v + 1] > -11000) lung.push({ i, n, S, fel: d.fel[k] }); }
-  cate.forEach((nr, tip) => { const din = lung.filter(l => tip || l.fel !== 1); for (let j = 0; j < nr; j++) {
-    const { i, n, S } = din[Math.floor(zar() * din.length)], tot = S[n - 1], s0 = tot * zar() * (tip ? .55 : .3), s1 = tot * (tip ? .92 + .20 * zar() : .9 + .1 * zar()), m = Math.ceil((s1 - s0) / .005), ampl = (tip ? .005 + .022 * zar() ** 2 : .003 + .009 * zar()) * (zar() < .5 ? -1 : 1), ad = (zar() - .35) * .02, bucla = 1.2 + 2.2 * zar(), f0 = zar() * 6.283, raza = tip ? .00022 + .00020 * zar() : .0006 + .0009 * zar(), lat = (zar() - .5) * (tip ? 1.4 : .8), e = { P: [], N: [], r: [], uv: [], rp: [], l: [] };
-    const C = (q, p) => { const x = i + clamp(q, 0, n - 1); return d.P[x * 3 + p] / 5e4; }, X = c3.map(p => C(n - 1, p) - C(0, p)), L = [X[1] * fa[2] - X[2] * fa[1], X[2] * fa[0] - X[0] * fa[2], X[0] * fa[1] - X[1] * fa[0]], ll = Math.hypot(...L) || 1; let a = 0; // L = de-a curmezișul șuviței întregi, nu al fiecărei bucle
-    for (let q = 0; q < m; q++) { const w = q / (m - 1), loc = s0 + (s1 - s0) * w, in1 = Math.min(loc, tot - 1e-6); while (a < n - 2 && S[a + 1] < in1) a++; const t = (in1 - S[a]) / (S[a + 1] - S[a] || 1), A = i + a, V = (arr, c, p) => arr[A * c + p] + (arr[(A + 1) * c + p] - arr[A * c + p]) * t;
-      const cub = (t, p) => { const [x, y, z, u] = [C(a - 1, p), C(a, p), C(a + 1, p), C(a + 2, p)]; return .5 * (2 * y + (z - x) * t + (2 * x - 5 * y + 4 * z - u) * t * t + (3 * y - x - 3 * z + u) * t * t * t); }, P = c3.map(p => cub(t, p)), T = c3.map(p => cub(Math.min(1, t + .1), p) - cub(Math.max(0, t - .1), p)), tl = Math.hypot(...T) || 1, plus = loc - in1; // curbă lină, iar dincolo de vârful șuviței merge drept înainte
-      const w2 = w ** 1.6, o = ampl * w2 * (.55 + .75 * Math.sin(w * bucla * 2 + f0) - .75 * Math.sin(f0) * (1 - w)), z = ad * w2 + .0016 * Math.min(1, w * 6);
-      e.P.push(...P.map((x, p) => (x + T[p] / tl * plus + L[p] / ll * o + fa[p] * z) * 5e4)); e.N.push(V(d.N, 3, 0), V(d.N, 3, 1), V(d.N, 3, 2)); const rs = Math.max(V(d.r, 1, 0) / 5e5, 1e-4), rp = V(d.rp, 1, 0), ux = d.uv[A * 2 + 2] - d.uv[A * 2], uy = d.uv[A * 2 + 3] - d.uv[A * 2 + 1], ul = Math.hypot(ux, uy) || 1, lp = Math.abs(rp) / 8 * lat;
-      e.r.push(raza * (tip ? 1 - .5 * w : 1) * Math.min(1, .12 + w * 7) * 5e5); e.uv.push(V(d.uv, 2, 0) - uy / ul * lp, V(d.uv, 2, 1) + ux / ul * lp); e.rp.push(rp * Math.min(1, raza / rs)); e.l.push(255); }
-    const tin = [0]; for (let a = 0; a < m - 1;) { // rămân doar punctele de care are nevoie curba: abatere sub 0,25 mm
-      let b = a + 1; while (b + 1 < m && b + 1 - a < 6) { const D = c3.map(p => e.P[b * 3 + 3 + p] - e.P[a * 3 + p]), dd = D[0] ** 2 + D[1] ** 2 + D[2] ** 2; let bun = true; for (let q = a + 1; q <= b && bun; q++) { const F = c3.map(p => e.P[q * 3 + p] - e.P[a * 3 + p]), t = (F[0] * D[0] + F[1] * D[1] + F[2] * D[2]) / dd; bun = Math.hypot(...c3.map(p => F[p] - t * D[p])) < 13; } if (!bun) break; b++; } tin.push(a = b); }
-    for (const [k, c] of [['P', 3], ['N', 3], ['r', 1], ['uv', 2], ['rp', 1], ['l', 1]]) e[k] = tin.flatMap(q => e[k].slice(q * c, q * c + c));
-    B.push({ e, m: tin.length, faza: zar() * 255, smoc: 2 + Math.floor(zar() * 14), fel: 1 }); } });
-  const lipeste = (vechi, nou) => { const a = new vechi.constructor(vechi.length + nou.length); a.set(vechi); a.set(nou, vechi.length); return a; }, plat = k => B.flatMap(b => b.e[k]);
-  return { ...d, ns: d.ns + B.length, np: d.np + B.reduce((s, b) => s + b.m, 0), n: lipeste(d.n, B.map(b => b.m)), fel: lipeste(d.fel, B.map(b => b.fel)), faza: lipeste(d.faza, B.map(b => b.faza)), ...Object.fromEntries(['P', 'r', 'uv', 'rp', 'N', 'l'].map(k => [k, lipeste(d[k], plat(k))])), smoc: [...new Uint8Array(d.ns), ...B.map(b => b.smoc)] };
-}
-const eCulcat = (d, i0, n) => { const z0 = (i0 + n - 1) * 3; return Math.abs(d.P[z0] - d.P[i0 * 3]) > .8 * Math.abs(d.P[z0 + 1] - d.P[i0 * 3 + 1]) ? 1 : 0; };
-/* Direcția liniei în poză, la fiecare punct. Unde detaliul e oglindit, linia merge înapoi: direcția rămâne aceeași, ca marginile să nu se schimbe între ele. Semnul lui rp spune care parte e cea adevărată. */
-function sensuri(d, i0, n) {
-  const D = []; let vot = 0, x = 1, y = 0; for (let i = 0; i < n - 1; i++) {
-    const p = (i0 + i) * 2, a = d.uv[p + 2] - d.uv[p], b = d.uv[p + 3] - d.uv[p + 1], l = Math.hypot(a, b); let o = 1; if (l > 2) { o = i && a * x + b * y < 0 ? -1 : 1; x = o * a / l; y = o * b / l; vot += o * l * Math.sign(d.rp[i0 + i] + d.rp[i0 + i + 1]); } D.push([x, y]); }
-  const o = vot < 0 ? -1 : 1; return Array.from({ length: n }, (_, i) => { const a = D[Math.max(0, i - 1)], b = D[Math.min(n - 2, i)], u = a[0] + b[0], v = a[1] + b[1], l = Math.hypot(u, v) || 1; return [o * u / l, o * v / l]; });
-}
-/* Partea stângă a șuviței rămâne stânga pe toată lungimea, și acolo unde trece de pe craniu în aer, la ceafă, unde normala se întoarce. */
-function parti(d, i0, n) {
-  const cam = U.uCam.value, S = []; let vot = 0, v = null; for (let i = 0; i < n; i++) {
-    const c = [0, 1, 2], p = (i0 + i) * 3, a = (i0 + Math.max(0, i - 1)) * 3, z = (i0 + Math.min(n - 1, i + 1)) * 3, T = new THREE.Vector3(...c.map(k => d.P[z + k] - d.P[a + k])).normalize(), P = c.map(k => d.P[p + k] / 5e4), N = new THREE.Vector3(...c.map(k => d.N[p + k] / 127)), l = Math.min(1, N.length());
-    const V = new THREE.Vector3(cam.x - P[0], cam.y - P[1], cam.z - P[2]).normalize().multiplyScalar(1 - l); if (l > 0) V.addScaledVector(N.normalize(), l); T.cross(V).normalize(); let o = v && T.dot(v) < 0 ? -1 : 1; v = T.multiplyScalar(o); S.push(o); vot += o; }
-  return vot < 0 ? S.map(o => -o) : S;
-}
-function fasii(d) {
-  const lat = d.fel.map(f => f === 1 ? 2 : 3); let nv = 0, ni = 0, b = 0; for (let k = 0; k < d.ns; k++) { nv += d.n[k] * lat[k]; ni += (d.n[k] - 1) * (lat[k] - 1) * 6; }
-  const { nx, ny, pas, z: zp, des, dir: dp, umbra } = d.panza, plina = i => des[i] > 12, celule = []; for (let y = 0; y < ny - 1; y++) for (let x = 0; x < nx - 1; x++) { const i = y * nx + x; if (plina(i) || plina(i + 1) || plina(i + nx) || plina(i + nx + 1)) celule.push(i); }
-  const nod = new Int32Array(nx * ny).fill(-1); let nn = 0; for (const i of celule) for (const j of [i, i + 1, i + nx, i + nx + 1]) if (nod[j] < 0) nod[j] = nn++; const baza = nv; nv += nn; ni += celule.length * 6;
-  const pos = new Float32Array(nv * 3), tang = new Float32Array(nv * 3), lipit = new Float32Array(nv * 4), fel = new Float32Array(nv * 4), uv = new Float32Array(nv * 2), cul = new Float32Array(nv * 4), idx = new Uint32Array(ni); let q = 0, t = 0;
-  const bloc = []; // unde începe fiecare șuviță în lista de triunghiuri și cât de departe e de cameră
-  for (let k = 0, i0 = 0; k < d.ns; i0 += d.n[k++]) {
-    let zz = 0; for (let i = 0; i < d.n[k]; i++) zz += d.P[(i0 + i) * 3 + 1] / 5e4 * Math.sin(E0) - d.P[(i0 + i) * 3 + 2] / 5e4 * Math.cos(E0); bloc.push([t, zz / d.n[k]]);
-    const n = d.n[k], L = lat[k], culcat = eCulcat(d, i0, n), dir = sensuri(d, i0, n), sem = parti(d, i0, n); let lung = 0; const s = [0]; for (let i = 1; i < n; i++) s.push(lung += Math.hypot(...[0, 1, 2].map(c => d.P[(i0 + i) * 3 + c] - d.P[(i0 + i - 1) * 3 + c])));
-    for (let i = 0; i < n; i++) {
-      const p = i0 + i, a = i0 + Math.max(0, i - 1), z = i0 + Math.min(n - 1, i + 1), T = [0, 1, 2].map(c => d.P[z * 3 + c] - d.P[a * 3 + c]), tl = Math.hypot(...T) || 1, [ux, uy] = dir[i], lp = Math.abs(d.rp[p]) / 64;
-      for (let j = 0; j < L; j++, q++) {
-        const e = L === 2 ? j * 2 - 1 : j - 1; for (let c = 0; c < 3; c++) { pos[q * 3 + c] = d.P[p * 3 + c] / 5e4; tang[q * 3 + c] = T[c] / tl; lipit[q * 4 + c] = d.N[p * 3 + c] / 127; } lipit[q * 4 + 3] = d.r[p] / 5e5;
-        fel.set([e, s[i] / lung, d.faza[k] / 255 + 2 * d.smoc[k], d.fel[k]], q * 4); uv[q * 2] = (d.uv[p * 2] / 8 - uy * e * lp) / 2048; uv[q * 2 + 1] = (d.uv[p * 2 + 1] / 8 + ux * e * lp) / 1152; cul[q * 4] = d.l[p] / 255; cul[q * 4 + 1] = culcat; cul[q * 4 + 2] = sem[i]; cul[q * 4 + 3] = d.smoc[k] ? -1 : d.vede[p] / 255;
-        if (i && j) { const A = q, B = q - 1, C = q - L, D = C - 1; idx.set([D, C, A, D, A, B], t); t += 6; }
-      }
-    }
-  }
-  { // întâi șuvițele din față: ce e acoperit de ele nu se mai colorează degeaba; imaginea nu depinde de ordine
-    const v = idx.slice(0, t); bloc.forEach((b, i) => b.push(i + 1 < bloc.length ? bloc[i + 1][0] : t)); bloc.sort((a, b) => a[1] - b[1]); let o = 0; for (const [a, , z] of bloc) { idx.set(v.subarray(a, z), o); o += z - a; } }
-  // pânza din spatele șuvițelor: o rețea rară, așezată pe raza camerei pozei la adâncimea ei; poartă părul din poză, deci prin goluri se vede tot păr
-  const O = U.uCam.value, dr = new THREE.Vector3(1, 0, 0), su = new THREE.Vector3(0, Math.cos(E0), Math.sin(E0)), fa = new THREE.Vector3(0, -Math.sin(E0), Math.cos(E0)), v = new THREE.Vector3(), PX = JUM / 576;
-  nod.forEach((m, i) => { if (m < 0) return; const q = baza + m, x = i % nx * pas, y = Math.floor(i / nx) * pas, un = dp[i] / 255 * Math.PI, e = 1 + zp[i] / 5e4 / D0; v.copy(dr).multiplyScalar((x - 1024) * PX).addScaledVector(su, (576 - y) * PX).addScaledVector(fa, -D0).multiplyScalar(e).add(O).toArray(pos, q * 3);
-    v.copy(dr).multiplyScalar(Math.cos(un)).addScaledVector(su, -Math.sin(un)).toArray(tang, q * 3); fel.set([0, .5, .5, 4], q * 4); uv.set([x / 2048, y / 1152], q * 2); cul.set([des[i] / 255, 0, 1, umbra[i] / 255], q * 4); });
-  for (const i of celule) { const [a, b, c, e] = [i, i + 1, i + nx, i + nx + 1].map(j => baza + nod[j]); idx.set([a, c, b, b, c, e], t); t += 6; }
-  const g = new THREE.BufferGeometry(); for (const [k, a, m] of [['position', pos, 3], ['tang', tang, 3], ['lipit', lipit, 4], ['fel', fel, 4], ['uv', uv, 2], ['color', cul, 4]]) g.setAttribute(k, new THREE.BufferAttribute(a, m)); g.setIndex(new THREE.BufferAttribute(idx, 1)); return g;
-}
 const MAT = {
   corp: new THREE.ShaderMaterial({ vertexShader: vsPiesa, fragmentShader: fsPiesa, side: THREE.DoubleSide, uniforms: { ...U, uMat: { value: MATERIALE.map(m => new THREE.Vector4(...m)) }, uUmb: { value: MATERIALE.map(m => m[4]) }, uOgl: { value: [.8, 0, .4, .25, .2, .9, 0, .12, .4] } } }),
   par: new THREE.ShaderMaterial({ vertexShader: vsPar, fragmentShader: fsPar, side: THREE.DoubleSide, uniforms: U, alphaToCoverage: true }),
@@ -350,7 +256,7 @@ let inainte = performance.now();
 const pune = () => { // finisajul din poză e plin din față și se stinge pe măsură ce capul se întoarce
   pivot.rotation.set(sus, yaw, 0); const u = Math.hypot(Math.atan2(Math.sin(yaw), Math.cos(yaw)), sus * 1.2) * 180 / Math.PI; const y = Math.atan2(Math.sin(yaw), Math.cos(yaw)); U.uDus.value = -Math.sign(y) * THREE.MathUtils.smoothstep(Math.abs(y), .80, 1.75) * (1 - THREE.MathUtils.smoothstep(Math.abs(y), 1.75, 2.9)) * 1.05; U.uFin.value = faraPoza ? 0 : 1; U.uDrept.value = 1 - THREE.MathUtils.smoothstep(u, 3, 9);
 };
-let ultima = '', mLinii = null, pieseG = null; const deseneazaCadru = () => { pune(); stele.misca(cam, U.uT.value, yaw, sus, zbor); if (pieseG) { const M = eGata() ? cuDetaliu ? MATD : MATG : MATI; pieseG.corp.material = M.corp; pieseG.par.material = M.par; } if (mLinii) mLinii.visible = U.uLinA.value > .001; renderer.render(scena, cam); };
+let ultima = '', mLinii = null, pieseG = null; const deseneazaCadru = () => { if (!intreg) return; pune(); stele.misca(cam, U.uT.value, yaw, sus, zbor); if (pieseG) { const M = eGata() ? cuDetaliu ? MATD : MATG : MATI; pieseG.corp.material = M.corp; pieseG.par.material = M.par; } if (mLinii) mLinii.visible = U.uLinA.value > .001; renderer.render(scena, cam); };
 function deseneaza(acum) {
   if (oprit) return; cadru = requestAnimationFrame(deseneaza);
   masoaraRitmul(acum - inainte); const dt = clamp((acum - inainte) / 1000, 0, .05); inainte = acum; if (!redus && !FIX && !economie()) U.uT.value += dt;
@@ -361,25 +267,36 @@ function deseneaza(acum) {
   pune(); pivot.updateMatrixWorld(true); laCadru?.(dt); if (!FIX) zbor.pas(dt, cam, !ap && (leaganul || zbor.aproape()), redus || economie()); if (economie() && !ap) { const urma = [yaw, sus, zbor.miscat(), cam.position.x, cam.position.y, cam.position.z, U.uAmb.value, U.uPlin.value, U.uCreste.value, U.uSpate.value, U.uDetal.value, U.uRez.value.x].map(x => x.toFixed(4)).join(); if (urma === ultima) return; ultima = urma; }
   deseneazaCadru(); // pagina își mută camera și sticla chiar înainte de desen, deci merg în același cadru
 }
-const gata = [['uLum', 'lumina'], ['uPoza', 'poza'], ['uLat', 'lateral']].map(async ([k, f]) => U[k].value = await tex(adrese[f] || `${texturi}${f}.webp`, f !== 'lumina'));
-const glb = new Promise((da, nu) => new GLTFLoader().setDRACOLoader(new DRACOLoader().setDecoderPath(draco)).load(adrese.fata || `${model}fata.glb`, da, undefined, nu));
-const bin = (f, citeste) => fetch(adrese[f] || `${model}${f}.bin`).then(r => r.ok ? r.arrayBuffer() : Promise.reject(new Error(f))).then(citeste);
-const [g, suvite, contur] = await Promise.all([glb, bin('par', citestePar), lumina ? null : bin('linii', citesteLinii), ...gata]);
-let corpG; g.scene.traverse(o => { if (o.isMesh) corpG = o.geometry; }); const piese = { corp: new THREE.Mesh(corpG, MAT.corp), par: new THREE.Mesh(fasii(ratacite(suvite)), MAT.par), ...(contur && { linii: new THREE.Mesh(desen(contur, suvite), MAT.linii) }) };
-for (const k in piese) { piese[k].name = k; piese[k].frustumCulled = false; corp.add(piese[k]); } if (mLinii = piese.linii) mLinii.renderOrder = 2;
-await Promise.all([MATI, MATG].map(M => { piese.corp.material = M.corp; piese.par.material = M.par; return renderer.compileAsync(scena, cam); })); pieseG = piese; // amândouă variantele se compilează acum, nu în mijlocul animației, iar pagina se mișcă între timp
-stareFinala(); inainte = performance.now(); cadru = requestAnimationFrame(deseneaza);
-/* Placa video poate pierde totul, de pildă la trezirea din somn. Celelalte texturi au imaginea în memorie și se încarcă singure la loc; detaliul nu,
+const aduce = f => fetch(f).then(r => r.ok ? r.blob() : Promise.reject(new Error(f))), bin = async f => (await (fisiere[f] || aduce(`${model}${f}.bin`))).arrayBuffer();
+const gata = [['uLum', 'lumina'], ['uPoza', 'poza'], ['uLat', 'lateral']].map(async ([k, f]) => U[k].value = await tex(await (fisiere[f] || aduce(`${texturi}${f}.webp`)), f !== 'lumina'));
+const forma = a => { const g = new THREE.BufferGeometry(); for (const k in a) if (k === 'index') g.setIndex(new THREE.BufferAttribute(a.index, 1)); else g.setAttribute(k, new THREE.BufferAttribute(a[k][0], a[k][1], a[k][0] instanceof Uint16Array)); return g; };
+/* Cât vin fișierele, placa video compilează deja amândouă variantele, pe forme goale: nici la sfârșitul încărcării, nici în mijlocul animației nu mai are ce aștepta. */
+const piese = { corp: new THREE.Mesh(new THREE.BufferGeometry(), MAT.corp), par: new THREE.Mesh(new THREE.BufferGeometry(), MAT.par) }, pregateste = () => Promise.all([MATI, MATG].map(M => { piese.corp.material = M.corp; piese.par.material = M.par; return renderer.compileAsync(scena, cam); }));
+const adauga = k => { piese[k].name = k; piese[k].frustumCulled = false; corp.add(piese[k]); }; adauga('corp'); adauga('par'); const compilate = pregateste();
+const [g, linii] = await Promise.all([bin('model').then(citesteModel), lumina ? null : Promise.all([import('./contur.js'), bin('linii'), bin('par')]).then(([m, l, p]) => m.desen(l, p, U.uCam.value)), compilate, ...gata]);
+piese.corp.geometry = forma(g.corp); piese.par.geometry = forma(g.par); if (linii) { mLinii = piese.linii = new THREE.Mesh(linii, MAT.linii); adauga('linii'); mLinii.renderOrder = 2; await pregateste(); } pieseG = piese;
+stareFinala();
+/* Întâi o probă, cât fata încă nu se vede: câte trei cadre deodată, cronometrate până le termină placa video. Una slabă pornește de la început pe treapta ei; altfel ar afla-o abia pe drum, cu tot intro-ul sacadat.
+   O placă bună, dar adormită, se trezește de la o tură la alta, așa că proba ține cât timpul încă scade. Dacă tot s-a înșelat, treapta urcă singură înapoi.
+   Într-un tab deschis pe fundal ceasurile bat la o secundă și ar minți: acolo nu se face.
+   O parte din muncă, cam .4, nu scade odată cu mărimea imaginii: vârfurile. */
+const terminat = () => new Promise(da => { const gl = renderer.getContext(), s = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0), t0 = performance.now(), vezi = () => { const t = performance.now() - t0; if (s && gl.getSyncParameter(s, gl.SYNC_STATUS) !== gl.SIGNALED && t < 400) return setTimeout(vezi, 2); gl.deleteSync(s); da(t); }; gl.flush(); setTimeout(vezi, 2); });
+let ascunsa = document.hidden; const seAscunde = () => ascunsa = true; document.addEventListener('visibilitychange', seAscunde);
+if (!FIX && !ascunsa) { deseneazaCadru(); await terminat(); let t = 1e3; for (let i = 0; i < 4 && t > 18; i++) { for (let k = 0; k < 3; k++) deseneazaCadru(); const n = await terminat() / 3; if (n > t * .93) break; t = n; }
+  if (t > 18 && !ascunsa) { while (treapta < 3 && t * (.4 + .6 * TREPTE[treapta] ** 2) > 20) treapta++; masoara(); urca = performance.now() + rabdare; } }
+document.removeEventListener('visibilitychange', seAscunde); inainte = performance.now(); cadru = requestAnimationFrame(deseneaza);
+/* Placa video poate pierde totul, de pildă la trezirea din somn. Celelalte texturi se decodează din nou din fișierele lor (sus, la „revenit”); detaliul trebuie adus din nou,
    așa că fata rămâne pe poza de bază până vine el din nou. Dacă nu mai vine, rămâne așa. */
-let vrut = false, context = 0; const uita = () => { context++; cuDetaliu = false; U.uDetal.value = 0; U.uDet.value = null; };
+let vrut = false; const uita = () => { cuDetaliu = false; U.uDetal.value = 0; U.uDet.value = null; };
 const laRevenire = () => { uita(); ultima = ''; if (vrut) detaliu().catch(() => {}); }; canvas.addEventListener('webglcontextlost', uita); canvas.addEventListener('webglcontextrestored', laRevenire);
 /* Zona vizierei la mărime triplă. Vine după ce pagina e gata, ca să nu întârzie nimic, și se aprinde lin peste poză. */
 async function detaliu(f = `${texturi}detaliu.webp`) {
-  vrut = true; if (cuDetaliu || treapta > 1 || renderer.capabilities.maxTextureSize < 4608) return; const c = context, b = await createImageBitmap(await (await fetch(f)).blob(), { colorSpaceConversion: 'none' }), t = new THREE.Texture(b); if (c !== context) return b.close?.();
-  t.format = THREE.RedFormat; t.colorSpace = THREE.NoColorSpace; t.flipY = false; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 4; t.needsUpdate = true; U.uDet.value = t;
+  vrut = true; if (cuDetaliu || treapta > 1 || renderer.capabilities.maxTextureSize < 4608) return; const c = context, b = await decodeaza(await aduce(f)), t = textura(true); if (c !== context) return b.close?.();
+  t.image = b; t.needsUpdate = true; U.uDet.value = t;
   piese.corp.material = MATD.corp; piese.par.material = MATD.par; const compilat = renderer.compileAsync(scena, cam); piese.corp.material = MATG.corp; piese.par.material = MATG.par; await compilat; if (c !== context) return b.close?.(); renderer.initTexture(t); b.close?.(); cuDetaliu = true;
   if (FIX) { U.uDetal.value = 1; return deseneazaCadru(); } await new Promise(da => { const t0 = performance.now(), pas = a => { if (c !== context) return da(); U.uDetal.value = clamp((a - t0) / 700, 0, 1); U.uDetal.value < 1 ? requestAnimationFrame(pas) : da(); }; requestAnimationFrame(pas); });
 }
+canvas.style.visibility = '';
 return {
   detaliu, treapta: v => { if (v !== undefined) { treapta = v; inchisa = true; masoara(); } return treapta; },
   U, corp, renderer, scena, cam, aparitii, DUR, stareFinala, randeaza: deseneazaCadru, masoara,
@@ -389,6 +306,6 @@ return {
   fix: (u = 0, s = 0) => { yaw = tinta = -degToRad(u); sus = tintaSus = degToRad(s); zbor.pune(yaw, sus); }, zbor,
   incadrare: v => { Object.assign(loc, v); masoara(); },
   pauza: da => { if (da === oprit) return; oprit = da; cancelAnimationFrame(cadru); if (!da) { inainte = performance.now(); cadru = requestAnimationFrame(deseneaza); } },
-  distruge: () => { oprit = true; cancelAnimationFrame(cadru); removeEventListener('resize', laRedimensionare); canvas.removeEventListener('webglcontextlost', uita); canvas.removeEventListener('webglcontextrestored', laRevenire); renderer.dispose(); },
+  distruge: () => { oprit = true; cancelAnimationFrame(cadru); removeEventListener('resize', laRedimensionare); for (const [e, l] of [['lost', [pierdut, uita]], ['restored', [revenit, laRevenire]]]) for (const x of l) canvas.removeEventListener('webglcontext' + e, x); renderer.dispose(); },
 };
 }

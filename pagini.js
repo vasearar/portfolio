@@ -1,0 +1,7 @@
+/* Făcut de unelte/pagini/ din date.json. Se schimbă acolo, nu aici. ADRESA = adresa publică a site-ului, goală cât nu există. */
+export const ADRESA = "";
+export const PAGINI = {
+  ro: {"titlu":"Prodius | Web Studio","descriere":"Creare de site-uri web, texte și design pentru firme din Moldova și România. Tu știi ce reprezinți. Eu știu cum se arată.","sectiuni":{"clienti":"Creare site-uri în Moldova și România | Prodius","atelier":"Animații web din laboratorul studioului | Prodius","joaca":"Jocuri online făcute în studio | Prodius","contact":"Site web pentru firma ta? Discutăm | Prodius"}},
+  ru: {"titlu":"Prodius | Web Studio","descriere":"Создание сайтов, тексты и дизайн для компаний в Молдове и Румынии. Вы знаете, что за вами стоит. Я знаю, как это показать.","sectiuni":{"clienti":"Создание сайтов в Молдове и Румынии | Prodius","atelier":"Анимация для сайта: эксперименты студии | Prodius","joaca":"Игры онлайн, сделанные в студии | Prodius","contact":"Заказать сайт: обсудим ваш проект | Prodius"}},
+  en: {"titlu":"Prodius | Web Studio","descriere":"A web studio making websites, copy and design for businesses in Moldova and Romania. You know what you stand for. I know how to show it.","sectiuni":{"clienti":"Web design in Moldova and Romania | Prodius","atelier":"Website animation from the studio lab | Prodius","joaca":"Browser games made in the studio | Prodius","contact":"Website for your business? Let’s talk | Prodius"}},
+};
