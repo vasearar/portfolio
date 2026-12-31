@@ -38,12 +38,12 @@ export function porneste(fix) {
   urcare = dr.animate([{ transform: loc(0) }, { transform: loc(1) }], { duration: 1400, easing: 'cubic-bezier(.5,.06,.55,.95)', fill: 'both' }); ceas = setInterval(conduce, 60);
 }
 
-/* Ce e în lumina ușii și ce nu: fiecare bucată a interfeței are o mască moale, din locul ei din pagină. Locurile se citesc când se rupe firul și după fiecare redimensionare. */
-const BUCATI = ['.motto', '.nume', 'nav', '.selector', '#scrie']; let bucati = null, cheie = '', gatit = false;
+/* Ce e în lumina ușii și ce nu: fiecare bucată a interfeței are o mască moale, din locul ei din pagină. Safari taie tot ce iese din cutia bucății, oricum i-ai cere, deci cutia trebuie să cuprindă tot desenul: semnul PS are cutia lui, iar textul și butonul au aer în jur (stil.css). Locurile se citesc când se rupe firul și după fiecare redimensionare. */
+const BUCATI = ['.motto', '.nume b', 'nav', '.selector', '.tasta']; let bucati = null, cheie = '', gatit = false;
 function masca(b, X, W) { // masca e mai lată decât bucata cu 80 px de fiecare parte, ca umbrele și inelele care ies din ea să nu fie tăiate
   const s = penumbra(W), c = W / 2 - b.x + 80, a = c - X, z = c + X; if (a + s <= 50 && z - s >= b.w + 110) return ''; if (X <= 0 || a > b.w + 160 || z < 0) return 'linear-gradient(transparent,transparent)';
   return `linear-gradient(90deg,transparent ${a.toFixed(1)}px,#000 ${Math.min(c, a + s).toFixed(1)}px,#000 ${Math.max(c, z - s).toFixed(1)}px,transparent ${z.toFixed(1)}px)`; }
-/* Întâi proprietatea fără prefix: -webkit-mask-clip nu știe „no-clip” și ar tăia bila butonului. */
+/* Întâi proprietatea fără prefix: -webkit-mask-clip nu știe „no-clip”, care în Chrome lasă și umbrele întregi. */
 function pune(b, m) { if (b.m === m) return; b.m = m; const e = b.e.style; for (const p of ['mask', 'webkitMask']) if (p + 'Image' in e) { e[p + 'Image'] = m; e[p + 'Clip'] = m && 'no-clip'; e[p + 'Position'] = m && '-80px 0'; e[p + 'Size'] = m && `${b.w + 160}px 100%`; e[p + 'Repeat'] = m && 'repeat-y'; break; } }
 
 /* Pagina la secunda t. Întoarce true când lumina a trecut de „Sari peste intro”: de atunci meniul e liber. */

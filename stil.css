@@ -122,7 +122,7 @@ nav .leg:focus-visible{outline-offset:0;border-radius:15px}
 
 /* Primul ecran: cele două fraze stau jos în stânga, una sub alta, la aceeași mărime; butonul e în dreapta, pe linia ultimului rând.
    Mărimea e una pentru toate limbile, ca să nu sară la schimbarea limbii: atât cât încape cel mai lung rând, cel rusesc. */
-.motto{position:absolute;left:var(--margine);bottom:var(--margine);pointer-events:none}
+.motto{position:absolute;left:var(--margine);bottom:var(--margine);padding:0 8px 16px;margin:0 -8px -16px;pointer-events:none} /* aerul e pentru masca din intro (rasarit.js): virgula lui „ș” iese din rând */
 h1{--f:min(3.9vw,7.4vh);margin:0 0 calc((var(--tasta) - 1.12em)/2) -.05em;font-size:var(--f);font-weight:600;line-height:1.12;white-space:nowrap}
 h1 span{display:block}
 h1 b{display:inline-block;font-weight:inherit}
@@ -141,8 +141,8 @@ nav a{margin:0 calc(var(--loc,0em)/2)}
 .perete{background:linear-gradient(90deg,rgba(235,246,255,.34) 0 1px,transparent 1px),linear-gradient(180deg,rgba(190,220,242,.20),rgba(190,220,242,.05) 14%,rgba(190,220,242,.05) 58%,rgba(190,220,242,.17) 82%)}
 
 /* Butonul: capsulă de sticlă albastru petrol într-un inel de argint, cu bila contorului la capăt */
-.tasta{position:absolute;right:var(--margine);bottom:var(--margine);display:grid}
-.tasta>*{grid-area:1/1;justify-self:end;align-self:end}
+.tasta{position:absolute;right:var(--margine);bottom:var(--margine);display:grid;padding:var(--margine);margin:calc(var(--margine)*-1);pointer-events:none} /* aerul din jur e pentru masca din intro: bila și umbra ies din buton */
+.tasta>*{grid-area:1/1;justify-self:end;align-self:end;pointer-events:auto}
 .buton{--b:calc(var(--tasta)*1.22);position:relative;display:flex;align-items:center;justify-content:center;height:var(--tasta);padding:0 calc(var(--mic)*1.7) 0 calc(var(--b)*.98 + .5em);border-radius:99px;font-size:calc(var(--mic)*1.04);font-weight:600;color:#fff;isolation:isolate;
   background:linear-gradient(180deg,#fbfdff,#cfd9e0 16%,#8b99a4 47%,#5c6973 53%,#9fadb7 80%,#eaf1f5);
   box-shadow:0 0 0 1px #0a0e13,0 10px 26px rgba(0,3,8,.6),inset 0 1px 0 #fff}

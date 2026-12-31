@@ -1,6 +1,6 @@
 /* Linkurile. Ca la butoanele din Flash, „over” și „out” sunt două animații diferite, iar fiecare se duce până la capăt, oricât de repede treci peste meniu.
    Ferestruica: se trage linia de jos din partea de unde vine mouse-ul, din ea urcă o placă de sticlă petrol, peste sticlă trece o dată lumina. La plecare sticla cade înapoi în linie, iar linia fuge în partea în care ai ieșit. Pe un link nou se pune class="leg", iar textul stă într-un <span>.
-   Semnătura (class="leg leg-nume", imaginea într-un <b>) e a semnului PS: din spatele lui ies patru ecouri, iar peste metal trece o dată, lin, aceeași lumină ca pe sticla linkurilor; tonul cromului rămâne același, ca al feței. La plecare ecourile se întorc în spate. Ritmul e al jucăriei și al biletului: aproape o secundă, fără smucituri. La apăsare semnul intră în firmă, iar un contur urcă, fiindcă linkul duce sus.
+   Semnătura (class="leg leg-nume", imaginea într-un <b>) e a semnului PS: din spatele lui ies patru ecouri, ca o antenă, iar peste metal trece o dată, lin, aceeași lumină ca pe sticla linkurilor; tonul cromului rămâne același, ca al feței. La plecare ecourile o iau înainte și se sting. Lumina are ritmul ei și se duce singură până la capăt, ecourile nu o așteaptă. La apăsare semnul intră în firmă, iar un contur urcă, fiindcă linkul duce sus.
    Merg și pe linkuri adăugate mai târziu. Stilul e în stil.css, la „Linkurile”. */
 import { desen } from './semn/semn.js';
 const redus = matchMedia('(prefers-reduced-motion: reduce)'), stari = new WeakMap(), FERM = 'cubic-bezier(.16,1,.3,1)', DUCE = 'cubic-bezier(.35,.2,.4,1)', PLEACA = 'cubic-bezier(.5,0,.6,1)';
@@ -35,17 +35,14 @@ function iese(o) {
 
 /* Semnătura */
 const pas = (x, y) => `translate(${x.toFixed(3)}em,${y.toFixed(3)}em)`, X = .065, Y = .045;
-const loc = i => pas((i + 1) * X, (i + 1) * Y), acasa = pas(0, 0);
-const intraNumele = o => [
-  ...o.ecouri.map((e, i) => mut(e, [{ transform: acasa }, { transform: loc(i) }], 760, (3 - i) * 55, 'cubic-bezier(.2,.85,.25,1)')),
-  mut(o.val, [{ transform: 'translateX(-75%)' }, { transform: 'translateX(75%)' }], 1500, 40, 'cubic-bezier(.4,.1,.5,.95)'),
-];
-const ieseNumele = o => o.ecouri.map((e, i) => mut(e, [{ transform: loc(i) }, { transform: acasa }], 620, i * 40, 'cubic-bezier(.45,.05,.25,1)'));
+const intraNumele = o => { lumina(o); return o.ecouri.map((e, i) => mut(e, [{ transform: pas(0, 0) }, { transform: pas((i + 1) * X * 1.3, (i + 1) * Y * 1.3), offset: .55, easing: 'cubic-bezier(.4,0,.4,1)' }, { transform: pas((i + 1) * X, (i + 1) * Y) }], 330, (3 - i) * 28, 'cubic-bezier(.2,.7,.3,1)')); };
+const ieseNumele = o => o.ecouri.map((e, i) => mut(e, [{ transform: pas((i + 1) * X, (i + 1) * Y), opacity: 1 }, { transform: pas((i + 1) * X + .35 + i * .22, (i + 1) * Y), opacity: 0 }], 300, (3 - i) * 26, 'cubic-bezier(.45,0,.7,.6)'));
+function lumina(o) { if (o.trece) return; const metal = o.val.parentNode; metal.style.visibility = 'visible'; o.trece = mut(o.val, [{ transform: 'translateX(-75%)' }, { transform: 'translateX(75%)' }], 1500, 40, 'cubic-bezier(.4,.1,.5,.95)'); o.trece.finished.finally(() => { o.trece.cancel(); o.trece = null; metal.style.visibility = ''; }); } // tot stratul rămâne văzut până la capăt: masca unui strat ascuns nu se mai aplică, iar lumina ar ieși din semn
 
 /* Dacă te răzgândești la mijloc, animația începută se grăbește, se termină, apoi pleacă cealaltă. */
 async function mers(o) {
   const vrea = () => !!(o.mouse || o.tasta || o.scurt) && !(o.b && o.b.style.color); // cât introul încă desenează numele, semnătura așteaptă
-  if (o.merge) { for (const x of o.an) x.updatePlaybackRate(vrea() === o.tinta ? 1 : o.b ? 1.35 : 2.2); return; } // semnătura abia se grăbește: iute, n-ar mai semăna cu restul
+  if (o.merge) { for (const x of o.an) x.updatePlaybackRate(vrea() === o.tinta ? 1 : 2.2); return; }
   o.merge = true;
   while (vrea() !== o.sus) {
     o.tinta = vrea(); if (o.tinta) o.a.classList.add('peste');
